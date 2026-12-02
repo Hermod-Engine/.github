@@ -6,19 +6,41 @@
 
 | 仓库 | 职责 | 当前状态 |
 |---|---|---|
-| `dsh-hermod` | 产品 Bundle 入口，组合各插件 | M1 完成 |
-| `dsh-hermod-heimdall` | 编排、门禁、CCS 画布状态机 | M1 完成 |
-| `dsh-hermod-thor` | 电子执行器（KiCad Python 工具链） | M2 完成 |
-| `dsh-hermod-magni` | 机械执行器（CadQuery/FreeCAD） | 未开始 |
+| `dsh-hermod` | 产品 Bundle 入口，组合各插件 | M3 完成 |
+| `dsh-hermod-heimdall` | 编排、门禁、CCS 画布状态机 | M3 完成 |
+| `dsh-hermod-thor` | 电子执行器（BOM、STEP、KiCad 探测） | M3 完成 |
+| `dsh-hermod-magni` | 机械执行器（AABB 干涉检查） | M3 完成 |
 | `dsh-hermod-mimir` | 知识分档、检索、推荐 | 未开始 |
-| `dsh-hermod-kvasir` | 事件回流、B 级留痕 | 未开始 |
+| `dsh-hermod-kvasir` | 事件回流、B 级留痕 | M3 完成 |
 
 ## 工作区纪律
 
 1. 根目录（多仓库工作区）禁止创建 `package.json` 或 `node_modules`。
 2. 所有 `pnpm install` / 构建 / 测试在子仓库目录执行。
-3. 子仓库之间只通过 `package.json` 依赖版本引用，不跨仓库 import 源码。
+3. 子仓库之间只通过 `package.json` 依赖或 Cordis 事件通信，不跨仓库 import 源码。
 4. DSH 平台包使用与目标 `dsh` 严格配套的版本；Hermod 自有包使用明确版本范围，禁止 `latest`。
+
+## 跨插件事件契约
+
+事件载荷是纯 JSON，发布方与消费方各自声明结构，不共享源码：
+
+| 事件 | 发布方 | 消费方 | 关键字段 |
+|---|---|---|---|
+| `hermod/canvas-event` | Heimdall | Kvasir | `action`, `summary`, `canvas` |
+| `hermod/executor-result` | Thor / Magni | Kvasir | `executor`, `tool`, `passed`, `errors`, `evidence` |
+
+执行器统一证据：
+
+```json
+{
+  "passed": false,
+  "tool": "thor_lint_bom",
+  "library_version": "hermod-thor-bom-lint@0.1.0",
+  "evidence": [{ "kind": "ruleset", "detail": "..." }],
+  "errors": [{ "code": "MISSING_MPN", "message": "...", "refDes": "R1" }],
+  "details": {}
+}
+```
 
 ## 提交信息规范
 
@@ -52,4 +74,4 @@ Refs: Milestone 1
 - LLM 的自然语言结论不构成通过依据。
 - 执行器必须返回 `{ passed, evidence, library_version, errors }`。
 - 每个新工具或决策节点必须附带最小可运行测试。
-- 至少要有一条真实 DSH 启动验证，证明插件能被官方 Harness 加载。
+- 每个里程碑至少要有一条真实 DSH 启动验证，证明插件能被官方 Harness 加载；M3 额外要求一条跨插件事件链路验证。
