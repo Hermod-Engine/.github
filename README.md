@@ -35,9 +35,9 @@
 | 服务 | 提供方 | 消费方 | 方法 |
 |---|---|---|---|
 | `hermodKnowledge` | Mimir | Heimdall | `recommend({stage, field, options})` |
-| `hermodCanvas` | Heimdall | 同进程 / Web UI | `list` / `get` / `open` / `revise` / `answer` / `assign` / `remove` / `markHotspot` / `impact` / `gate`（认证路由 `/hermod`） |
+| `hermodCanvas` | Heimdall | 同进程 / Web UI | `list` / `get` / `open` / `revise` / `answer` / `assign` / `remove` / `markHotspot` / `impact` / `gate` / `mesh`（认证路由 `/hermod`） |
 | `hermodElectrical` | Thor | Heimdall | `runErc` / `runDrc` / `exportStep` / `exportBom` / `exportNetlist` / `lintBom` |
-| `hermodMechanical` | Magni | Heimdall | `geometryCheck` / `interferenceCheck` / `feaCheck` / `thermalCheck` |
+| `hermodMechanical` | Magni | Heimdall | `geometryCheck` / `interferenceCheck` / `feaCheck` / `thermalCheck` / `exportMesh` |
 
 Mimir 只使用策展 S/A 知识与**人工批准为 A** 的晋升条目推荐；Kvasir 的 B 级留痕仅供只读检索与晋升扫描，结果必须标记 `promotionRequired=true`。检索支持按 `stage` / `field` / `code` / `executor` / `tool` 的确定性过滤。B → P 由确定性阈值（出现次数 + 跨天数）决定并给出 low/medium/high 证据强度，P → A/Rejected 必须人工审核；**P 级永远不可推荐**。
 
