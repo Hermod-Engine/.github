@@ -100,3 +100,4 @@ Refs: Milestone 1
 - 发布门禁只接受确定性规则：Bundle 的 `validate-bundle.mjs` 校验 patch 挂载、依赖版本范围与 `files[]` 内容，禁止 `latest` / `*` / `workspace:`。
 - 每个插件的 `prepack` 会先执行 `pnpm build`，因此打包制品始终包含最新 `lib/`；Thor/Magni 的 `scripts/` 与 Mimir 的 `knowledge/` 随包发布。
 - 组织级复用模板：`workflow-templates/dsh-plugin-ci.yml` 与 `workflow-templates/dsh-bundle-ci.yml`（含对应的 `.properties.json`）。
+- 发布前必须做一次安装态验证：`npm pack` → `dsh plugin add` 装进全新 profile → 以 Bundle 的 `cordis.patch.yml` 启动并跑通 ERC/DRC、BOM、网表、STEP 几何；CI 只覆盖到打包，registry 解析需在发布流程中单独确认。
