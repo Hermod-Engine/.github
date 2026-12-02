@@ -1,0 +1,6 @@
+{
+  "name": "DSH Plugin CI",
+  "description": "Typecheck, test, build, and pack a Hermod DSH plugin on pnpm.",
+  "iconName": "package",
+  "categories": ["Continuous integration", "JavaScript", "TypeScript"]
+}

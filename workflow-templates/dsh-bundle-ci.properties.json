@@ -1,0 +1,6 @@
+{
+  "name": "DSH Bundle CI",
+  "description": "Validate the Hermod bundle manifest and pack the release tarball.",
+  "iconName": "package",
+  "categories": ["Continuous integration", "JavaScript"]
+}

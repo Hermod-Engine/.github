@@ -6,9 +6,9 @@
 
 | 仓库 | 职责 | 当前状态 |
 |---|---|---|
-| `dsh-hermod` | 产品 Bundle 入口，组合各插件 | M6 完成 |
-| `dsh-hermod-heimdall` | 编排、门禁、CCS 画布状态机与跨会话持久化 | M5-B 完成 |
-| `dsh-hermod-thor` | 电子执行器（BOM、STEP、ERC/DRC、`hermodElectrical` 服务） | M7 完成 |
+| `dsh-hermod` | 产品 Bundle 入口，组合各插件 | M8 完成 |
+| `dsh-hermod-heimdall` | 编排、门禁、CCS 画布状态机与跨会话持久化 | M7 完成 |
+| `dsh-hermod-thor` | 电子执行器（BOM/网表、STEP、ERC/DRC、`hermodElectrical` 服务） | M8 完成 |
 | `dsh-hermod-magni` | 机械执行器（AABB、CadQuery BRep、FEA/热、`hermodMechanical` 服务） | M7 完成 |
 | `dsh-hermod-mimir` | 知识分档、结构化检索、S/A 推荐、B→P→A 晋升 | M5-A 完成 |
 | `dsh-hermod-kvasir` | 事件回流、B 级留痕 | M4-B1 完成 |
@@ -34,7 +34,7 @@
 | 服务 | 提供方 | 消费方 | 方法 |
 |---|---|---|---|
 | `hermodKnowledge` | Mimir | Heimdall | `recommend({stage, field, options})` |
-| `hermodElectrical` | Thor | Heimdall | `runErc` / `runDrc` / `exportStep` / `lintBom` |
+| `hermodElectrical` | Thor | Heimdall | `runErc` / `runDrc` / `exportStep` / `exportBom` / `exportNetlist` / `lintBom` |
 | `hermodMechanical` | Magni | Heimdall | `geometryCheck` / `interferenceCheck` / `feaCheck` / `thermalCheck` |
 
 Mimir 只使用策展 S/A 知识与**人工批准为 A** 的晋升条目推荐；Kvasir 的 B 级留痕仅供只读检索与晋升扫描，结果必须标记 `promotionRequired=true`。检索支持按 `stage` / `field` / `code` / `executor` / `tool` 的确定性过滤。B → P 由确定性阈值（出现次数 + 跨天数）决定并给出 low/medium/high 证据强度，P → A/Rejected 必须人工审核；**P 级永远不可推荐**。
@@ -85,3 +85,18 @@ Refs: Milestone 1
 - 执行器必须返回 `{ passed, evidence, library_version, errors }`。
 - 每个新工具或决策节点必须附带最小可运行测试。
 - 每个里程碑至少要有一条真实 DSH 启动验证，证明插件能被官方 Harness 加载；M3 额外要求一条跨插件事件链路验证。
+
+## 打包与 CI
+
+每个代码仓库在 `.github/workflows/ci.yml` 中复用同一套门禁：
+
+| 仓库类型 | 步骤 |
+|---|---|
+| 插件仓库（Heimdall / Thor / Magni / Mimir / Kvasir） | `pnpm install --frozen-lockfile` → `typecheck` → `test` → `build` → `npm pack` → 上传 `.tgz` |
+| Bundle 仓库（`dsh-hermod`） | `npm run validate` → `npm pack` → 上传 `.tgz` |
+
+- 运行环境：Ubuntu + Node.js 22 + pnpm 9；KiCad / CadQuery 相关测试在工具链缺失时自动跳过，确定性单测照常执行。
+- 每个工作流先执行确定性工件检查：`git ls-files` 中出现 `.DS_Store` 或 `node_modules/` 即失败，守住工作区纪律。
+- 发布门禁只接受确定性规则：Bundle 的 `validate-bundle.mjs` 校验 patch 挂载、依赖版本范围与 `files[]` 内容，禁止 `latest` / `*` / `workspace:`。
+- 每个插件的 `prepack` 会先执行 `pnpm build`，因此打包制品始终包含最新 `lib/`；Thor/Magni 的 `scripts/` 与 Mimir 的 `knowledge/` 随包发布。
+- 组织级复用模板：`workflow-templates/dsh-plugin-ci.yml` 与 `workflow-templates/dsh-bundle-ci.yml`（含对应的 `.properties.json`）。
