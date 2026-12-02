@@ -6,13 +6,13 @@
 
 | 仓库 | 职责 | 当前状态 |
 |---|---|---|
-| `dsh-hermod` | 产品 Bundle 入口，组合各插件 | M8 完成 |
+| `dsh-hermod` | 产品 Bundle 入口，组合各插件 | M9-P5 完成 |
 | `dsh-hermod-heimdall` | 编排、门禁、CCS 画布状态机与跨会话持久化 | M7 完成 |
 | `dsh-hermod-thor` | 电子执行器（BOM/网表、STEP、ERC/DRC、`hermodElectrical` 服务） | M8 完成 |
-| `dsh-hermod-magni` | 机械执行器（AABB、CadQuery BRep、FEA/热、`hermodMechanical` 服务） | M7 完成 |
+| `dsh-hermod-magni` | 机械执行器（AABB、BRep、STEP 网格、FEA/热、`hermodMechanical` 服务） | M9-P5 完成 |
 | `dsh-hermod-mimir` | 知识分档、结构化检索、S/A 推荐、B→P→A 晋升 | M5-A 完成 |
 | `dsh-hermod-kvasir` | 事件回流、B 级留痕 | M4-B1 完成 |
-| `dsh-hermod-canvas` | DSH Web 设计画布（主面板、拖拽、CCS、修订输入） | M9-P1 完成 |
+| `dsh-hermod-canvas` | DSH Web 设计画布（拖拽、CCS、证据卡、真实几何） | M9-P5 完成 |
 
 ## 工作区纪律
 
