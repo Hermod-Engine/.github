@@ -35,7 +35,7 @@
 | 服务 | 提供方 | 消费方 | 方法 |
 |---|---|---|---|
 | `hermodKnowledge` | Mimir | Heimdall | `recommend({stage, field, options})` |
-| `hermodCanvas` | Heimdall | 同进程 / Web UI | `list` / `get` / `open` / `revise` / `answer` / `assign` / `remove` / `markHotspot` / `impact`（认证路由 `/hermod`） |
+| `hermodCanvas` | Heimdall | 同进程 / Web UI | `list` / `get` / `open` / `revise` / `answer` / `assign` / `remove` / `markHotspot` / `impact` / `gate`（认证路由 `/hermod`） |
 | `hermodElectrical` | Thor | Heimdall | `runErc` / `runDrc` / `exportStep` / `exportBom` / `exportNetlist` / `lintBom` |
 | `hermodMechanical` | Magni | Heimdall | `geometryCheck` / `interferenceCheck` / `feaCheck` / `thermalCheck` |
 
