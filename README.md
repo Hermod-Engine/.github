@@ -6,10 +6,10 @@
 
 | 仓库 | 职责 | 当前状态 |
 |---|---|---|
-| `dsh-hermod` | 产品 Bundle 入口，组合各插件 | M5-B 完成 |
+| `dsh-hermod` | 产品 Bundle 入口，组合各插件 | M6 完成 |
 | `dsh-hermod-heimdall` | 编排、门禁、CCS 画布状态机与跨会话持久化 | M5-B 完成 |
-| `dsh-hermod-thor` | 电子执行器（BOM、真实 KiCad STEP 导出） | M4-B2 完成 |
-| `dsh-hermod-magni` | 机械执行器（AABB + CadQuery BRep 几何检查） | M4-B2 完成 |
+| `dsh-hermod-thor` | 电子执行器（BOM、STEP、ERC/DRC JSON） | M6 完成 |
+| `dsh-hermod-magni` | 机械执行器（AABB、CadQuery BRep、FEA/热软约束） | M6 完成 |
 | `dsh-hermod-mimir` | 知识分档、结构化检索、S/A 推荐、B→P→A 晋升 | M5-A 完成 |
 | `dsh-hermod-kvasir` | 事件回流、B 级留痕 | M4-B1 完成 |
 
