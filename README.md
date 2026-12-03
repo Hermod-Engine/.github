@@ -1,18 +1,28 @@
 # Hermod 组织级规范
 
-本仓库保存跨仓库的工程规范、Issue/PR 模板与 CI 模板。
+本仓库保存跨仓库的工程规范、Issue/PR 模板、CI 模板与冷启动内测门户。
+
+## 冷启动内测门户
+
+- [组织主页](profile/README.md)（GitHub Organization profile）
+- [可视化门户](docs/portal/index.html)：闭环、仓库地图、冷启动工具包、状态与限制
+- [本机安装指南](docs/onboarding-local.md)：版本锚点、tarball、`install-beta`、doctor、示例工程
+- [冷启动检查清单](docs/cold-start-checklist.md)：逐项验收安装 → 画布 → 门禁 → 图纸 → 调试 → 诊断
+- [状态与已知限制](docs/status.md)：里程碑、测试数、真实 DSH 验证与边界
+- [内测反馈模板](ISSUE_TEMPLATE/beta-feedback.yml)：要求 doctor JSON、诊断包与复现步骤
+- `.github/workflows/pages.yml`：在仓库启用 GitHub Pages 后，把 `docs/portal` 发布为组织门户站点
 
 ## 仓库地图
 
 | 仓库 | 职责 | 当前状态 |
 |---|---|---|
-| `dsh-hermod` | 产品 Bundle 入口，组合各插件 | M15 完成 |
-| `dsh-hermod-heimdall` | 编排、门禁、CCS 画布状态机与跨会话持久化 | M15 完成 |
-| `dsh-hermod-thor` | 电子执行器（BOM/网表/原理图几何、STEP、ERC/DRC、`hermodElectrical` 服务） | M12 完成 |
-| `dsh-hermod-magni` | 机械执行器（AABB、BRep、STEP 网格、FEA/热、`hermodMechanical` 服务） | M9-P5 完成 |
-| `dsh-hermod-mimir` | 知识分档、结构化检索、S/A 推荐、B→P→A 晋升 | M15 完成 |
-| `dsh-hermod-kvasir` | 事件回流、B 级留痕、画布澄清与调试留痕 | M15 完成 |
-| `dsh-hermod-canvas` | DSH Web 设计画布（拖拽、CCS、证据卡、几何/原理图视图与违规定位、实机调试与升级提案、客户端测试） | M15 完成 |
+| `dsh-hermod` | 产品 Bundle 入口；doctor / install-beta / sample 冷启动脚本与示例工程 | M17 完成 |
+| `dsh-hermod-heimdall` | 编排、门禁、CCS 画布状态机、诊断包、本地指标与跨会话持久化 | M17 完成 |
+| `dsh-hermod-thor` | 电子执行器（BOM/网表/原理图几何、STEP、ERC/DRC、`hermodElectrical` 服务） | M16 完成 |
+| `dsh-hermod-magni` | 机械执行器（AABB、BRep、STEP 网格、FEA/热、`hermodMechanical` 服务） | M16 完成 |
+| `dsh-hermod-mimir` | 知识分档、结构化检索、S/A 推荐、B→P→A 晋升、20 类选型候选池 | M17 完成 |
+| `dsh-hermod-kvasir` | 事件回流、B 级留痕、画布澄清与调试留痕 | M17 完成 |
+| `dsh-hermod-canvas` | DSH Web 工程图画布（证据↔几何定位、选型/BOM、图纸、调试、诊断包下载） | M17 完成 |
 
 ## 工作区纪律
 
@@ -35,7 +45,7 @@
 | 服务 | 提供方 | 消费方 | 方法 |
 |---|---|---|---|
 | `hermodKnowledge` | Mimir | Heimdall | `recommend({stage, field, options})` |
-| `hermodCanvas` | Heimdall | 同进程 / Web UI | `list` / `get` / `open` / `revise` / `answer` / `assign` / `remove` / `markHotspot` / `impact` / `gate` / `mesh`（认证路由 `/hermod`） |
+| `hermodCanvas` | Heimdall | 同进程 / Web UI | `list` / `get` / `workspace` / `diagnostics` / `open` / `revise` / `answer` / `gate` / `mesh` / `schematic` / `drawings.*` / `selection.*` / `bom.*` / `debug.*` / `firmware.check`（认证路由 `/hermod`） |
 | `hermodElectrical` | Thor | Heimdall | `runErc` / `runDrc` / `exportStep` / `exportBom` / `exportNetlist` / `lintBom` |
 | `hermodMechanical` | Magni | Heimdall | `geometryCheck` / `interferenceCheck` / `feaCheck` / `thermalCheck` / `exportMesh` |
 
@@ -87,6 +97,13 @@ Refs: Milestone 1
 - 执行器必须返回 `{ passed, evidence, library_version, errors }`。
 - 每个新工具或决策节点必须附带最小可运行测试。
 - 每个里程碑至少要有一条真实 DSH 启动验证，证明插件能被官方 Harness 加载；M3 额外要求一条跨插件事件链路验证。
+
+## 冷启动数据边界
+
+- 所有画布、契约、调试记录、指标与知识文件保存在测试者本机 `$DSH_HOME`。
+- 指标写入 `hermod-metrics.jsonl`（5 MB 轮转），画布每次持久化前刷新 `.bak`。
+- 诊断包由浏览器本地生成，Hermod 不上传；分享前由测试者自行检查与脱敏。
+- 候选池为本地种子数据，库存/价格未同步实时供应商 API，绑定前需人工核对。
 
 ## 打包与 CI
 

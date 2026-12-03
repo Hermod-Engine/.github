@@ -35,6 +35,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Test beta tooling
+        run: npm test
+
       - name: Validate bundle manifest
         run: npm run validate
 
