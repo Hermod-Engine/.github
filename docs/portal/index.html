@@ -252,7 +252,7 @@
       <div class="stat"><b>8</b><span>Repositories</span></div>
       <div class="stat"><b>6</b><span>Gate stages</span></div>
       <div class="stat"><b>20</b><span>Selection types</span></div>
-      <div class="stat"><b>260</b><span>Deterministic tests</span></div>
+      <div class="stat"><b>265</b><span>Deterministic tests</span></div>
       <div class="stat"><b>0</b><span>Uploaded by default</span></div>
     </div>
   </div>
@@ -343,7 +343,7 @@
       <div class="split">
         <div class="panel">
           <div class="statusline">
-            <span class="chip"><strong class="ok">PASS</strong> 260 tests</span>
+            <span class="chip"><strong class="ok">PASS</strong> 265 tests</span>
             <span class="chip"><strong class="ok">PASS</strong> bundle validate</span>
             <span class="chip"><strong class="warn">WARN</strong> local seed data</span>
           </div>
@@ -355,7 +355,7 @@
             <li><strong>固件：</strong>manifest/entry/sources 清单检查、mcuRef/pins 与原理图网络比对</li>
             <li><strong>升级：</strong>apply 写入 upgrades/acceptance，defer 生成 Warning 热点</li>
             <li><strong>采购：</strong>BOM CSV 导出含替代料，模拟报价五种场景实时重算风险，替代料晋升前重新校验硬约束</li>
-            <li><strong>制造：</strong>Gerber/Excellon/CSV 坐标导出，就绪检查核对文件、Edge.Cuts 与坐标行数；DFM 预检板框/拼板/阻抗并生成 SHA-256 本地交付清单</li>
+            <li><strong>制造：</strong>Gerber/Excellon/CSV 坐标导出，就绪检查核对文件、Edge.Cuts 与坐标行数；DFM 预检板框/拼板/阻抗并生成 SHA-256 本地交付清单；模拟板厂确定性报价与模拟下单（不联网）</li>
             <li><strong>跨域：</strong>连接方向/类型/电压/协议与功率预算检查，冲突生成 CCS 决策</li>
             <li><strong>冷启动：</strong>doctor、安装器、示例工程、诊断包、指标与备份</li>
           </ul>
@@ -364,7 +364,7 @@
           <h3>已知限制</h3>
           <ul>
             <li><strong class="warn">候选与报价</strong>：候选属性来自本地种子缓存；报价为确定性模拟器，不代表真实供应商，立创实时 API 待凭证。</li>
-            <li><strong class="warn">制造包</strong>：只生成与核对本地文件、不向板厂上传；DFM 仅覆盖板框/拼板/阻抗，未覆盖 V-cut 与阻抗测试条。</li>
+            <li><strong class="warn">制造包</strong>：只生成与核对本地文件、不向板厂上传；报价与订单来自确定性模拟器，真实板厂需凭证与显式授权；DFM 仅覆盖板框/拼板/阻抗，未覆盖 V-cut 与阻抗测试条。</li>
             <li><strong class="warn">固件</strong>：只检查清单与引脚，不执行构建。</li>
             <li><strong class="warn">升级</strong>：apply 不自动换料，需后续决策重新绑定。</li>
             <li><strong class="warn">仿真</strong>：FEA/热为软约束，置信度随结果返回。</li>

@@ -4,6 +4,13 @@
 
 ## 当前里程碑
 
+**M19-E — 模拟板厂报价与下单（已完成）**
+
+- Heimdall `src/board-house.ts`：可替换的 `BoardHouseAdapter`，默认 `SimulatedBoardHouse` 按板框、层数、数量与 `normal/express/economy` 场景确定性生成价格与交期。
+- `manufacturing.quote` 读取 DFM 板框，写入 `contract.manufacturingQuote`；`manufacturing.order` 要求就绪包 + 交付清单 + 报价，以文件 SHA-256 组合指纹生成 `simulated` 回执并写入 `contract.manufacturingOrderReceipt`。
+- 不联网、不上传、不产生真实订单；接口保留，真实板厂适配器需凭证与显式授权。
+- 画布制造包 Inspector 新增模拟板厂区块（场景/数量/报价/下单/回执）。
+
 **M19-D — DFM 与本地交付清单（已完成）**
 
 - Thor `thor_check_dfm`：Edge.Cuts 闭合/尺寸、拼板排布与工艺边、IPC-2141 微带阻抗；只读本地文件。
@@ -57,7 +64,7 @@
 
 | 仓库 | 命令 | 测试数 | 状态 |
 |---|---|---|---|
-| Heimdall | `pnpm test` | 141 | ✅ |
+| Heimdall | `pnpm test` | 146 | ✅ |
 | Canvas | `pnpm test` | 34 | ✅ |
 | Thor | `pnpm test` | 31 | ✅ |
 | Magni | `pnpm test` | 15 | ✅ |
@@ -85,6 +92,7 @@
 | 模拟供应商报价 | `canvas.quotes.refresh` + 画布「刷新报价」 | ✅ 五种场景，BOM 风险实时重算 |
 | 制造包 | `thor_export_manufacturing` + `canvas.manufacturing.*` | ✅ Gerber/钻孔/坐标与文件级就绪检查 |
 | DFM / 交付清单 | `thor_check_dfm` + `canvas.manufacturing.handoff` | ✅ 板框/拼板/阻抗，SHA-256 本地清单 |
+| 模拟板厂 | `canvas.manufacturing.quote/order` + 画布「模拟板厂」 | ✅ 确定性报价与模拟回执，不联网 |
 
 ## 真实 DSH 验证
 
@@ -97,12 +105,13 @@
 - M19-A2：真实 DSH 中对 `hermod-connected.kicad_sch` 运行 `firmware.check`——`mcuRef=R1`、`pin 1 → Net-(R1-Pad1)` 时通过（`pinCheck` 1/1 匹配、1 个未声明引脚）；切换为期望 `WRONG_NET` 的 manifest 后返回 `FIRMWARE_PIN_NET_MISMATCH`（0/1 匹配、1 网络不一致），无控制台错误。
 - M19-B1：真实 DSH 中 ESP32-S3（数量 1000）连续刷新模拟报价——缺货库存 500 / 交期 45 天 / ¥22.12（库存不足+交期过长），正常库存 2484 / 交期 6 天 / ¥18.43（风险清空），涨价 ¥55.29，无报价报 `NO_OFFER`；画布 BOM 明细连续切换无 revision 冲突，无控制台错误。
 - M19-C：真实 DSH 中夹具板导出 4 Gerber（含 Edge.Cuts）/1 钻孔/1 坐标行（3353 B），就绪 READY；删除一个 Gerber 后复查 `MANUFACTURING_FILE_MISSING` 且保留 BOM warning；画布「制造包」Inspector 显示 READY/文件清单，无控制台错误。
+- M19-E：真实 DSH 中就绪制造包报价 100 片加急 ¥225.15/片、合计 ¥22569、交期 2 天、拼板 16 片，写入 `contract.manufacturingQuote`；模拟下单返回 `SIM-700A6966`、包指纹 `62509511…` 并写入回执（`simulated`）；经济场景 ¥101.4/片、11 天。空画布报价与未报价下单均返回 `CANVAS_MANUFACTURING_NOT_READY`；画布经济场景报价 5 片 ¥661.6 并下单 `SIM-4485C0D7`，无控制台错误。
 - M19-D：真实 DSH 中 20×20 mm 板框闭合、4×4=16 片/64%、53.52 Ω（目标 50±5）通过；交付清单 7 个文件/4319 B/SHA-256；目标改 75 Ω 后 `IMPEDANCE_OUT_OF_TOLERANCE`、节点 BLOCKED、交付清单 `CANVAS_MANUFACTURING_NOT_READY`，无控制台错误。
 
 ## 已知限制
 
-1. **制造包不上传**：M19-D 只生成本地交付清单与校验和；真实下单/上传需板厂凭证与显式授权。
-2. **候选池与报价均为本地/模拟数据**：候选属性来自本地种子缓存；「刷新报价」调用确定性模拟器（`SIMULATED`），五种场景价格/库存/交期为哈希生成，不代表真实供应商；绑定与采购前请人工核对。
+1. **制造包不上传、订单为模拟**：M19-E 的报价/下单来自确定性模拟器（`SIMULATED_BOARD_HOUSE`），不会访问网络；真实下单/上传需板厂凭证与显式授权。
+2. **候选池与报价均为本地/模拟数据**：候选属性来自本地种子缓存；「刷新报价」与制造包「模拟板厂」均调用确定性模拟器，五种场景价格/库存/交期为哈希生成，不代表真实供应商；绑定与采购前请人工核对。
 3. **固件只做清单与引脚检查**：不执行构建、不验证编译产物；`firmwareCheck` 证明 manifest/entry/sources 结构合法，并在声明 `mcuRef`/`pins[]` 时与原理图网络比对。
 4. **升级 apply 不自动换料**：写入 `upgrades/acceptance` 与后续决策，但不会自动改写已锁定选型。
 5. **FEA/热为软约束**：结果带置信度（线性静力 medium、热 low），不能单独作为硬门禁。
@@ -115,6 +124,6 @@
 ## 下一阶段（建议）
 
 1. M19-B2：立创/Mouser 实时报价与库存同步（需凭证与缓存失效策略；M19-B1 的模拟适配器已固定接口）。
-2. M19-E：真实板厂适配器（凭证、上传授权、订单回执）与更多工艺规则（阻抗测试条、拼板 V-cut）。
+2. M19-F：真实板厂适配器（凭证、上传授权、真实订单回执）与更多工艺规则（阻抗测试条、拼板 V-cut）；M19-E 的 `BoardHouseAdapter` 接口保持不变。
 3. M19-D：升级 apply 自动生成替代料/换料决策，并重新校验 BOM 约束。
-4. M19-E：Linux/Windows 安装与 CI 矩阵；注册表发布与签名。
+4. M19-F：Linux/Windows 安装与 CI 矩阵；注册表发布与签名。
