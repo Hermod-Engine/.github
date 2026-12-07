@@ -4,6 +4,13 @@
 
 ## 当前里程碑
 
+**M20-B — 复核批量、撤销与历史（已完成）**
+
+- Heimdall 新增 `selection.reviews`（逐卡历史、待处理节点、可撤销切换）、`selection.review.batch`（仅 keep/defer，switch 逐卡处理）与 `selection.review.undo`（仅撤销最近一次仍对应当前主选型的切换，要求已解锁并复用替代料晋升的硬约束复检）。
+- 撤销写入 `choice:'undo'` 与 `undoesDecisionId`；`keep`/`switch`/`undo` 在没有未决复核时清除该卡的暂缓/自由方案 Warning 热点。workspace 节点新增只读 `selectionReviews[]`，画布选型面板展示历史与撤销，Dock 提供「全部保留 / 全部暂缓」。
+- 真实 DSH：两卡待复核批量暂缓后 `pendingCount=0`、2 条 defer、2 个 Warning 热点；切换后 UI 撤销恢复 ESP32-S3、RP2040 回到替代料并追加 undo 记录，无控制台错误。
+- 测试：Heimdall 158、Canvas 37，七仓库合计 287；无持久化 Schema 迁移。
+
 **M20-A — 升级后选型复核闭环（已完成）**
 
 - 升级 apply 后，若卡片已有主选型与替代料，Heimdall 自动生成 `selection-review.<cardId>` 决策节点：`keep`、`switch:<mpn>`（主选型锁定时不提供）、`defer`。
@@ -159,5 +166,5 @@
 
 1. M19-B2：立创/Mouser 实时报价与库存同步（需凭证与缓存失效策略；M19-B1 的模拟适配器已固定接口）。
 2. M19-G：真实板厂适配器（凭证、上传授权、真实订单回执）与更多工艺规则（阻抗测试条、拼板 V-cut）；M19-E 的 `BoardHouseAdapter` 接口保持不变。
-3. M20-B：选型复核的批量处理、撤销与历史对比（当前为逐卡决策，切换后原主选型只保留在替代料中）。
+3. M20-C：复核撤销的批量回滚与跨画布对比（当前撤销只支持最近一次仍对应当前主选型的切换）。
 4. M19-J：Windows 实机安装回归（真实 KiCad/CadQuery）；注册表发布与签名。
