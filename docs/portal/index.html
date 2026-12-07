@@ -252,7 +252,7 @@
       <div class="stat"><b>8</b><span>Repositories</span></div>
       <div class="stat"><b>6</b><span>Gate stages</span></div>
       <div class="stat"><b>20</b><span>Selection types</span></div>
-      <div class="stat"><b>244</b><span>Deterministic tests</span></div>
+      <div class="stat"><b>255</b><span>Deterministic tests</span></div>
       <div class="stat"><b>0</b><span>Uploaded by default</span></div>
     </div>
   </div>
@@ -266,7 +266,7 @@
       <div class="loop">
         <article class="step"><span class="num">01</span><h3>提案</h3><p>需求、用途、约束进入契约；生成确定性功能树。</p><span class="gate">Proposal gate</span></article>
         <article class="step"><span class="num">02</span><h3>选型</h3><p>候选资格、硬约束、锁定主选型；BOM 汇总、模拟报价、CSV 导出与替代料晋升。</p><span class="gate">Sourcing / BOM</span></article>
-        <article class="step"><span class="num">03</span><h3>电子设计</h3><p>KiCad 原理图、PCB、ERC/DRC、网表与 BOM。</p><span class="gate">Thor ERC / DRC</span></article>
+        <article class="step"><span class="num">03</span><h3>电子设计</h3><p>KiCad 原理图、PCB、ERC/DRC、网表、BOM 与制造包。</p><span class="gate">Thor ERC / DRC</span></article>
         <article class="step"><span class="num">04</span><h3>机械设计</h3><p>STEP 装配、BRep 几何、干涉、FEA 与热阻。</p><span class="gate">Magni geometry</span></article>
         <article class="step"><span class="num">05</span><h3>跨域校验</h3><p>连接方向/类型/电压/协议与功率预算检查，冲突生成 CCS 决策与热点。</p><span class="gate">Cross-domain</span></article>
         <article class="step"><span class="num">06</span><h3>调试回流</h3><p>症状定位、固件引脚/清单检查、证据确认、B 级留痕与升级决策。</p><span class="gate">Kvasir / Mimir</span></article>
@@ -343,7 +343,7 @@
       <div class="split">
         <div class="panel">
           <div class="statusline">
-            <span class="chip"><strong class="ok">PASS</strong> 244 tests</span>
+            <span class="chip"><strong class="ok">PASS</strong> 255 tests</span>
             <span class="chip"><strong class="ok">PASS</strong> bundle validate</span>
             <span class="chip"><strong class="warn">WARN</strong> local seed data</span>
           </div>
@@ -355,6 +355,7 @@
             <li><strong>固件：</strong>manifest/entry/sources 清单检查、mcuRef/pins 与原理图网络比对</li>
             <li><strong>升级：</strong>apply 写入 upgrades/acceptance，defer 生成 Warning 热点</li>
             <li><strong>采购：</strong>BOM CSV 导出含替代料，模拟报价五种场景实时重算风险，替代料晋升前重新校验硬约束</li>
+            <li><strong>制造：</strong>Gerber/Excellon/CSV 坐标导出，就绪检查核对文件、Edge.Cuts 与坐标行数</li>
             <li><strong>跨域：</strong>连接方向/类型/电压/协议与功率预算检查，冲突生成 CCS 决策</li>
             <li><strong>冷启动：</strong>doctor、安装器、示例工程、诊断包、指标与备份</li>
           </ul>
@@ -363,6 +364,7 @@
           <h3>已知限制</h3>
           <ul>
             <li><strong class="warn">候选与报价</strong>：候选属性来自本地种子缓存；报价为确定性模拟器，不代表真实供应商，立创实时 API 待凭证。</li>
+            <li><strong class="warn">制造包</strong>：只生成与核对本地文件，不上传板厂、不检查拼板/阻抗等工艺规则。</li>
             <li><strong class="warn">固件</strong>：只检查清单与引脚，不执行构建。</li>
             <li><strong class="warn">升级</strong>：apply 不自动换料，需后续决策重新绑定。</li>
             <li><strong class="warn">仿真</strong>：FEA/热为软约束，置信度随结果返回。</li>

@@ -61,6 +61,9 @@
 - [ ] 期望网络错误时返回 `FIRMWARE_PIN_NET_MISMATCH`，缺失引脚返回 `FIRMWARE_PIN_MISSING`
 - [ ] 声明 `pins[]` 但契约缺少 `schematicPath` 时返回 `FIRMWARE_SCHEMATIC_MISSING`
 - [ ] 失败图纸生成不推进 revision、不伪造路径
+- [ ] 设置 `boardPath` 后「生成制造包」产出 Gerber/钻孔/坐标文件并显示 READY
+- [ ] 删除包内任一文件后「重新检查」返回 `MANUFACTURING_FILE_MISSING` 并显示 BLOCKED
+- [ ] 契约缺少 `boardPath` 时返回 `CANVAS_MANUFACTURING_SOURCE_MISSING` 且 revision 不变
 
 ## F. 调试与知识回流
 
