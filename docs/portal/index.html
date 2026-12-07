@@ -208,7 +208,7 @@
 <main id="top">
   <div class="wrap hero">
     <div>
-      <p class="eyebrow">Hermod Organization · M18 Beta</p>
+      <p class="eyebrow">Hermod Organization · M19 Beta</p>
       <h1>把机械电子设计<br>变成一条可验证的闭环。</h1>
       <p class="lead">
         从提案、选型到电子与机械设计，再到跨域校验和调试回流——每一步都由确定性门禁守门。
@@ -252,7 +252,7 @@
       <div class="stat"><b>8</b><span>Repositories</span></div>
       <div class="stat"><b>6</b><span>Gate stages</span></div>
       <div class="stat"><b>20</b><span>Selection types</span></div>
-      <div class="stat"><b>214</b><span>Deterministic tests</span></div>
+      <div class="stat"><b>224</b><span>Deterministic tests</span></div>
       <div class="stat"><b>0</b><span>Uploaded by default</span></div>
     </div>
   </div>
@@ -268,7 +268,7 @@
         <article class="step"><span class="num">02</span><h3>选型</h3><p>候选资格、硬约束、锁定主选型；BOM 汇总、CSV 导出与替代料晋升。</p><span class="gate">Sourcing / BOM</span></article>
         <article class="step"><span class="num">03</span><h3>电子设计</h3><p>KiCad 原理图、PCB、ERC/DRC、网表与 BOM。</p><span class="gate">Thor ERC / DRC</span></article>
         <article class="step"><span class="num">04</span><h3>机械设计</h3><p>STEP 装配、BRep 几何、干涉、FEA 与热阻。</p><span class="gate">Magni geometry</span></article>
-        <article class="step"><span class="num">05</span><h3>跨域校验</h3><p>电气接口与机械禁区的证据门禁，失败生成热点。</p><span class="gate">Cross-domain</span></article>
+        <article class="step"><span class="num">05</span><h3>跨域校验</h3><p>连接方向/类型/电压/协议与功率预算检查，冲突生成 CCS 决策与热点。</p><span class="gate">Cross-domain</span></article>
         <article class="step"><span class="num">06</span><h3>调试回流</h3><p>症状定位、证据确认、B 级留痕与升级决策。</p><span class="gate">Kvasir / Mimir</span></article>
       </div>
     </div>
@@ -338,12 +338,12 @@
     <div class="wrap">
       <div class="section-head">
         <h2>状态与边界</h2>
-        <p>当前为 M18 内部测试版。通过不等于发布；已知限制会在每次内测更新中收敛。</p>
+        <p>当前为 M19 内部测试版。通过不等于发布；已知限制会在每次内测更新中收敛。</p>
       </div>
       <div class="split">
         <div class="panel">
           <div class="statusline">
-            <span class="chip"><strong class="ok">PASS</strong> 214 tests</span>
+            <span class="chip"><strong class="ok">PASS</strong> 224 tests</span>
             <span class="chip"><strong class="ok">PASS</strong> bundle validate</span>
             <span class="chip"><strong class="warn">WARN</strong> local seed data</span>
           </div>
@@ -355,6 +355,7 @@
             <li><strong>固件：</strong>manifest/entry/sources 清单检查与失败下一动作</li>
             <li><strong>升级：</strong>apply 写入 upgrades/acceptance，defer 生成 Warning 热点</li>
             <li><strong>采购：</strong>BOM CSV 导出含替代料，替代料晋升前重新校验硬约束</li>
+            <li><strong>跨域：</strong>连接方向/类型/电压/协议与功率预算检查，冲突生成 CCS 决策</li>
             <li><strong>冷启动：</strong>doctor、安装器、示例工程、诊断包、指标与备份</li>
           </ul>
         </div>

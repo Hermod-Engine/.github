@@ -32,7 +32,7 @@
 
 ## 冷启动内测
 
-当前为 **M18 内部测试版**（每个人本机 DSH profile，数据留在本机）。
+当前为 **M19 内部测试版**（每个人本机 DSH profile，数据留在本机）。
 
 - [内测门户](https://github.com/Hermod-Engine/.github/blob/main/docs/portal/index.html) · [本机安装指南](https://github.com/Hermod-Engine/.github/blob/main/docs/onboarding-local.md) · [冷启动检查清单](https://github.com/Hermod-Engine/.github/blob/main/docs/cold-start-checklist.md) · [状态与已知限制](https://github.com/Hermod-Engine/.github/blob/main/docs/status.md)
 - 预检：`node scripts/doctor.mjs`（Node、DSH、KiCad、CadQuery、DSH_HOME、画布存储、磁盘）

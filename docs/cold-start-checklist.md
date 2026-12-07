@@ -44,6 +44,9 @@
 - [ ] 几何视图渲染真实三角网格（WebGL 或软件光栅）
 - [ ] 证据卡「定位原理图/定位几何」可聚焦违规位置
 - [ ] 跨域 FEA/热可选检查失败只生成 `Warning` 热点
+- [ ] 绑定 5 V 电源到 3.3 V 主控后运行 `cross_domain` 门禁，返回 `INTERFACE_VOLTAGE_MISMATCH` 决策节点与 Critical 热点
+- [ ] 协议不匹配（如 UART 源接 I2C 目标）返回 `INTERFACE_PROTOCOL_MISMATCH`
+- [ ] 契约峰值电流超过已绑定电源容量时返回 `POWER_BUDGET_EXCEEDED`
 
 ## E. 图纸与固件
 

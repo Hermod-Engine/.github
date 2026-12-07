@@ -1,8 +1,15 @@
 # Hermod 状态页
 
-更新于 **2026-12-07**。状态以确定性测试与真实 DSH 验证为准，不以 LLM 自述为准。
+更新于 **2026-12-08**。状态以确定性测试与真实 DSH 验证为准，不以 LLM 自述为准。
 
 ## 当前里程碑
+
+**M19-A — 跨域一致性门禁（已完成）**
+
+- `cross_domain` 阶段检查设计树连接的方向、类型、电压与协议。
+- 契约 `powerBudget` 峰值电流与已绑定电源容量对照。
+- 冲突生成 CCS 决策节点与 `Critical` 热点；新增只读 `hermod_check_cross_domain` 工具。
+- 不推断自然语言；缺少选型快照或端口时记录“未检查”。
 
 **M18-A — 采购闭环（已完成）**
 
@@ -22,7 +29,7 @@
 
 | 仓库 | 命令 | 测试数 | 状态 |
 |---|---|---|---|
-| Heimdall | `pnpm test` | 113 | ✅ |
+| Heimdall | `pnpm test` | 123 | ✅ |
 | Canvas | `pnpm test` | 33 | ✅ |
 | Thor | `pnpm test` | 26 | ✅ |
 | Magni | `pnpm test` | 15 | ✅ |
@@ -45,6 +52,7 @@
 | 种子 S/A 知识 | `dsh-hermod-mimir/knowledge/seed.json` | ✅ 11 条（S 2 / A 9） |
 | 采购 BOM 导出 | `canvas.bom.export` + 画布「导出 CSV」 | ✅ 含替代料与约束原因 |
 | 替代料晋升 | `canvas.selection.alternate.promote` | ✅ 重新校验约束，原主选型回退 |
+| 跨域一致性 | `hermod_check_cross_domain` + `cross_domain` 门禁 | ✅ 方向/类型/电压/协议/功率预算 |
 
 ## 真实 DSH 验证
 
@@ -53,6 +61,7 @@
 - M17-D 诊断包：真实 DSH 中 `canvas.diagnostics` 返回 `hermod-diagnostics@1`（23 个工程图节点、200 条 Kvasir 留痕、指标），读取前后 revision 均为 14；画布「诊断包」按钮下载 JSON 成功，提示「仅保存在本机」，无控制台错误。
 - M17-D 指标/备份：Proposal 门禁后 `gate.run` 写入 `hermod-metrics.jsonl`；`hermod-canvases.json.bak` 在持久化后存在且保留上一版快照。
 - M18-A：真实 DSH 中「主控单元」解锁 → 添加 RP2040 替代料 → 晋升（rev 29→32），主选型变为 RP2040、ESP32 自动回退为替代料；BOM 2 行，CSV 409 B 且含 `ESP32-S3-WROOM-1-N8R8 (Espressif) [主控单元]`；画布「导出 CSV」真实下载成功，无控制台错误。
+- M19-A：真实 DSH 中生成 17 卡模板，`电源分配` 绑定 TPS22918（5.5 V / 2 A）、`主控单元` 绑定 ESP32-S3（3.0–3.6 V），运行 `cross_domain` 门禁：检查 7 条连接、17/18 项通过，`5v-out → power-in` 报 `INTERFACE_VOLTAGE_MISMATCH`，画布保持 `Draft`，生成 1 个 `interfaces.<edgeId>` 决策节点（4 个选项）与 1 个 `Critical` 热点，无控制台错误。
 
 ## 已知限制
 
@@ -64,10 +73,12 @@
 6. **未发布 npm registry**：内测通过本地 tarball + `pnpm.overrides` 安装；正式 registry 解析仍待发布流程确认。
 7. **平台验证**：macOS + Node 22 + KiCad 10.0.8 + CadQuery 2.8 已验证；Linux/Windows 尚未完整回归。
 8. **画布交互**：拖拽使用 HTML5 dataTransfer，暂不支持触屏手势与 pointer 坐标拖拽。
+9. **跨域检查边界**：只使用显式端口与选型快照，不解析自然语言；机械安装孔/连接器禁区与固件引脚↔网表一致性尚未接入；一张卡只有一个主选型，无法推断同一电源卡不同输出端口的具体电压。
 
 ## 下一阶段（建议）
 
-1. M18-B：立创/Mouser 实时报价与库存同步（需凭证与缓存失效策略）。
-2. M18-C：固件真实构建门禁（ESP-IDF/Zephyr 适配），仍返回结构化证据。
-3. M18-D：升级 apply 自动生成替代料/换料决策，并重新校验 BOM 约束。
-4. M18-E：Linux/Windows 安装与 CI 矩阵；注册表发布与签名。
+1. M19-A2：固件引脚↔原理图网表一致性（`hermod.firmware.json` 增加可选 `pins[]`，Thor 提供引脚映射）。
+2. M19-B：立创/Mouser 实时报价与库存同步（需凭证与缓存失效策略）。
+3. M19-C：制造包（Gerber/钻孔/贴片坐标）与制造就绪门禁。
+4. M19-D：升级 apply 自动生成替代料/换料决策，并重新校验 BOM 约束。
+5. M19-E：Linux/Windows 安装与 CI 矩阵；注册表发布与签名。
