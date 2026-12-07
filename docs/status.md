@@ -4,9 +4,18 @@
 
 ## 当前里程碑
 
+**M19-I — Linux 安装态回归与 Node 运行时门槛（已完成；Windows 待实机）**
+
+- 发现并修复：`dsh@0.2.2-rc.5` 要求 **Node ≥ 24.9.0**，而 doctor/CI/文档仍按 Node 20/22。doctor 最低版本改为 24.9，七个 `package.json` 增加 `engines.node: ">=24.9.0"`，CI 与文档统一到 Node 24。
+- 全新 Ubuntu 24.04 arm64 环境：Node 24.23.0、pnpm 9.15.9、DSH 0.2.2-rc.5、KiCad 10.0.8、CadQuery 2.8.0；七个 tarball 经 `install-beta` 装入全新 profile，`--dump-config` 展开六个 Hermod 插件，`doctor` 为 `ready:true`。
+- 安装态真实 RPC：ERC + DRC 通过；Magni geometry 通过并返回 `cadquery=2.8.0`；制造包 4 Gerber、DFM 拼板 16 片、阻抗 53.5191 Ω、3591 B；交付清单 7 文件/4557 B；模拟报价 20 片 ¥3084.8/4 天；模拟下单 `SIM-…`；工程图 24 节点/51 边/12 个下一动作。
+- 测试：Bundle 新增 Node 24.9 门槛用例，共 272 个测试（Bundle 15）。
+- Windows 实机仍暂缓，由单元测试与 CI 矩阵覆盖。
+
 **M19-H — Linux 实机回归（已完成；Windows 待实机）**
 
 - 在 Ubuntu 24.04 arm64 容器中安装 Node 22.23.5、pnpm 9.15.9、Python 3.12.3、KiCad 10.0.8（官方 PPA）与 CadQuery 2.8.0（OCP 7.9.3.1），全部为本机真实安装。
+- Linux 安装态回归发现 `dsh@0.2.2-rc.5` 要求 **Node ≥ 24.9.0**；已把 doctor、CI 与文档的版本下限从 Node 20/22 修正为 24.9，并在七个 `package.json` 增加 `engines.node`。
 - 七个仓库 `install → typecheck → test → build` 全绿：Heimdall 146、Thor 32、Magni 15、Mimir 19、Kvasir 11、Canvas 34、Bundle 14，共 271 个测试；`validate` 通过。
 - 真实工具链冒烟：STEP 导出 8926 B、BOM 1 行、Magni BRep 几何加载 2 个 STEP 并检出 1 处干涉；单件几何通过。`doctor` 对 KiCad/CadQuery/Bundle 三项 PASS。
 - 过程中修复 Magni 测试在 `MAGNI_TEST_PYTHON` 下仍使用未定义 venv 路径的问题。
@@ -86,7 +95,7 @@
 | Magni | `pnpm test` | 15 | ✅ |
 | Mimir | `pnpm test` | 19 | ✅ |
 | Kvasir | `pnpm test` | 11 | ✅ |
-| Bundle | `pnpm test` | 14 | ✅ |
+| Bundle | `pnpm test` | 15 | ✅ |
 | Bundle 发布门禁 | `pnpm validate` | 结构检查 | ✅ |
 
 ## 冷启动能力
@@ -143,4 +152,4 @@
 1. M19-B2：立创/Mouser 实时报价与库存同步（需凭证与缓存失效策略；M19-B1 的模拟适配器已固定接口）。
 2. M19-G：真实板厂适配器（凭证、上传授权、真实订单回执）与更多工艺规则（阻抗测试条、拼板 V-cut）；M19-E 的 `BoardHouseAdapter` 接口保持不变。
 3. M19-D：升级 apply 自动生成替代料/换料决策，并重新校验 BOM 约束。
-4. M19-I：Windows 实机安装回归（真实 KiCad/CadQuery）；注册表发布与签名。
+4. M19-J：Windows 实机安装回归（真实 KiCad/CadQuery）；注册表发布与签名。

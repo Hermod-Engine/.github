@@ -6,7 +6,7 @@
 
 | 组件 | 目标版本 | 说明 |
 |---|---|---|
-| Node.js | 22 LTS（≥ 20） | DSH 与插件运行时 |
+| Node.js | 24 LTS（≥ 24.9.0） | DSH 0.2.2-rc.5 与插件运行时；低于 24.9 会被 npm 标记为不支持 |
 | pnpm | 9 | profile 安装器使用 |
 | DSH | `0.2.2-rc.5` | 与 `@deepseek-ai/dsh-tools@0.2.2-rc.5` 配套 |
 | KiCad | `10.0.8` | `kicad-cli` 必须在 PATH |

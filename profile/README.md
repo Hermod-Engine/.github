@@ -40,7 +40,7 @@
 - 诊断：画布顶部「诊断包」导出一个本地 JSON，反馈时附上即可
 - 反馈：[提交内测反馈](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml)
 
-**版本锚点**：DSH `0.2.2-rc.5` · Node 22 · KiCad `10.0.8` · CadQuery `2.8` · pnpm 9。
+**版本锚点**：DSH `0.2.2-rc.5` · Node 24（≥24.9） · KiCad `10.0.8` · CadQuery `2.8` · pnpm 9。
 
 ## 工程纪律
 

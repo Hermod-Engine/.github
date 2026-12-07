@@ -114,7 +114,7 @@ Refs: Milestone 1
 | 插件仓库（Heimdall / Thor / Magni / Mimir / Kvasir） | `pnpm install --frozen-lockfile` → `typecheck` → `test` → `build` → `npm pack` → 上传 `.tgz` |
 | Bundle 仓库（`dsh-hermod`） | `npm run validate` → `npm pack` → 上传 `.tgz` |
 
-- 运行环境：Ubuntu + Node.js 22 + pnpm 9；KiCad / CadQuery 相关测试在工具链缺失时自动跳过，确定性单测照常执行。
+- 运行环境：Ubuntu + Node.js 24（≥24.9）+ pnpm 9；KiCad / CadQuery 相关测试在工具链缺失时自动跳过，确定性单测照常执行。
 - 每个工作流先执行确定性工件检查：`git ls-files` 中出现 `.DS_Store` 或 `node_modules/` 即失败，守住工作区纪律。
 - 发布门禁只接受确定性规则：Bundle 的 `validate-bundle.mjs` 校验 patch 挂载、依赖版本范围与 `files[]` 内容，禁止 `latest` / `*` / `workspace:`。
 - 每个插件的 `prepack` 会先执行 `pnpm build`，因此打包制品始终包含最新 `lib/`；Thor/Magni 的 `scripts/` 与 Mimir 的 `knowledge/` 随包发布。

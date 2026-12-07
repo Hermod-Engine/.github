@@ -4,7 +4,7 @@
 
 ## A. 环境与安装
 
-- [ ] Node.js ≥ 20（推荐 22）
+- [ ] Node.js ≥ 24.9（推荐 24 LTS）
 - [ ] `pnpm --version` 为 9.x
 - [ ] `dsh --version` 为 `0.2.2-rc.5`
 - [ ] KiCad 10.0.8 可用：`kicad-cli --version`，或已安装到平台默认目录（macOS app bundle / Linux `/usr/bin` / Windows `%ProgramFiles%\KiCad`），必要时设置 `KICAD_CLI_PATH`
