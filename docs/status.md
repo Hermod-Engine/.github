@@ -4,6 +4,13 @@
 
 ## 当前里程碑
 
+**M19-A2 — 固件引脚一致性（已完成）**
+
+- `hermod.firmware.json` 支持可选 `mcuRef` 与 `pins[]{pin,net,function?}`。
+- `firmware.check` 通过 Thor 原理图导出比对 MCU 引脚网络，返回 `pinCheck`。
+- 错误码：MCU 缺失、引脚缺失、网络不一致、原理图缺失/不可用、重复引脚。
+- 只做确定性比对，不执行构建命令。
+
 **M19-A — 跨域一致性门禁（已完成）**
 
 - `cross_domain` 阶段检查设计树连接的方向、类型、电压与协议。
@@ -29,7 +36,7 @@
 
 | 仓库 | 命令 | 测试数 | 状态 |
 |---|---|---|---|
-| Heimdall | `pnpm test` | 123 | ✅ |
+| Heimdall | `pnpm test` | 129 | ✅ |
 | Canvas | `pnpm test` | 33 | ✅ |
 | Thor | `pnpm test` | 26 | ✅ |
 | Magni | `pnpm test` | 15 | ✅ |
@@ -53,6 +60,7 @@
 | 采购 BOM 导出 | `canvas.bom.export` + 画布「导出 CSV」 | ✅ 含替代料与约束原因 |
 | 替代料晋升 | `canvas.selection.alternate.promote` | ✅ 重新校验约束，原主选型回退 |
 | 跨域一致性 | `hermod_check_cross_domain` + `cross_domain` 门禁 | ✅ 方向/类型/电压/协议/功率预算 |
+| 固件引脚一致性 | `firmware.check` + `mcuRef`/`pins[]` | ✅ 与 Thor 原理图引脚/网络比对 |
 
 ## 真实 DSH 验证
 
@@ -62,23 +70,23 @@
 - M17-D 指标/备份：Proposal 门禁后 `gate.run` 写入 `hermod-metrics.jsonl`；`hermod-canvases.json.bak` 在持久化后存在且保留上一版快照。
 - M18-A：真实 DSH 中「主控单元」解锁 → 添加 RP2040 替代料 → 晋升（rev 29→32），主选型变为 RP2040、ESP32 自动回退为替代料；BOM 2 行，CSV 409 B 且含 `ESP32-S3-WROOM-1-N8R8 (Espressif) [主控单元]`；画布「导出 CSV」真实下载成功，无控制台错误。
 - M19-A：真实 DSH 中生成 17 卡模板，`电源分配` 绑定 TPS22918（5.5 V / 2 A）、`主控单元` 绑定 ESP32-S3（3.0–3.6 V），运行 `cross_domain` 门禁：检查 7 条连接、17/18 项通过，`5v-out → power-in` 报 `INTERFACE_VOLTAGE_MISMATCH`，画布保持 `Draft`，生成 1 个 `interfaces.<edgeId>` 决策节点（4 个选项）与 1 个 `Critical` 热点，无控制台错误。
+- M19-A2：真实 DSH 中对 `hermod-connected.kicad_sch` 运行 `firmware.check`——`mcuRef=R1`、`pin 1 → Net-(R1-Pad1)` 时通过（`pinCheck` 1/1 匹配、1 个未声明引脚）；切换为期望 `WRONG_NET` 的 manifest 后返回 `FIRMWARE_PIN_NET_MISMATCH`（0/1 匹配、1 网络不一致），无控制台错误。
 
 ## 已知限制
 
 1. **候选池为本地种子数据**：价格与库存为示例缓存，未同步立创实时 API；绑定前请人工核对。
-2. **固件只做清单检查**：不执行构建、不验证编译产物；`firmwareCheck` 只证明 manifest/entry/sources 结构合法。
+2. **固件只做清单与引脚检查**：不执行构建、不验证编译产物；`firmwareCheck` 证明 manifest/entry/sources 结构合法，并在声明 `mcuRef`/`pins[]` 时与原理图网络比对。
 3. **升级 apply 不自动换料**：写入 `upgrades/acceptance` 与后续决策，但不会自动改写已锁定选型。
 4. **FEA/热为软约束**：结果带置信度（线性静力 medium、热 low），不能单独作为硬门禁。
 5. **仅本机 profile**：无多用户、云同步或共享画布；每人数据独立。
 6. **未发布 npm registry**：内测通过本地 tarball + `pnpm.overrides` 安装；正式 registry 解析仍待发布流程确认。
 7. **平台验证**：macOS + Node 22 + KiCad 10.0.8 + CadQuery 2.8 已验证；Linux/Windows 尚未完整回归。
 8. **画布交互**：拖拽使用 HTML5 dataTransfer，暂不支持触屏手势与 pointer 坐标拖拽。
-9. **跨域检查边界**：只使用显式端口与选型快照，不解析自然语言；机械安装孔/连接器禁区与固件引脚↔网表一致性尚未接入；一张卡只有一个主选型，无法推断同一电源卡不同输出端口的具体电压。
+9. **跨域检查边界**：只使用显式端口与选型快照，不解析自然语言；机械安装孔/连接器禁区尚未接入；一张卡只有一个主选型，无法推断同一电源卡不同输出端口的具体电压。固件引脚按原理图符号引脚编号/名称精确匹配，不支持别名表。
 
 ## 下一阶段（建议）
 
-1. M19-A2：固件引脚↔原理图网表一致性（`hermod.firmware.json` 增加可选 `pins[]`，Thor 提供引脚映射）。
-2. M19-B：立创/Mouser 实时报价与库存同步（需凭证与缓存失效策略）。
-3. M19-C：制造包（Gerber/钻孔/贴片坐标）与制造就绪门禁。
-4. M19-D：升级 apply 自动生成替代料/换料决策，并重新校验 BOM 约束。
-5. M19-E：Linux/Windows 安装与 CI 矩阵；注册表发布与签名。
+1. M19-B：立创/Mouser 实时报价与库存同步（需凭证与缓存失效策略）。
+2. M19-C：制造包（Gerber/钻孔/贴片坐标）与制造就绪门禁。
+3. M19-D：升级 apply 自动生成替代料/换料决策，并重新校验 BOM 约束。
+4. M19-E：Linux/Windows 安装与 CI 矩阵；注册表发布与签名。

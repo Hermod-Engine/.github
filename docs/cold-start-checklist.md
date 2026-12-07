@@ -56,6 +56,9 @@
 - [ ] 导出 STEP，`stepPath` 写回契约
 - [ ] 生成机械图纸 SVG
 - [ ] 固件清单检查 PASS；缺少 manifest 时返回 `FIRMWARE_MANIFEST_MISSING`
+- [ ] 声明 `mcuRef` 与 `pins[]` 后，引脚与原理图网络一致时 PASS，`pinCheck` 显示匹配数
+- [ ] 期望网络错误时返回 `FIRMWARE_PIN_NET_MISMATCH`，缺失引脚返回 `FIRMWARE_PIN_MISSING`
+- [ ] 声明 `pins[]` 但契约缺少 `schematicPath` 时返回 `FIRMWARE_SCHEMATIC_MISSING`
 - [ ] 失败图纸生成不推进 revision、不伪造路径
 
 ## F. 调试与知识回流
