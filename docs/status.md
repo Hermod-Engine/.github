@@ -4,6 +4,13 @@
 
 ## 当前里程碑
 
+**M19-B1 — 模拟供应商报价（已完成）**
+
+- Mimir `quoteComponent` 提供与真实供应商一致的结构化报价；当前为确定性模拟器，五种场景：正常/缺货/涨价/长交期/无报价。
+- Heimdall `quotes.refresh` 把报价写入主选型并由既有 BOM 规则重算库存/MOQ/交期风险；适配器缺失或失败返回 `CANVAS_QUOTES_UNAVAILABLE`。
+- 画布 BOM 明细新增「模拟报价」场景下拉与「刷新报价」，连续刷新会采用返回快照的 revision。
+- 实时立创 API 适配器仍待凭证配置，接口保持不变。
+
 **M19-A2 — 固件引脚一致性（已完成）**
 
 - `hermod.firmware.json` 支持可选 `mcuRef` 与 `pins[]{pin,net,function?}`。
@@ -36,11 +43,11 @@
 
 | 仓库 | 命令 | 测试数 | 状态 |
 |---|---|---|---|
-| Heimdall | `pnpm test` | 129 | ✅ |
+| Heimdall | `pnpm test` | 131 | ✅ |
 | Canvas | `pnpm test` | 33 | ✅ |
 | Thor | `pnpm test` | 26 | ✅ |
 | Magni | `pnpm test` | 15 | ✅ |
-| Mimir | `pnpm test` | 16 | ✅ |
+| Mimir | `pnpm test` | 19 | ✅ |
 | Kvasir | `pnpm test` | 11 | ✅ |
 | Bundle | `pnpm test` | 9 | ✅ |
 | Bundle 发布门禁 | `pnpm validate` | 结构检查 | ✅ |
@@ -61,6 +68,7 @@
 | 替代料晋升 | `canvas.selection.alternate.promote` | ✅ 重新校验约束，原主选型回退 |
 | 跨域一致性 | `hermod_check_cross_domain` + `cross_domain` 门禁 | ✅ 方向/类型/电压/协议/功率预算 |
 | 固件引脚一致性 | `firmware.check` + `mcuRef`/`pins[]` | ✅ 与 Thor 原理图引脚/网络比对 |
+| 模拟供应商报价 | `canvas.quotes.refresh` + 画布「刷新报价」 | ✅ 五种场景，BOM 风险实时重算 |
 
 ## 真实 DSH 验证
 
@@ -71,10 +79,11 @@
 - M18-A：真实 DSH 中「主控单元」解锁 → 添加 RP2040 替代料 → 晋升（rev 29→32），主选型变为 RP2040、ESP32 自动回退为替代料；BOM 2 行，CSV 409 B 且含 `ESP32-S3-WROOM-1-N8R8 (Espressif) [主控单元]`；画布「导出 CSV」真实下载成功，无控制台错误。
 - M19-A：真实 DSH 中生成 17 卡模板，`电源分配` 绑定 TPS22918（5.5 V / 2 A）、`主控单元` 绑定 ESP32-S3（3.0–3.6 V），运行 `cross_domain` 门禁：检查 7 条连接、17/18 项通过，`5v-out → power-in` 报 `INTERFACE_VOLTAGE_MISMATCH`，画布保持 `Draft`，生成 1 个 `interfaces.<edgeId>` 决策节点（4 个选项）与 1 个 `Critical` 热点，无控制台错误。
 - M19-A2：真实 DSH 中对 `hermod-connected.kicad_sch` 运行 `firmware.check`——`mcuRef=R1`、`pin 1 → Net-(R1-Pad1)` 时通过（`pinCheck` 1/1 匹配、1 个未声明引脚）；切换为期望 `WRONG_NET` 的 manifest 后返回 `FIRMWARE_PIN_NET_MISMATCH`（0/1 匹配、1 网络不一致），无控制台错误。
+- M19-B1：真实 DSH 中 ESP32-S3（数量 1000）连续刷新模拟报价——缺货库存 500 / 交期 45 天 / ¥22.12（库存不足+交期过长），正常库存 2484 / 交期 6 天 / ¥18.43（风险清空），涨价 ¥55.29，无报价报 `NO_OFFER`；画布 BOM 明细连续切换无 revision 冲突，无控制台错误。
 
 ## 已知限制
 
-1. **候选池为本地种子数据**：价格与库存为示例缓存，未同步立创实时 API；绑定前请人工核对。
+1. **候选池与报价均为本地/模拟数据**：候选属性来自本地种子缓存；「刷新报价」调用确定性模拟器（`SIMULATED`），五种场景价格/库存/交期为哈希生成，不代表真实供应商；绑定与采购前请人工核对。
 2. **固件只做清单与引脚检查**：不执行构建、不验证编译产物；`firmwareCheck` 证明 manifest/entry/sources 结构合法，并在声明 `mcuRef`/`pins[]` 时与原理图网络比对。
 3. **升级 apply 不自动换料**：写入 `upgrades/acceptance` 与后续决策，但不会自动改写已锁定选型。
 4. **FEA/热为软约束**：结果带置信度（线性静力 medium、热 low），不能单独作为硬门禁。
@@ -86,7 +95,7 @@
 
 ## 下一阶段（建议）
 
-1. M19-B：立创/Mouser 实时报价与库存同步（需凭证与缓存失效策略）。
+1. M19-B2：立创/Mouser 实时报价与库存同步（需凭证与缓存失效策略；M19-B1 的模拟适配器已固定接口）。
 2. M19-C：制造包（Gerber/钻孔/贴片坐标）与制造就绪门禁。
 3. M19-D：升级 apply 自动生成替代料/换料决策，并重新校验 BOM 约束。
 4. M19-E：Linux/Windows 安装与 CI 矩阵；注册表发布与签名。
