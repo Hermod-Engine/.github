@@ -16,13 +16,13 @@
 
 | 仓库 | 职责 | 当前状态 |
 |---|---|---|
-| `dsh-hermod` | 产品 Bundle 入口；doctor / install-beta / sample 冷启动脚本与示例工程 | M17 完成 |
-| `dsh-hermod-heimdall` | 编排、门禁、CCS 画布状态机、诊断包、本地指标与跨会话持久化 | M17 完成 |
+| `dsh-hermod` | 产品 Bundle 入口；doctor / install-beta / sample 冷启动脚本与示例工程 | M18 完成 |
+| `dsh-hermod-heimdall` | 编排、门禁、CCS 画布状态机、BOM 导出/替代料晋升、诊断包与持久化 | M18 完成 |
 | `dsh-hermod-thor` | 电子执行器（BOM/网表/原理图几何、STEP、ERC/DRC、`hermodElectrical` 服务） | M16 完成 |
 | `dsh-hermod-magni` | 机械执行器（AABB、BRep、STEP 网格、FEA/热、`hermodMechanical` 服务） | M16 完成 |
 | `dsh-hermod-mimir` | 知识分档、结构化检索、S/A 推荐、B→P→A 晋升、20 类选型候选池 | M17 完成 |
 | `dsh-hermod-kvasir` | 事件回流、B 级留痕、画布澄清与调试留痕 | M17 完成 |
-| `dsh-hermod-canvas` | DSH Web 工程图画布（证据↔几何定位、选型/BOM、图纸、调试、诊断包下载） | M17 完成 |
+| `dsh-hermod-canvas` | DSH Web 工程图画布（证据↔几何定位、选型/BOM 导出、图纸、调试、诊断包下载） | M18 完成 |
 
 ## 工作区纪律
 
