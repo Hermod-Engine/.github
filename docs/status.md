@@ -4,6 +4,14 @@
 
 ## 当前里程碑
 
+**M19-F — 全平台适配（已完成）**
+
+- Thor 新增共享 `scripts/toolchain.py`：`KICAD_CLI_PATH` → `PATH` → 平台安装目录（macOS app bundle、Linux `/usr/bin`/`/snap/bin`、Windows `%ProgramFiles%\KiCad`）。
+- Thor/Magni 默认解释器按平台选择（Windows `python`，其余 `python3`），`HERMOD_PYTHON` 覆盖；Bundle patch 不再写死 `python3`。
+- `doctor` 探测跨平台 KiCad 与 venv（POSIX `.venv/bin/python`、Windows `.venv\Scripts\python.exe`），并按平台给出修复命令。
+- `install-beta` 在 Windows 使用 `pnpm.cmd`；CI 工作流改为 ubuntu/macOS/windows 三平台矩阵，制品按平台命名。
+- 本机实机验证仍为 macOS；Linux/Windows 由 CI 矩阵持续回归，尚无真实 KiCad/CadQuery 实机记录。
+
 **M19-E — 模拟板厂报价与下单（已完成）**
 
 - Heimdall `src/board-house.ts`：可替换的 `BoardHouseAdapter`，默认 `SimulatedBoardHouse` 按板框、层数、数量与 `normal/express/economy` 场景确定性生成价格与交期。
@@ -66,11 +74,11 @@
 |---|---|---|---|
 | Heimdall | `pnpm test` | 146 | ✅ |
 | Canvas | `pnpm test` | 34 | ✅ |
-| Thor | `pnpm test` | 31 | ✅ |
+| Thor | `pnpm test` | 32 | ✅ |
 | Magni | `pnpm test` | 15 | ✅ |
 | Mimir | `pnpm test` | 19 | ✅ |
 | Kvasir | `pnpm test` | 11 | ✅ |
-| Bundle | `pnpm test` | 9 | ✅ |
+| Bundle | `pnpm test` | 13 | ✅ |
 | Bundle 发布门禁 | `pnpm validate` | 结构检查 | ✅ |
 
 ## 冷启动能力
@@ -105,6 +113,7 @@
 - M19-A2：真实 DSH 中对 `hermod-connected.kicad_sch` 运行 `firmware.check`——`mcuRef=R1`、`pin 1 → Net-(R1-Pad1)` 时通过（`pinCheck` 1/1 匹配、1 个未声明引脚）；切换为期望 `WRONG_NET` 的 manifest 后返回 `FIRMWARE_PIN_NET_MISMATCH`（0/1 匹配、1 网络不一致），无控制台错误。
 - M19-B1：真实 DSH 中 ESP32-S3（数量 1000）连续刷新模拟报价——缺货库存 500 / 交期 45 天 / ¥22.12（库存不足+交期过长），正常库存 2484 / 交期 6 天 / ¥18.43（风险清空），涨价 ¥55.29，无报价报 `NO_OFFER`；画布 BOM 明细连续切换无 revision 冲突，无控制台错误。
 - M19-C：真实 DSH 中夹具板导出 4 Gerber（含 Edge.Cuts）/1 钻孔/1 坐标行（3353 B），就绪 READY；删除一个 Gerber 后复查 `MANUFACTURING_FILE_MISSING` 且保留 BOM warning；画布「制造包」Inspector 显示 READY/文件清单，无控制台错误。
+- M19-F：真实 DSH（安装态 Bundle patch）中，Thor 的 ERC/DRC 与 Magni 的 CadQuery geometry 均通过共享 `toolchain.py` 正常执行：DRC 通过、geometry 通过并返回 `cadquery=2.8.0`；ERC 对故意含告警的夹具返回结构化 `ERC_ERROR`（执行成功，非脚本崩溃）。macOS `doctor` 自动定位 `/Applications/KiCad/.../kicad-cli` 与 Magni `.venv` 的 CadQuery 2.8。
 - M19-E：真实 DSH 中就绪制造包报价 100 片加急 ¥225.15/片、合计 ¥22569、交期 2 天、拼板 16 片，写入 `contract.manufacturingQuote`；模拟下单返回 `SIM-700A6966`、包指纹 `62509511…` 并写入回执（`simulated`）；经济场景 ¥101.4/片、11 天。空画布报价与未报价下单均返回 `CANVAS_MANUFACTURING_NOT_READY`；画布经济场景报价 5 片 ¥661.6 并下单 `SIM-4485C0D7`，无控制台错误。
 - M19-D：真实 DSH 中 20×20 mm 板框闭合、4×4=16 片/64%、53.52 Ω（目标 50±5）通过；交付清单 7 个文件/4319 B/SHA-256；目标改 75 Ω 后 `IMPEDANCE_OUT_OF_TOLERANCE`、节点 BLOCKED、交付清单 `CANVAS_MANUFACTURING_NOT_READY`，无控制台错误。
 
@@ -117,13 +126,13 @@
 5. **FEA/热为软约束**：结果带置信度（线性静力 medium、热 low），不能单独作为硬门禁。
 6. **仅本机 profile**：无多用户、云同步或共享画布；每人数据独立。
 7. **未发布 npm registry**：内测通过本地 tarball + `pnpm.overrides` 安装；正式 registry 解析仍待发布流程确认。
-8. **平台验证**：macOS + Node 22 + KiCad 10.0.8 + CadQuery 2.8 已验证；Linux/Windows 尚未完整回归。
+8. **平台验证**：macOS + Node 22 + KiCad 10.0.8 + CadQuery 2.8 已实机验证；Linux/Windows 已接入 CI 三平台矩阵与跨平台工具链定位，但尚未在真实 KiCad/CadQuery 机器上实机回归。
 9. **画布交互**：拖拽使用 HTML5 dataTransfer，暂不支持触屏手势与 pointer 坐标拖拽。
 10. **跨域检查边界**：只使用显式端口与选型快照，不解析自然语言；机械安装孔/连接器禁区尚未接入；一张卡只有一个主选型，无法推断同一电源卡不同输出端口的具体电压。固件引脚按原理图符号引脚编号/名称精确匹配，不支持别名表。
 
 ## 下一阶段（建议）
 
 1. M19-B2：立创/Mouser 实时报价与库存同步（需凭证与缓存失效策略；M19-B1 的模拟适配器已固定接口）。
-2. M19-F：真实板厂适配器（凭证、上传授权、真实订单回执）与更多工艺规则（阻抗测试条、拼板 V-cut）；M19-E 的 `BoardHouseAdapter` 接口保持不变。
+2. M19-G：真实板厂适配器（凭证、上传授权、真实订单回执）与更多工艺规则（阻抗测试条、拼板 V-cut）；M19-E 的 `BoardHouseAdapter` 接口保持不变。
 3. M19-D：升级 apply 自动生成替代料/换料决策，并重新校验 BOM 约束。
-4. M19-F：Linux/Windows 安装与 CI 矩阵；注册表发布与签名。
+4. M19-H：Linux/Windows 实机安装回归（真实 KiCad/CadQuery）；注册表发布与签名。

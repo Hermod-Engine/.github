@@ -7,8 +7,9 @@
 - [ ] Node.js ≥ 20（推荐 22）
 - [ ] `pnpm --version` 为 9.x
 - [ ] `dsh --version` 为 `0.2.2-rc.5`
-- [ ] `kicad-cli --version` 为 10.0.8
+- [ ] KiCad 10.0.8 可用：`kicad-cli --version`，或已安装到平台默认目录（macOS app bundle / Linux `/usr/bin` / Windows `%ProgramFiles%\KiCad`），必要时设置 `KICAD_CLI_PATH`
 - [ ] `$HERMOD_PYTHON -I -c "import cadquery; print(cadquery.__version__)"` 为 2.8
+- [ ] Windows 使用 `python` 与 `.venv\Scripts\python.exe`；macOS/Linux 使用 `python3` 与 `.venv/bin/python`（`HERMOD_PYTHON` 覆盖默认值）
 - [ ] 七个 tarball 齐全（Bundle + 六插件）
 - [ ] `install-beta.mjs --dry-run --json` 显示 7 个 `file:` 依赖与 `dsh-hermod` bundle
 - [ ] 正式安装后 `node_modules/dsh-hermod/package.json` 存在

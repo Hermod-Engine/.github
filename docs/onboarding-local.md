@@ -22,32 +22,48 @@ dsh --version
 
 ### KiCad
 
-安装 KiCad 10.0.8，并确认：
+安装 KiCad 10.0.8，并确认 `kicad-cli --version` 可用。Hermod 的查找顺序是
+`KICAD_CLI_PATH` → `PATH` → 平台安装目录，因此通常无需改 PATH：
+
+- **macOS**：`/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli`
+- **Linux**：`/usr/bin/kicad-cli`、`/snap/bin/kicad-cli`
+- **Windows**：`%ProgramFiles%\KiCad\10.0\bin\kicad-cli.exe`（按实际版本探测）
+
+自定义安装位置时设置：
 
 ```sh
-kicad-cli --version
+# macOS / Linux
+export KICAD_CLI_PATH="/path/to/kicad-cli"
 ```
-
-macOS 若 CLI 不在 PATH，可临时加入：
-
-```sh
-export PATH="/Applications/KiCad/KiCad.app/Contents/MacOS:$PATH"
+```powershell
+# Windows PowerShell
+$env:KICAD_CLI_PATH = "C:\Program Files\KiCad\10.0\bin\kicad-cli.exe"
 ```
 
 ### CadQuery
 
-Hermod 的机械执行器优先使用 `HERMOD_PYTHON`，否则尝试 `python3`。建议独立 venv：
+Hermod 的 Thor/Magni 优先使用 `HERMOD_PYTHON`，否则 Windows 用 `python`、macOS/Linux 用 `python3`。建议独立 venv：
 
 ```sh
+# macOS / Linux
 python3 -m venv ~/.hermod-py
 ~/.hermod-py/bin/pip install "cadquery==2.8.0"
 export HERMOD_PYTHON="$HOME/.hermod-py/bin/python"
+```
+```powershell
+# Windows PowerShell
+py -3 -m venv $HOME\.hermod-py
+$HOME\.hermod-py\Scripts\pip install "cadquery==2.8.0"
+$env:HERMOD_PYTHON = "$HOME\.hermod-py\Scripts\python.exe"
 ```
 
 验证：
 
 ```sh
 "$HERMOD_PYTHON" -I -c "import cadquery; print(cadquery.__version__)"
+```
+```powershell
+& $env:HERMOD_PYTHON -I -c "import cadquery; print(cadquery.__version__)"
 ```
 
 ## 2. 取得 tarball
