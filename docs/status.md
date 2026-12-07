@@ -4,6 +4,14 @@
 
 ## 当前里程碑
 
+**M20-D — 跨画布选型回放（已完成）**
+
+- Heimdall 新增只读 `selection.reviews.replay.plan`：按 `标题 + 选型类型` 对齐源/目标画布，逐卡返回 `copy` / `skip` 及原因——目标主选型锁定、选型类型不一致、源选型属性/端口快照不满足目标 `selectionConstraints`、已与源画布一致、目标缺卡。计划只读，不写 revision。
+- 新增 `selection.reviews.replay.apply`：在目标画布 CAS 下一次性复制所有可回放卡片的主选型（保留源锁定状态、刷新 `boundAt` 与来源说明）与替代料，并追加 `choice:'sync'` 的 `selectionReviews` 留痕（`decisionId=sync:<sourceCanvasId>:<sourceCardId>`）；全部跳过时不写 revision，不复制源历史。
+- 画布「复核对比」新增「预览回放」：展示逐卡计划与跳过原因，支持「回放到此卡」与「回放全部」，应用后自动刷新对比。
+- 真实 DSH：目标主控单元 RP2040 → 源 ESP32-S3（revision 4→5、替代料 RP2040、`sync` 留痕、workspace 可见）；再次预览「已与源画布一致」且不写 revision；锁定与 `package=QFN-56` 约束分别返回跳过原因；UI 提示「已从对比画布回放 1 张卡片的选型」，无控制台错误。
+- 测试：Heimdall 163、Canvas 40，七仓库合计 295；无持久化 Schema 迁移。
+
 **M20-C — 批量撤销与跨画布复核对比（已完成）**
 
 - Heimdall 新增 `selection.review.undo.batch`：显式 `cardIds` 时先统一校验，任一卡片锁定、主选型已变化或原主选型不再是替代料即整批拒绝；未指定时只处理仍可撤销的卡片，并在 `skipped[]` 返回跳过原因。
