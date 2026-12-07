@@ -4,6 +4,14 @@
 
 ## 当前里程碑
 
+**M20-A — 升级后选型复核闭环（已完成）**
+
+- 升级 apply 后，若卡片已有主选型与替代料，Heimdall 自动生成 `selection-review.<cardId>` 决策节点：`keep`、`switch:<mpn>`（主选型锁定时不提供）、`defer`。
+- 切换复用 `selection.alternate.promote` 的 Mimir 候选重取与卡片硬约束校验；不满足约束时在解答前拒绝，不会留下「已解答但未切换」的决策。
+- 结果写入卡片契约 `selectionReviews[]`；`defer` 或自由方案生成 `selection-review.<cardId>` Warning 热点。workspace 把复核节点挂到所属卡片并作为最高优先级决策动作；模型工具与画布 RPC 共用同一服务路径。
+- 真实 DSH：ESP32-S3→RP2040 切换 revision 13、原主选型回到替代料；另一画布 UI 点击暂缓后 `selectionReviews` 写入 `defer`、Warning 热点 +1，无控制台错误。
+- 测试：Heimdall 155、Canvas 35，七仓库合计 282；无持久化 Schema 迁移（复核使用普通决策节点与自由形态卡片契约，新增历史原因 `selection-reviewed`）。
+
 **M19-I — Linux 安装态回归与 Node 运行时门槛（已完成；Windows 待实机）**
 
 - 发现并修复：`dsh@0.2.2-rc.5` 要求 **Node ≥ 24.9.0**，而 doctor/CI/文档仍按 Node 20/22。doctor 最低版本改为 24.9，七个 `package.json` 增加 `engines.node: ">=24.9.0"`，CI 与文档统一到 Node 24。
@@ -139,7 +147,7 @@
 1. **制造包不上传、订单为模拟**：M19-E 的报价/下单来自确定性模拟器（`SIMULATED_BOARD_HOUSE`），不会访问网络；真实下单/上传需板厂凭证与显式授权。
 2. **候选池与报价均为本地/模拟数据**：候选属性来自本地种子缓存；「刷新报价」与制造包「模拟板厂」均调用确定性模拟器，五种场景价格/库存/交期为哈希生成，不代表真实供应商；绑定与采购前请人工核对。
 3. **固件只做清单与引脚检查**：不执行构建、不验证编译产物；`firmwareCheck` 证明 manifest/entry/sources 结构合法，并在声明 `mcuRef`/`pins[]` 时与原理图网络比对。
-4. **升级 apply 不自动换料**：写入 `upgrades/acceptance` 与后续决策，但不会自动改写已锁定选型。
+4. **升级换料需人工点选**：M20-A 会在 apply 后自动生成选型复核（keep/switch/defer），但不会静默替换主选型；切换由工程师在复核中选择，并重新校验卡片硬约束。
 5. **FEA/热为软约束**：结果带置信度（线性静力 medium、热 low），不能单独作为硬门禁。
 6. **仅本机 profile**：无多用户、云同步或共享画布；每人数据独立。
 7. **未发布 npm registry**：内测通过本地 tarball + `pnpm.overrides` 安装；正式 registry 解析仍待发布流程确认。
@@ -151,5 +159,5 @@
 
 1. M19-B2：立创/Mouser 实时报价与库存同步（需凭证与缓存失效策略；M19-B1 的模拟适配器已固定接口）。
 2. M19-G：真实板厂适配器（凭证、上传授权、真实订单回执）与更多工艺规则（阻抗测试条、拼板 V-cut）；M19-E 的 `BoardHouseAdapter` 接口保持不变。
-3. M19-D：升级 apply 自动生成替代料/换料决策，并重新校验 BOM 约束。
+3. M20-B：选型复核的批量处理、撤销与历史对比（当前为逐卡决策，切换后原主选型只保留在替代料中）。
 4. M19-J：Windows 实机安装回归（真实 KiCad/CadQuery）；注册表发布与签名。

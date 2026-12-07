@@ -252,7 +252,7 @@
       <div class="stat"><b>8</b><span>Repositories</span></div>
       <div class="stat"><b>6</b><span>Gate stages</span></div>
       <div class="stat"><b>20</b><span>Selection types</span></div>
-      <div class="stat"><b>272</b><span>Deterministic tests</span></div>
+      <div class="stat"><b>282</b><span>Deterministic tests</span></div>
       <div class="stat"><b>0</b><span>Uploaded by default</span></div>
     </div>
   </div>
@@ -338,12 +338,12 @@
     <div class="wrap">
       <div class="section-head">
         <h2>状态与边界</h2>
-        <p>当前为 M19 内部测试版。通过不等于发布；已知限制会在每次内测更新中收敛。</p>
+        <p>当前为 M19/M20 内部测试版。通过不等于发布；已知限制会在每次内测更新中收敛。</p>
       </div>
       <div class="split">
         <div class="panel">
           <div class="statusline">
-            <span class="chip"><strong class="ok">PASS</strong> 272 tests</span>
+            <span class="chip"><strong class="ok">PASS</strong> 282 tests</span>
             <span class="chip"><strong class="ok">PASS</strong> bundle validate</span>
             <span class="chip"><strong class="warn">WARN</strong> local seed data</span>
           </div>
@@ -353,7 +353,7 @@
             <li><strong>证据：</strong>ERC/DRC 定位到引脚与导线，STEP 网格与干涉框双向点选</li>
             <li><strong>选型：</strong>硬约束过滤、锁定/解锁、BOM 约束违规 warning</li>
             <li><strong>固件：</strong>manifest/entry/sources 清单检查、mcuRef/pins 与原理图网络比对</li>
-            <li><strong>升级：</strong>apply 写入 upgrades/acceptance，defer 生成 Warning 热点</li>
+            <li><strong>升级：</strong>apply 写入 upgrades/acceptance 并打开选型复核（keep/switch/defer），切换前重新校验硬约束；defer 生成 Warning 热点</li>
             <li><strong>采购：</strong>BOM CSV 导出含替代料，模拟报价五种场景实时重算风险，替代料晋升前重新校验硬约束</li>
             <li><strong>制造：</strong>Gerber/Excellon/CSV 坐标导出，就绪检查核对文件、Edge.Cuts 与坐标行数；DFM 预检板框/拼板/阻抗并生成 SHA-256 本地交付清单；模拟板厂确定性报价与模拟下单（不联网）</li>
             <li><strong>跨域：</strong>连接方向/类型/电压/协议与功率预算检查，冲突生成 CCS 决策</li>
@@ -366,7 +366,7 @@
             <li><strong class="warn">候选与报价</strong>：候选属性来自本地种子缓存；报价为确定性模拟器，不代表真实供应商，立创实时 API 待凭证。</li>
             <li><strong class="warn">制造包</strong>：只生成与核对本地文件、不向板厂上传；报价与订单来自确定性模拟器，真实板厂需凭证与显式授权；DFM 仅覆盖板框/拼板/阻抗，未覆盖 V-cut 与阻抗测试条。</li>
             <li><strong class="warn">固件</strong>：只检查清单与引脚，不执行构建。</li>
-            <li><strong class="warn">升级</strong>：apply 不自动换料，需后续决策重新绑定。</li>
+            <li><strong class="warn">升级</strong>：apply 只写入契约并打开选型复核；换料需工程师在复核中点选替代料，不会静默替换。</li>
             <li><strong class="warn">仿真</strong>：FEA/热为软约束，置信度随结果返回。</li>
             <li><strong class="warn">发布</strong>：尚未上 npm registry，内测使用本地 tarball。</li>
             <li><strong class="warn">平台</strong>：macOS 与 Linux 已用真实 KiCad 10.0.8 + CadQuery 2.8 完成测试与安装态回归（DSH 要求 Node ≥24.9）；Windows 已接入 CI 矩阵与跨平台定位，真实实机验证待完成。</li>
