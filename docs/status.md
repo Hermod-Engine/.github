@@ -4,13 +4,21 @@
 
 ## 当前里程碑
 
+**M19-H — Linux 实机回归（已完成；Windows 待实机）**
+
+- 在 Ubuntu 24.04 arm64 容器中安装 Node 22.23.5、pnpm 9.15.9、Python 3.12.3、KiCad 10.0.8（官方 PPA）与 CadQuery 2.8.0（OCP 7.9.3.1），全部为本机真实安装。
+- 七个仓库 `install → typecheck → test → build` 全绿：Heimdall 146、Thor 32、Magni 15、Mimir 19、Kvasir 11、Canvas 34、Bundle 14，共 271 个测试；`validate` 通过。
+- 真实工具链冒烟：STEP 导出 8926 B、BOM 1 行、Magni BRep 几何加载 2 个 STEP 并检出 1 处干涉；单件几何通过。`doctor` 对 KiCad/CadQuery/Bundle 三项 PASS。
+- 过程中修复 Magni 测试在 `MAGNI_TEST_PYTHON` 下仍使用未定义 venv 路径的问题。
+- 按用户决定，Windows 实机回归本轮暂缓：Windows 分支由单元测试（doctor 候选、venv 路径、`pnpm.cmd`、`file:` 归一化、`windowsHide`）与 CI 矩阵覆盖，真实 KiCad/CadQuery 实机验证列入下一步。
+
 **M19-F — 全平台适配（已完成）**
 
 - Thor 新增共享 `scripts/toolchain.py`：`KICAD_CLI_PATH` → `PATH` → 平台安装目录（macOS app bundle、Linux `/usr/bin`/`/snap/bin`、Windows `%ProgramFiles%\KiCad`）。
 - Thor/Magni 默认解释器按平台选择（Windows `python`，其余 `python3`），`HERMOD_PYTHON` 覆盖；Bundle patch 不再写死 `python3`。
 - `doctor` 探测跨平台 KiCad 与 venv（POSIX `.venv/bin/python`、Windows `.venv\Scripts\python.exe`），并按平台给出修复命令。
 - `install-beta` 在 Windows 使用 `pnpm.cmd`；CI 工作流改为 ubuntu/macOS/windows 三平台矩阵，制品按平台命名。
-- 本机实机验证仍为 macOS；Linux/Windows 由 CI 矩阵持续回归，尚无真实 KiCad/CadQuery 实机记录。
+- macOS 实机验证已由 M19-H 扩展到 Linux 容器实机；Windows 仍由 CI 矩阵覆盖，真实实机回归待完成。
 
 **M19-E — 模拟板厂报价与下单（已完成）**
 
@@ -78,7 +86,7 @@
 | Magni | `pnpm test` | 15 | ✅ |
 | Mimir | `pnpm test` | 19 | ✅ |
 | Kvasir | `pnpm test` | 11 | ✅ |
-| Bundle | `pnpm test` | 13 | ✅ |
+| Bundle | `pnpm test` | 14 | ✅ |
 | Bundle 发布门禁 | `pnpm validate` | 结构检查 | ✅ |
 
 ## 冷启动能力
@@ -126,7 +134,7 @@
 5. **FEA/热为软约束**：结果带置信度（线性静力 medium、热 low），不能单独作为硬门禁。
 6. **仅本机 profile**：无多用户、云同步或共享画布；每人数据独立。
 7. **未发布 npm registry**：内测通过本地 tarball + `pnpm.overrides` 安装；正式 registry 解析仍待发布流程确认。
-8. **平台验证**：macOS + Node 22 + KiCad 10.0.8 + CadQuery 2.8 已实机验证；Linux/Windows 已接入 CI 三平台矩阵与跨平台工具链定位，但尚未在真实 KiCad/CadQuery 机器上实机回归。
+8. **平台验证**：macOS 与 Linux（Ubuntu 24.04 arm64 容器）均已用真实 KiCad 10.0.8 + CadQuery 2.8 完成全量回归；Windows 已接入 CI 三平台矩阵与跨平台工具链定位，但尚未在真实 Windows 机器上实机回归。
 9. **画布交互**：拖拽使用 HTML5 dataTransfer，暂不支持触屏手势与 pointer 坐标拖拽。
 10. **跨域检查边界**：只使用显式端口与选型快照，不解析自然语言；机械安装孔/连接器禁区尚未接入；一张卡只有一个主选型，无法推断同一电源卡不同输出端口的具体电压。固件引脚按原理图符号引脚编号/名称精确匹配，不支持别名表。
 
@@ -135,4 +143,4 @@
 1. M19-B2：立创/Mouser 实时报价与库存同步（需凭证与缓存失效策略；M19-B1 的模拟适配器已固定接口）。
 2. M19-G：真实板厂适配器（凭证、上传授权、真实订单回执）与更多工艺规则（阻抗测试条、拼板 V-cut）；M19-E 的 `BoardHouseAdapter` 接口保持不变。
 3. M19-D：升级 apply 自动生成替代料/换料决策，并重新校验 BOM 约束。
-4. M19-H：Linux/Windows 实机安装回归（真实 KiCad/CadQuery）；注册表发布与签名。
+4. M19-I：Windows 实机安装回归（真实 KiCad/CadQuery）；注册表发布与签名。
