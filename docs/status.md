@@ -4,6 +4,14 @@
 
 ## 当前里程碑
 
+**M19-J — Windows 实机回归与 npm 发布准备（准备完成；未运行 / 未发布）**
+
+- 新增跨平台 `scripts/toolchain-smoke.mjs`：探测 Node / Python / `kicad-cli` / CadQuery，调用 Thor `export_step.py`、`export_bom.py` 与 Magni `step_geometry.py` 做真实 KiCad/CadQuery 冒烟，最后运行 `doctor --json`；结果可写 JSON 制品。macOS 实机通过：KiCad 10.0.8、CadQuery 2.8.0、STEP 8894 B、BOM 2 行、BRep 加载通过、doctor 无 FAIL。
+- 新增 `dsh-hermod/.github/workflows/windows-real-toolchain.yml`：仅 `workflow_dispatch`，检出七个仓库，在 `windows-latest` 安装 Chocolatey KiCad、Python 3.12 + CadQuery 2.8 与 DSH CLI，运行全部仓库套件与同一冒烟脚本。本轮**未提交、未推送、未触发**，Windows 实机结果仍待授权后产生。
+- 七个包（Bundle + 六插件）补充 Apache-2.0 `LICENSE` 与 `package.json` `license` 字段；`npm pack` 自动包含 `LICENSE`。
+- npm 发布前检查：7 个包名在 npmjs 均可用（HTTP 404）；`npm publish --dry-run --access public` 七个仓库全部通过（`latest`、public），依赖顺序 `thor → magni → mimir → kvasir → canvas → heimdall → bundle`。检查中发现并修复打包卫生问题：Thor tarball 曾带入 11 个本地 `scripts/__pycache__/*.pyc`（Thor/Magni 现以 `.npmignore` 排除），冒烟脚本改为在临时副本上读取示例板，避免 `kicad-cli` 生成 `.kicad_prl` 进入 Bundle 制品。本机未登录 npm，**未实际发布**。
+- 测试：Bundle 15、Heimdall 163、Canvas 40，七仓库合计 295；`npm run validate` 无错误。
+
 **M20-D — 跨画布选型回放（已完成）**
 
 - Heimdall 新增只读 `selection.reviews.replay.plan`：按 `标题 + 选型类型` 对齐源/目标画布，逐卡返回 `copy` / `skip` 及原因——目标主选型锁定、选型类型不一致、源选型属性/端口快照不满足目标 `selectionConstraints`、已与源画布一致、目标缺卡。计划只读，不写 revision。
