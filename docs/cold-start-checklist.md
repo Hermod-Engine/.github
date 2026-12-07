@@ -64,6 +64,10 @@
 - [ ] 设置 `boardPath` 后「生成制造包」产出 Gerber/钻孔/坐标文件并显示 READY
 - [ ] 删除包内任一文件后「重新检查」返回 `MANUFACTURING_FILE_MISSING` 并显示 BLOCKED
 - [ ] 契约缺少 `boardPath` 时返回 `CANVAS_MANUFACTURING_SOURCE_MISSING` 且 revision 不变
+- [ ] 配置 `manufacturingPanel` 后 DFM 显示拼板片数与利用率；工艺边过小返回 `EDGE_RAIL_TOO_SMALL`
+- [ ] 配置 `manufacturingImpedance` 后 DFM 显示计算阻抗；目标偏离时 `IMPEDANCE_OUT_OF_TOLERANCE` 阻断就绪
+- [ ] 就绪后「生成交付清单」返回 SHA-256 文件清单，`transport=local` 且不上传
+- [ ] 未就绪时 `manufacturing.handoff` 返回 `CANVAS_MANUFACTURING_NOT_READY`
 
 ## F. 调试与知识回流
 
