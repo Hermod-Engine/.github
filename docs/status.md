@@ -4,12 +4,21 @@
 
 ## 当前里程碑
 
+**M21-C/D — 机械公差与电源直流分析（已完成）**
+
+- Magni 新增 `magni_tolerance_check`（`scripts/tolerance_check.py`）：线性尺寸链最坏情况区间作为验收条件，RSS 区间作参考；输出逐尺寸公差占比与余量。失败码 `TOLERANCE_STACK_EXCEEDS_REQUIREMENT` / `INVALID_TOLERANCE`，置信度 high，无需 CAD。
+- Thor 新增 `thor_dc_analysis`（`scripts/dc_analysis.py`）：每个电源轨按串联电阻与并联负载做集总直流分析，检查压降、逐负载电压窗口与电流预算；错误码 `RAIL_OVERCURRENT` / `LOAD_UNDERVOLTAGE` / `LOAD_OVERVOLTAGE` / `RAIL_COLLAPSE` / `INVALID_POWER_DC`，明确标注不覆盖瞬态/AC/SPICE。
+- Heimdall 证据规则新增 `requiredWhenPresent`：契约提供 `mechanicalTolerance` / `powerDc` 时检查失败即阻断（`executor_failed` + `Critical` 热点），未提供则跳过；`EVIDENCE_CHECKS` 增加 `tolerance` 与 `dc`，worker 映射到对应服务方法。workspace 把 `dc` 证据挂到「供电与能源」域（无该域时回退产品根），`tolerance` 随 STEP 产物与机械卡展示。
+- 真实 DSH：公差超差阻断（worst case [4.1,5.1] vs 需求 [4.5,4.9]），修正后通过并推进 `Proposed`；DC 通过（5 V、0.3 A、15 mΩ → 4.985 V），将 `maxCurrent` 降到 0.2 A 后 `RAIL_OVERCURRENT` 阻断并生成 `Critical` 热点。画布 STEP 证据卡显示两项检查，供电域证据卡显示 `thor_dc_analysis` FAIL，无控制台错误。
+- 同时修复：编译后 `dcAnalysis` 分支的 Promise 未 `await` 导致 `invalid evidence envelope`（改为显式 if/else）。
+- 测试：Heimdall 165、Thor 33、Magni 16，七仓库合计 299；无持久化 Schema 迁移（契约字段与证据词汇为增量）。
+
 **M19-J — Windows 实机回归与 npm 发布准备（准备完成；未运行 / 未发布）**
 
 - 新增跨平台 `scripts/toolchain-smoke.mjs`：探测 Node / Python / `kicad-cli` / CadQuery，调用 Thor `export_step.py`、`export_bom.py` 与 Magni `step_geometry.py` 做真实 KiCad/CadQuery 冒烟，最后运行 `doctor --json`；结果可写 JSON 制品。macOS 实机通过：KiCad 10.0.8、CadQuery 2.8.0、STEP 8894 B、BOM 2 行、BRep 加载通过、doctor 无 FAIL。
 - 新增 `dsh-hermod/.github/workflows/windows-real-toolchain.yml`：仅 `workflow_dispatch`，检出七个仓库，在 `windows-latest` 安装 Chocolatey KiCad、Python 3.12 + CadQuery 2.8 与 DSH CLI，运行全部仓库套件与同一冒烟脚本。本轮**未提交、未推送、未触发**，Windows 实机结果仍待授权后产生。
 - 七个包（Bundle + 六插件）补充 Apache-2.0 `LICENSE` 与 `package.json` `license` 字段；`npm pack` 自动包含 `LICENSE`。
-- npm 发布前检查：7 个包名在 npmjs 均可用（HTTP 404）；`npm publish --dry-run --access public` 七个仓库全部通过（`latest`、public），依赖顺序 `thor → magni → mimir → kvasir → canvas → heimdall → bundle`。检查中发现并修复打包卫生问题：Thor tarball 曾带入 11 个本地 `scripts/__pycache__/*.pyc`（Thor/Magni 现以 `.npmignore` 排除），冒烟脚本改为在临时副本上读取示例板，避免 `kicad-cli` 生成 `.kicad_prl` 进入 Bundle 制品。本机未登录 npm，**未实际发布**。
+- npm 发布前检查：7 个包名在 npmjs 均可用（HTTP 404）；`npm publish --dry-run --access public` 七个仓库全部通过（`latest`、public），依赖顺序 `thor → magni → mimir → kvasir → canvas → heimdall → bundle`。检查中发现并修复打包卫生问题：Thor tarball 曾带入 11 个本地 `scripts/__pycache__/*.pyc`（Thor/Magni 的 `files[]` 改为精确包含 `scripts/*.py`，因为 `files` 白名单下的目录不受 `.npmignore` 过滤），冒烟脚本改为在临时副本上读取示例板，避免 `kicad-cli` 生成 `.kicad_prl` 进入 Bundle 制品。本机未登录 npm，**未实际发布**。
 - 测试：Bundle 15、Heimdall 163、Canvas 40，七仓库合计 295；`npm run validate` 无错误。
 
 **M20-D — 跨画布选型回放（已完成）**
