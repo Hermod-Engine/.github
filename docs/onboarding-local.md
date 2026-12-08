@@ -68,7 +68,7 @@ $env:HERMOD_PYTHON = "$HOME\.hermod-py\Scripts\python.exe"
 
 ## 2. 取得 tarball
 
-内测包由七个仓库分别 `npm pack` 生成：Bundle + 六个插件。若你拿到的是已打包目录，跳到第 3 步。
+内测包由八个仓库分别 `npm pack` 生成：Bundle + 七个插件（Heimdall、Thor、Magni、Brokkr、Mimir、Kvasir、Canvas）。若你拿到的是已打包目录，跳到第 3 步。
 
 在源码工作区执行：
 

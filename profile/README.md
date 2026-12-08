@@ -25,6 +25,7 @@
 | [dsh-hermod-heimdall](https://github.com/Hermod-Engine/dsh-hermod-heimdall) | 设计阶段状态机、门禁、CCS 决策与画布服务 |
 | [dsh-hermod-thor](https://github.com/Hermod-Engine/dsh-hermod-thor) | 电子执行器：KiCad 原理图/PCB、ERC/DRC、BOM、网表、STEP |
 | [dsh-hermod-magni](https://github.com/Hermod-Engine/dsh-hermod-magni) | 机械执行器：CadQuery/OCP 几何、干涉、网格、FEA/热、机械图 |
+| [dsh-hermod-brokkr](https://github.com/Hermod-Engine/dsh-hermod-brokkr) | 固件执行器：PlatformIO 探测与 `pio run` 构建证据 |
 | [dsh-hermod-mimir](https://github.com/Hermod-Engine/dsh-hermod-mimir) | 知识分档、S/A 推荐、B → P → A 晋升门禁、候选池 |
 | [dsh-hermod-kvasir](https://github.com/Hermod-Engine/dsh-hermod-kvasir) | 调试回流与留痕压缩（症状 → 根因 → 对策） |
 | [dsh-hermod-canvas](https://github.com/Hermod-Engine/dsh-hermod-canvas) | DSH Web 工程图画布与证据/几何联动 |
@@ -32,7 +33,7 @@
 
 ## 冷启动内测
 
-当前为 **M19/M20 内部测试版**（每个人本机 DSH profile，数据留在本机）。
+当前为 **M21/M22 内部测试版**（每个人本机 DSH profile，数据留在本机）。
 
 - [内测门户](https://github.com/Hermod-Engine/.github/blob/main/docs/portal/index.html) · [本机安装指南](https://github.com/Hermod-Engine/.github/blob/main/docs/onboarding-local.md) · [冷启动检查清单](https://github.com/Hermod-Engine/.github/blob/main/docs/cold-start-checklist.md) · [状态与已知限制](https://github.com/Hermod-Engine/.github/blob/main/docs/status.md)
 - 预检：`node scripts/doctor.mjs`（Node、DSH、KiCad、CadQuery、DSH_HOME、画布存储、磁盘）

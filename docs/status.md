@@ -4,6 +4,23 @@
 
 ## 当前里程碑
 
+**M22-A — 固件执行器 Brokkr 与 PlatformIO（已完成）**
+
+- 新增第九个仓库 `dsh-hermod-brokkr`（固件执行器）：Node 只负责插件生命周期、参数校验与子进程 I/O，PlatformIO 调用与证据解析在 `scripts/*.py`；服务键 `hermodFirmware`，结果经 `hermod/executor-result`（`executor: "brokkr"`）回流 Kvasir。
+- `brokkr_platformio_probe`：按 显式 `pioPath` → 插件配置 `platformIoPath` → `PLATFORMIO_PATH` → 仓库 `.venv` → `~/.platformio/penv` → PATH 的顺序定位 PlatformIO；显式路径不存在时直接返回 `PIO_MISSING`，不回退。
+- `brokkr_firmware_build`：校验 `projectDir`/`platformio.ini`/`[env:*]` 与超时后，以 argv 列表执行 `pio run`（可选先 `-t clean`），禁用进度条与遥测，超时结束整个进程组；返回退出码、耗时、错误行、输出尾部与 `.pio/build/<env>` 固件产物（`firmware.bin/elf/hex`、`program`）。错误码 `PIO_MISSING` / `PROJECT_NOT_FOUND` / `CONFIG_MISSING` / `ENVIRONMENT_NOT_FOUND` / `INVALID_BUILD_INPUT` / `FIRMWARE_BUILD_FAILED` / `BUILD_TIMEOUT`。
+- 本机在仓库 `.venv` 安装 PlatformIO Core 6.2.0（Python 3.14.7）；最小 `native` 工程 `pio run -e native` 13.0 s 通过，产物 `program` 33,432 B。安装态（profile tarball）再次通过探针与构建，产物一致。
+- Bundle `cordis.patch.yml` 挂载 `hermod-brokkr`，依赖为 `^0.1.0`；`install-beta` 的包列表与 doctor 新增 PlatformIO 探测（缺失仅 warn，附平台修复命令）；CI 三平台矩阵，依赖 PlatformIO 的真实构建默认跳过。
+- 测试：Brokkr 15、Bundle 15；Kvasir 为 `PIO_MISSING`/`FIRMWARE_BUILD_FAILED` 等新增确定性对策。
+
+**M21-E — 知识飞轮度量（已完成）**
+
+- Kvasir 的 `decision-resolved` 留痕在决策节点带推荐时写入 `recommendedOptionId` 与 `recommendationTier`，其余留痕结构不变。
+- Mimir 新增纯函数 `computeRecommendationStats` 与工具 `mimir_recommendation_stats`：仅统计同时记录推荐与实际选择的决策留痕，返回总采纳/偏离与比率、按分档（S/A）、按目标（stage/field/code）的采纳率、`divergent`（同一目标出现多种选择）、`ageDays`/`stale`（默认 30 天，`now` 可注入）以及最近偏离列表。版本 `hermod-recommendation-stats@0.1.0`，只读、确定性。
+- Heimdall 诊断包新增 `extras.recommendationStats`：Mimir 可用时内联同一度量，缺失时返回 `null`，不影响诊断导出。
+- 真实 DSH：sourcing 门禁为 `components` 生成 `manual_supply` 推荐（S 档），按推荐解答后 Kvasir 落盘含 `refs.recommendedOptionId`/`recommendationTier` 的记录；安装态 Mimir 计算 1/1 采纳（`adoptionRate=1`），`canvas.diagnostics` 的 extras 同步包含该度量。
+- 测试：Kvasir 12、Mimir 22、Heimdall 165。
+
 **M21-C/D — 机械公差与电源直流分析（已完成）**
 
 - Magni 新增 `magni_tolerance_check`（`scripts/tolerance_check.py`）：线性尺寸链最坏情况区间作为验收条件，RSS 区间作参考；输出逐尺寸公差占比与余量。失败码 `TOLERANCE_STACK_EXCEEDS_REQUIREMENT` / `INVALID_TOLERANCE`，置信度 high，无需 CAD。
@@ -137,12 +154,13 @@
 
 | 仓库 | 命令 | 测试数 | 状态 |
 |---|---|---|---|
-| Heimdall | `pnpm test` | 146 | ✅ |
-| Canvas | `pnpm test` | 34 | ✅ |
-| Thor | `pnpm test` | 32 | ✅ |
-| Magni | `pnpm test` | 15 | ✅ |
-| Mimir | `pnpm test` | 19 | ✅ |
-| Kvasir | `pnpm test` | 11 | ✅ |
+| Heimdall | `pnpm test` | 165 | ✅ |
+| Canvas | `pnpm test` | 40 | ✅ |
+| Thor | `pnpm test` | 33 | ✅ |
+| Magni | `pnpm test` | 16 | ✅ |
+| Mimir | `pnpm test` | 22 | ✅ |
+| Kvasir | `pnpm test` | 12 | ✅ |
+| Brokkr | `pnpm test` | 15 | ✅ |
 | Bundle | `pnpm test` | 15 | ✅ |
 | Bundle 发布门禁 | `pnpm validate` | 结构检查 | ✅ |
 

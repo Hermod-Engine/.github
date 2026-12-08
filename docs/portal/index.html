@@ -249,10 +249,10 @@
 
   <div class="wrap toolkit">
     <div class="stats" aria-label="Project numbers">
-      <div class="stat"><b>8</b><span>Repositories</span></div>
+      <div class="stat"><b>9</b><span>Repositories</span></div>
       <div class="stat"><b>6</b><span>Gate stages</span></div>
       <div class="stat"><b>20</b><span>Selection types</span></div>
-      <div class="stat"><b>299</b><span>Deterministic tests</span></div>
+      <div class="stat"><b>318</b><span>Deterministic tests</span></div>
       <div class="stat"><b>0</b><span>Uploaded by default</span></div>
     </div>
   </div>
@@ -283,12 +283,12 @@
       <div class="grid tools">
         <article class="tool">
           <h3>1 · doctor 预检</h3>
-          <p>检查 Node、DSH CLI、KiCad、CadQuery、DSH_HOME 写权限、画布存储与磁盘空间；缺失工具给出可执行修复。</p>
+          <p>检查 Node、DSH CLI、KiCad、CadQuery、PlatformIO、DSH_HOME 写权限、画布存储与磁盘空间；缺失工具给出可执行修复。</p>
           <code>node scripts/doctor.mjs --json</code>
         </article>
         <article class="tool">
           <h3>2 · 本机安装器</h3>
-          <p>合并 profile manifest，用 pnpm.overrides 钉住七个本地 tarball；支持 dry-run，不覆盖已有 profile 配置。</p>
+          <p>合并 profile manifest，用 pnpm.overrides 钉住八个本地 tarball；支持 dry-run，不覆盖已有 profile 配置。</p>
           <code>node scripts/install-beta.mjs --tarballs ./dist --profile hermod</code>
         </article>
         <article class="tool">
@@ -326,6 +326,7 @@
         <article class="repo"><header><h3>dsh-hermod-heimdall</h3><span class="tag tag--live">GATE</span></header><p>阶段状态机、契约门禁、CCS 决策、画布服务与持久化。</p><a href="https://github.com/Hermod-Engine/dsh-hermod-heimdall">打开仓库 →</a></article>
         <article class="repo"><header><h3>dsh-hermod-thor</h3><span class="tag tag--live">ELECTRICAL</span></header><p>KiCad 原理图/PCB、ERC/DRC、BOM、网表、STEP 与图纸。</p><a href="https://github.com/Hermod-Engine/dsh-hermod-thor">打开仓库 →</a></article>
         <article class="repo"><header><h3>dsh-hermod-magni</h3><span class="tag tag--live">MECHANICAL</span></header><p>CadQuery/OCP 几何、干涉、网格、FEA/热与机械图。</p><a href="https://github.com/Hermod-Engine/dsh-hermod-magni">打开仓库 →</a></article>
+        <article class="repo"><header><h3>dsh-hermod-brokkr</h3><span class="tag tag--live">FIRMWARE</span></header><p>PlatformIO 探测、pio run 构建证据与固件产物识别。</p><a href="https://github.com/Hermod-Engine/dsh-hermod-brokkr">打开仓库 →</a></article>
         <article class="repo"><header><h3>dsh-hermod-mimir</h3><span class="tag tag--live">KNOWLEDGE</span></header><p>S/A 推荐、候选池、B → P → A 晋升门禁与结构化检索。</p><a href="https://github.com/Hermod-Engine/dsh-hermod-mimir">打开仓库 →</a></article>
         <article class="repo"><header><h3>dsh-hermod-kvasir</h3><span class="tag tag--live">REFLUX</span></header><p>调试事件压缩为 B 级留痕；只读巡检，不参与推荐。</p><a href="https://github.com/Hermod-Engine/dsh-hermod-kvasir">打开仓库 →</a></article>
         <article class="repo"><header><h3>dsh-hermod-canvas</h3><span class="tag tag--live">UI</span></header><p>工程图画布、证据↔几何定位、选型/BOM、调试与图纸工作流。</p><a href="https://github.com/Hermod-Engine/dsh-hermod-canvas">打开仓库 →</a></article>
@@ -338,12 +339,12 @@
     <div class="wrap">
       <div class="section-head">
         <h2>状态与边界</h2>
-        <p>当前为 M19/M20 内部测试版。通过不等于发布；已知限制会在每次内测更新中收敛。代码以 Apache-2.0 许可发布，npm 包尚未实际发布。</p>
+        <p>当前为 M21/M22 内部测试版。通过不等于发布；已知限制会在每次内测更新中收敛。代码以 Apache-2.0 许可发布，npm 包尚未实际发布。</p>
       </div>
       <div class="split">
         <div class="panel">
           <div class="statusline">
-            <span class="chip"><strong class="ok">PASS</strong> 299 tests</span>
+            <span class="chip"><strong class="ok">PASS</strong> 318 tests</span>
             <span class="chip"><strong class="ok">PASS</strong> bundle validate</span>
             <span class="chip"><strong class="warn">WARN</strong> local seed data</span>
           </div>
@@ -352,7 +353,7 @@
             <li><strong>画布：</strong>多画布、搜索、历史、嵌套卡、revision 冲突重载</li>
             <li><strong>证据：</strong>ERC/DRC 定位到引脚与导线，STEP 网格与干涉框双向点选</li>
             <li><strong>选型：</strong>硬约束过滤、锁定/解锁、BOM 约束违规 warning</li>
-            <li><strong>固件：</strong>manifest/entry/sources 清单检查、mcuRef/pins 与原理图网络比对</li>
+            <li><strong>固件：</strong>manifest/entry/sources 清单检查、mcuRef/pins 与原理图网络比对、PlatformIO `pio run` 构建证据</li>
             <li><strong>升级：</strong>apply 写入 upgrades/acceptance 并打开选型复核（keep/switch/defer），切换前重新校验硬约束；支持批量保留/暂缓、撤销切换、批量撤销、逐卡历史、跨画布只读对比与按卡片回放（复制主选型/替代料并写入 sync 留痕），defer 生成 Warning 热点</li>
             <li><strong>采购：</strong>BOM CSV 导出含替代料，模拟报价五种场景实时重算风险，替代料晋升前重新校验硬约束</li>
             <li><strong>制造：</strong>Gerber/Excellon/CSV 坐标导出，就绪检查核对文件、Edge.Cuts 与坐标行数；DFM 预检板框/拼板/阻抗并生成 SHA-256 本地交付清单；模拟板厂确定性报价与模拟下单（不联网）</li>
