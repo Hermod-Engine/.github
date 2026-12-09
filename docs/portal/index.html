@@ -252,7 +252,7 @@
       <div class="stat"><b>9</b><span>Repositories</span></div>
       <div class="stat"><b>6</b><span>Gate stages</span></div>
       <div class="stat"><b>20</b><span>Selection types</span></div>
-      <div class="stat"><b>318</b><span>Deterministic tests</span></div>
+      <div class="stat"><b>331</b><span>Deterministic tests</span></div>
       <div class="stat"><b>0</b><span>Uploaded by default</span></div>
     </div>
   </div>
@@ -269,7 +269,7 @@
         <article class="step"><span class="num">03</span><h3>电子设计</h3><p>KiCad 原理图、PCB、ERC/DRC、网表、BOM、制造包与 DFM 预检。</p><span class="gate">Thor ERC / DRC</span></article>
         <article class="step"><span class="num">04</span><h3>机械设计</h3><p>STEP 装配、BRep 几何、干涉、FEA 与热阻。</p><span class="gate">Magni geometry</span></article>
         <article class="step"><span class="num">05</span><h3>跨域校验</h3><p>连接方向/类型/电压/协议与功率预算检查，冲突生成 CCS 决策与热点。</p><span class="gate">Cross-domain</span></article>
-        <article class="step"><span class="num">06</span><h3>调试回流</h3><p>症状定位、固件引脚/清单检查、证据确认、B 级留痕与升级决策。</p><span class="gate">Kvasir / Mimir</span></article>
+        <article class="step"><span class="num">06</span><h3>调试回流</h3><p>症状定位、固件清单/引脚检查与 PlatformIO 构建、证据确认、B 级留痕与升级决策。</p><span class="gate">Kvasir / Mimir</span></article>
       </div>
     </div>
   </section>
@@ -293,7 +293,7 @@
         </article>
         <article class="tool">
           <h3>3 · 示例工程</h3>
-          <p>Hello Hermod 自带 ERC/DRC 可通过的 KiCad 板、STEP、固件清单与已解析绝对路径的契约。</p>
+          <p>Hello Hermod 自带 ERC/DRC 可通过的 KiCad 板、STEP、固件清单与已解析绝对路径的契约；`npm run acceptance` 可对 manifest、Brokkr 构建产物与引脚检查做确定性验收。</p>
           <code>node scripts/sample.mjs --to ~/hermod-sample</code>
         </article>
         <article class="tool">
@@ -339,12 +339,12 @@
     <div class="wrap">
       <div class="section-head">
         <h2>状态与边界</h2>
-        <p>当前为 M21/M22 内部测试版。通过不等于发布；已知限制会在每次内测更新中收敛。代码以 Apache-2.0 许可发布，npm 包尚未实际发布。</p>
+        <p>当前为 M22 内部测试版。通过不等于发布；已知限制会在每次内测更新中收敛。代码以 Apache-2.0 许可发布，npm 包尚未实际发布。</p>
       </div>
       <div class="split">
         <div class="panel">
           <div class="statusline">
-            <span class="chip"><strong class="ok">PASS</strong> 318 tests</span>
+            <span class="chip"><strong class="ok">PASS</strong> 331 tests</span>
             <span class="chip"><strong class="ok">PASS</strong> bundle validate</span>
             <span class="chip"><strong class="warn">WARN</strong> local seed data</span>
           </div>
@@ -354,6 +354,7 @@
             <li><strong>证据：</strong>ERC/DRC 定位到引脚与导线，STEP 网格与干涉框双向点选</li>
             <li><strong>选型：</strong>硬约束过滤、锁定/解锁、BOM 约束违规 warning</li>
             <li><strong>固件：</strong>manifest/entry/sources 清单检查、mcuRef/pins 与原理图网络比对、PlatformIO `pio run` 构建证据</li>
+            <li><strong>知识飞轮：</strong>推荐采纳率、S/A 分档与按目标统计、过期/分歧目标与最近偏离（只读，来自 Kvasir B 级留痕）</li>
             <li><strong>升级：</strong>apply 写入 upgrades/acceptance 并打开选型复核（keep/switch/defer），切换前重新校验硬约束；支持批量保留/暂缓、撤销切换、批量撤销、逐卡历史、跨画布只读对比与按卡片回放（复制主选型/替代料并写入 sync 留痕），defer 生成 Warning 热点</li>
             <li><strong>采购：</strong>BOM CSV 导出含替代料，模拟报价五种场景实时重算风险，替代料晋升前重新校验硬约束</li>
             <li><strong>制造：</strong>Gerber/Excellon/CSV 坐标导出，就绪检查核对文件、Edge.Cuts 与坐标行数；DFM 预检板框/拼板/阻抗并生成 SHA-256 本地交付清单；模拟板厂确定性报价与模拟下单（不联网）</li>
@@ -366,7 +367,7 @@
           <ul>
             <li><strong class="warn">候选与报价</strong>：候选属性来自本地种子缓存；报价为确定性模拟器，不代表真实供应商，立创实时 API 待凭证。</li>
             <li><strong class="warn">制造包</strong>：只生成与核对本地文件、不向板厂上传；报价与订单来自确定性模拟器，真实板厂需凭证与显式授权；DFM 仅覆盖板框/拼板/阻抗，未覆盖 V-cut 与阻抗测试条。</li>
-            <li><strong class="warn">固件</strong>：只检查清单与引脚，不执行构建。</li>
+            <li><strong class="warn">固件</strong>：构建需本机 PlatformIO；烧录/调试需真实设备与显式授权，尚未暴露。</li>
             <li><strong class="warn">升级</strong>：apply 只写入契约并打开选型复核；换料需工程师在复核中点选替代料，不会静默替换。</li>
             <li><strong class="warn">仿真</strong>：FEA/热为软约束，置信度随结果返回。</li>
             <li><strong class="warn">发布</strong>：尚未上 npm registry，内测使用本地 tarball。</li>

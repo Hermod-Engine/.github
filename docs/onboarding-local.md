@@ -143,8 +143,9 @@ node node_modules/dsh-hermod/scripts/sample.mjs --to "$HOME/hermod-sample"
 1. 新建画布，产品节点 →「需求」填写名称/用途/约束。
 2. 产品节点 →「契约」粘贴 `~/hermod-sample/contract.json`，保存。
 3. 依次在契约标签运行 Proposal / Sourcing / Electrical / Mechanical 门禁。
-4. 电子阶段生成原理图/PCB 图纸，机械阶段生成 STEP 与机械图，固件产物运行清单检查。
-5. 用「诊断包」导出一次检查结果，确认整条链路可复现。
+4. 电子阶段生成原理图/PCB 图纸，机械阶段生成 STEP 与机械图，固件产物运行清单检查与构建。
+5. 在示例目录运行 `node node_modules/dsh-hermod/scripts/acceptance.mjs --project "$HOME/hermod-sample/firmware"` 做确定性验收（可附 Brokkr 构建结果与 `firmware.check` 报告）。
+6. 用「诊断包」导出一次检查结果，确认整条链路可复现。
 
 示例包含：
 

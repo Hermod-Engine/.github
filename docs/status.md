@@ -1,8 +1,31 @@
 # Hermod 状态页
 
-更新于 **2026-12-08**。状态以确定性测试与真实 DSH 验证为准，不以 LLM 自述为准。
+更新于 **2026-12-09**。状态以确定性测试与真实 DSH 验证为准，不以 LLM 自述为准。
 
 ## 当前里程碑
+
+**M22-C — 固件验收脚本（已完成）**
+
+- Bundle 新增 `scripts/acceptance.mjs`（`npm run acceptance`）：校验 `hermod.firmware.json` 的 language/target/entry/sources、相对路径安全与源文件存在性；可选读取 Brokkr 构建结果（`passed`、产物非空、路径存在、声明字节数一致，输出 SHA-256）与 Heimdall `firmware.check` 报告（`pinCheck` 无 mismatched/missing、`mcuRef` 一致）。
+- 输出确定性 JSON（`hermod-acceptance@0.1.0`，`generatedAt` 可注入）与人类可读 PASS/FAIL 行；失败退出码 1，缺省输入只给出 warning。`validate-bundle` 将 acceptance 纳入脚本打包门禁。
+- 验证：冷启动示例输出 3 项 PASS 与「未提供构建结果」warning；对 `/tmp/brokkr-native` 的真实 Brokkr 构建结果（`program` 33,432 B）验收通过并输出 SHA-256；单元测试覆盖缺失 manifest、越界路径、缺失源文件、构建失败、产物缺失/字节不符、引脚不一致与 mcuRef 冲突。
+- 测试：Bundle 20，八仓库合计 331。
+
+**M21-F — 知识飞轮度量可视化（已完成）**
+
+- Heimdall 新增只读端点 `knowledge.metrics`：调用 Mimir 的 `recommendationStats`（`hermod-recommendation-stats@0.1.0`），返回总量/分档/目标/偏离/过期/分歧统计并做 JSON 归一化；Mimir 缺失或度量失败返回 `CANVAS_KNOWLEDGE_UNAVAILABLE`。不写 revision、不发事件、不读取画布。
+- 画布顶部新增「知识飞轮」按钮与只读面板：采纳率、采纳/偏离数、过期与分歧目标、S/A 分档统计、按目标统计（含 `ageDays`/`stale`/`divergent`）与最近偏离列表；明确标注「只读，不参与推荐」。刷新重新拉取，收起隐藏。
+- 安装态真实 DSH：`knowledge.metrics` 返回推荐 1 / 采纳 1（S 档 1/1，`sourcing · components`），调用前后 revision 1→1；UI 显示 `100%` 采纳率与目标明细，无控制台错误。
+- 测试：Heimdall 172、Canvas 41，八仓库合计 326。
+
+**M22-B — 固件门禁集成（已完成）**
+
+- Heimdall `debug` 阶段新增证据规则 `brokkr`/`firmware`：契约提供 `firmwarePath` 时必检（`requiredWhenPresent`），清单/引脚检查通过后再按可选 `firmwareBuild`（`projectDir`/`environment`/`clean`/`timeoutSeconds`/`pioPath`）调用 Brokkr 构建；缺 PlatformIO 返回 `PIO_MISSING`，没有构建配置时 `buildSkipped` 注明原因。
+- 新增 `firmware.build` 端点：读取契约 `firmwarePath` 与合并后的构建配置，通过 `hermodFirmware` 执行 `brokkr_firmware_build`，把 `firmwareCheck`、`firmwareBuildResult` 与构建配置在一次 CAS 中写回契约（Draft 打回 + `revised` 事件）；服务缺失返回 `CANVAS_FIRMWARE_UNAVAILABLE`，不静默放行。
+- 工作区固件产物状态由检查与构建结果派生：检查失败或构建失败为 `failed`，检查通过且无构建记录为 `ready`，构建通过为 `ready`；下一动作新增「运行固件检查 / 运行固件构建 / 修复并重新构建固件」。
+- 画布固件面板新增构建环境、`clean` 与「运行固件构建」，展示 `BUILD PASS`/`BUILD FAIL`、完成时间、`library_version`、产物与错误码。
+- 真实 DSH：`native` 工程构建通过（`program` 33,432 B），debug 门禁 `brokkr` 证据通过并推进 `Proposed`，workspace 固件产物 `ready`；未声明环境返回 `ENVIRONMENT_NOT_FOUND`、门禁阻断并生成 Critical 热点。
+- 测试：Heimdall 170、Canvas 40，其余仓库不变，八仓库合计 323。
 
 **M22-A — 固件执行器 Brokkr 与 PlatformIO（已完成）**
 
@@ -154,14 +177,14 @@
 
 | 仓库 | 命令 | 测试数 | 状态 |
 |---|---|---|---|
-| Heimdall | `pnpm test` | 165 | ✅ |
-| Canvas | `pnpm test` | 40 | ✅ |
+| Heimdall | `pnpm test` | 172 | ✅ |
+| Canvas | `pnpm test` | 41 | ✅ |
 | Thor | `pnpm test` | 33 | ✅ |
 | Magni | `pnpm test` | 16 | ✅ |
 | Mimir | `pnpm test` | 22 | ✅ |
 | Kvasir | `pnpm test` | 12 | ✅ |
 | Brokkr | `pnpm test` | 15 | ✅ |
-| Bundle | `pnpm test` | 15 | ✅ |
+| Bundle | `pnpm test` | 20 | ✅ |
 | Bundle 发布门禁 | `pnpm validate` | 结构检查 | ✅ |
 
 ## 冷启动能力
@@ -198,24 +221,28 @@
 - M19-C：真实 DSH 中夹具板导出 4 Gerber（含 Edge.Cuts）/1 钻孔/1 坐标行（3353 B），就绪 READY；删除一个 Gerber 后复查 `MANUFACTURING_FILE_MISSING` 且保留 BOM warning；画布「制造包」Inspector 显示 READY/文件清单，无控制台错误。
 - M19-F：真实 DSH（安装态 Bundle patch）中，Thor 的 ERC/DRC 与 Magni 的 CadQuery geometry 均通过共享 `toolchain.py` 正常执行：DRC 通过、geometry 通过并返回 `cadquery=2.8.0`；ERC 对故意含告警的夹具返回结构化 `ERC_ERROR`（执行成功，非脚本崩溃）。macOS `doctor` 自动定位 `/Applications/KiCad/.../kicad-cli` 与 Magni `.venv` 的 CadQuery 2.8。
 - M19-E：真实 DSH 中就绪制造包报价 100 片加急 ¥225.15/片、合计 ¥22569、交期 2 天、拼板 16 片，写入 `contract.manufacturingQuote`；模拟下单返回 `SIM-700A6966`、包指纹 `62509511…` 并写入回执（`simulated`）；经济场景 ¥101.4/片、11 天。空画布报价与未报价下单均返回 `CANVAS_MANUFACTURING_NOT_READY`；画布经济场景报价 5 片 ¥661.6 并下单 `SIM-4485C0D7`，无控制台错误。
+- M22-C：`node scripts/acceptance.mjs --project /tmp/brokkr-native --build-result m22c-build.json` 对真实 `brokkr_firmware_build` 结果（native、`program` 33,432 B）返回全部 PASS 并输出 SHA-256；示例工程缺构建结果时给出 warning，失败路径由单元测试覆盖。
+- M21-F：安装态 `knowledge.metrics` 返回 `100%` 采纳（S 档 1/1、`sourcing · components`），过期/分歧 0，调用前后 revision 1→1；画布「知识飞轮」面板显示采纳率、分档与目标，刷新与收起正常，无控制台错误。
+- M22-B：真实 DSH 中 `firmwarePath=/tmp/brokkr-native`、`firmwareBuild{environment:'native',pioPath}`，`firmware.build` 返回 BUILD PASS（`program` 33,432 B），debug 门禁 `brokkr`/`firmware` 证据通过、画布推进 `Proposed`，workspace 固件产物 `ready`；改 `missing-env` 后返回 `ENVIRONMENT_NOT_FOUND`、门禁阻断并生成 Critical 热点；安装态 UI 「运行固件构建」显示 BUILD PASS 与产物，无控制台错误。
 - M19-D：真实 DSH 中 20×20 mm 板框闭合、4×4=16 片/64%、53.52 Ω（目标 50±5）通过；交付清单 7 个文件/4319 B/SHA-256；目标改 75 Ω 后 `IMPEDANCE_OUT_OF_TOLERANCE`、节点 BLOCKED、交付清单 `CANVAS_MANUFACTURING_NOT_READY`，无控制台错误。
 
 ## 已知限制
 
 1. **制造包不上传、订单为模拟**：M19-E 的报价/下单来自确定性模拟器（`SIMULATED_BOARD_HOUSE`），不会访问网络；真实下单/上传需板厂凭证与显式授权。
 2. **候选池与报价均为本地/模拟数据**：候选属性来自本地种子缓存；「刷新报价」与制造包「模拟板厂」均调用确定性模拟器，五种场景价格/库存/交期为哈希生成，不代表真实供应商；绑定与采购前请人工核对。
-3. **固件只做清单与引脚检查**：不执行构建、不验证编译产物；`firmwareCheck` 证明 manifest/entry/sources 结构合法，并在声明 `mcuRef`/`pins[]` 时与原理图网络比对。
+3. **固件构建需本机 PlatformIO**：`firmware.build` 与 `debug` 阶段固件证据在清单/引脚检查通过后执行真实 `pio run`；PlatformIO 缺失返回 `PIO_MISSING`，不伪造构建结果；烧录/调试仍不暴露，需真实设备与显式授权。
 4. **升级换料需人工点选**：M20-A 会在 apply 后自动生成选型复核（keep/switch/defer），但不会静默替换主选型；切换由工程师在复核中选择，并重新校验卡片硬约束。
 5. **FEA/热为软约束**：结果带置信度（线性静力 medium、热 low），不能单独作为硬门禁。
-6. **仅本机 profile**：无多用户、云同步或共享画布；每人数据独立。
-7. **未发布 npm registry**：内测通过本地 tarball + `pnpm.overrides` 安装；正式 registry 解析仍待发布流程确认。
-8. **平台验证**：macOS 与 Linux（Ubuntu 24.04 arm64 容器）均已用真实 KiCad 10.0.8 + CadQuery 2.8 完成全量回归；Windows 已接入 CI 三平台矩阵与跨平台工具链定位，但尚未在真实 Windows 机器上实机回归。
-9. **画布交互**：拖拽使用 HTML5 dataTransfer，暂不支持触屏手势与 pointer 坐标拖拽。
-10. **跨域检查边界**：只使用显式端口与选型快照，不解析自然语言；机械安装孔/连接器禁区尚未接入；一张卡只有一个主选型，无法推断同一电源卡不同输出端口的具体电压。固件引脚按原理图符号引脚编号/名称精确匹配，不支持别名表。
+6. **知识飞轮度量只覆盖可归因决策**：`knowledge.metrics` 只统计同时记录 Mimir 推荐与实际选择的 `decision-resolved` 留痕；自由文本或无推荐决策不计入采纳率，也不参与推荐。
+7. **仅本机 profile**：无多用户、云同步或共享画布；每人数据独立。
+8. **未发布 npm registry**：内测通过本地 tarball + `pnpm.overrides` 安装；正式 registry 解析仍待发布流程确认。
+9. **平台验证**：macOS 与 Linux（Ubuntu 24.04 arm64 容器）均已用真实 KiCad 10.0.8 + CadQuery 2.8 完成全量回归；Windows 已接入 CI 三平台矩阵与跨平台工具链定位，但尚未在真实 Windows 机器上实机回归。
+10. **画布交互**：拖拽使用 HTML5 dataTransfer，暂不支持触屏手势与 pointer 坐标拖拽。
+11. **跨域检查边界**：只使用显式端口与选型快照，不解析自然语言；机械安装孔/连接器禁区尚未接入；一张卡只有一个主选型，无法推断同一电源卡不同输出端口的具体电压。固件引脚按原理图符号引脚编号/名称精确匹配，不支持别名表。
 
 ## 下一阶段（建议）
 
-1. M19-B2：立创/Mouser 实时报价与库存同步（需凭证与缓存失效策略；M19-B1 的模拟适配器已固定接口）。
-2. M19-G：真实板厂适配器（凭证、上传授权、真实订单回执）与更多工艺规则（阻抗测试条、拼板 V-cut）；M19-E 的 `BoardHouseAdapter` 接口保持不变。
-3. M20-D：跨画布同步/回放（当前对比只读；批量撤销与批量处理均限定单画布）。
+1. 协作/共享画布：服务端数据库存储与多用户会话（当前仅本机 profile；需鉴权与冲突策略 ADR）。
+2. M19-B2：立创/Mouser 实时报价与库存同步（需凭证与缓存失效策略；M19-B1 的模拟适配器已固定接口）。
+3. M19-G：真实板厂适配器（凭证、上传授权、真实订单回执）与更多工艺规则（阻抗测试条、拼板 V-cut）；M19-E 的 `BoardHouseAdapter` 接口保持不变。
 4. M19-J：Windows 实机安装回归（真实 KiCad/CadQuery）；注册表发布与签名。
