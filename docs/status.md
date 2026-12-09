@@ -4,6 +4,22 @@
 
 ## 当前里程碑
 
+**M23-B — 单身份共享与多客户端同步（已完成）**
+
+- 平台事实：DSH 0.2.2-rc.5 的 `Principal` 只有 `owner`，无法区分具体成员；按负责人决定先做单身份共享，所有持有 DSH token 的浏览器共享同一 SQLite 画布，actor/成员权限留待后续。
+- 画布每 5 秒轮询只读 `canvas.list`（页面隐藏时暂停），发现当前画布 revision 变化后拉取 `canvas.get` 并自动重载；workspace 依赖 canvas revision 自动刷新，提示「检测到其他会话更新，已同步到 rN」。
+- 轮询为 best-effort：请求失败保留本地快照；本地写操作后的 revision 通过 ref 同步，避免把自身更新误判为其他会话。
+- 安装态验证：浏览器停留在 r2，另一会话 `revise` 到 r3，7 秒内页面自动更新为 r3 且出现同步提示，无控制台错误。
+- 测试：Canvas 42（新增轮询同步用例），八仓库合计 338。
+
+**M23-A — 共享画布存储骨架（SQLite，已完成）**
+
+- 决策记录在 `docs/adr/0001-shared-canvas-sqlite.md`：SQLite + `node:sqlite`，单服务器进程假设，revision CAS 保留在内存，多进程写协调列为后续工作。
+- Heimdall 新增可插拔 `CanvasPersistence` 接口；`CanvasStore` 的 CAS/状态机不变，JSON 文件后端保留原子写入与 `.bak`。
+- `SqliteCanvasPersistence`：`canvases(id, revision, state, stage, updated_at, snapshot)`，WAL、`synchronous=NORMAL`、`busy_timeout=5000`，每次变更一个 `BEGIN IMMEDIATE` 事务；非法行跳过并告警，损坏数据库抛 `CANVAS_STORE_INVALID` 并由插件降级为内存模式。
+- 配置 `canvasBackend: file | sqlite`（默认 `file`）与 `canvasDatabasePath`（默认 `$DSH_HOME/hermod-canvases.sqlite`）；诊断包 `runtime.storePath` 反映当前后端。
+- 安装态验证：SQLite profile 创建画布并 `revise`（r1→r2），表中 1 行；重启 DSH 后恢复画布、`note` 与 3 条历史。测试：Heimdall 178（新增 6 个 SQLite 用例），八仓库合计 337。
+
 **M22-C — 固件验收脚本（已完成）**
 
 - Bundle 新增 `scripts/acceptance.mjs`（`npm run acceptance`）：校验 `hermod.firmware.json` 的 language/target/entry/sources、相对路径安全与源文件存在性；可选读取 Brokkr 构建结果（`passed`、产物非空、路径存在、声明字节数一致，输出 SHA-256）与 Heimdall `firmware.check` 报告（`pinCheck` 无 mismatched/missing、`mcuRef` 一致）。
@@ -177,8 +193,8 @@
 
 | 仓库 | 命令 | 测试数 | 状态 |
 |---|---|---|---|
-| Heimdall | `pnpm test` | 172 | ✅ |
-| Canvas | `pnpm test` | 41 | ✅ |
+| Heimdall | `pnpm test` | 178 | ✅ |
+| Canvas | `pnpm test` | 42 | ✅ |
 | Thor | `pnpm test` | 33 | ✅ |
 | Magni | `pnpm test` | 16 | ✅ |
 | Mimir | `pnpm test` | 22 | ✅ |
@@ -221,6 +237,8 @@
 - M19-C：真实 DSH 中夹具板导出 4 Gerber（含 Edge.Cuts）/1 钻孔/1 坐标行（3353 B），就绪 READY；删除一个 Gerber 后复查 `MANUFACTURING_FILE_MISSING` 且保留 BOM warning；画布「制造包」Inspector 显示 READY/文件清单，无控制台错误。
 - M19-F：真实 DSH（安装态 Bundle patch）中，Thor 的 ERC/DRC 与 Magni 的 CadQuery geometry 均通过共享 `toolchain.py` 正常执行：DRC 通过、geometry 通过并返回 `cadquery=2.8.0`；ERC 对故意含告警的夹具返回结构化 `ERC_ERROR`（执行成功，非脚本崩溃）。macOS `doctor` 自动定位 `/Applications/KiCad/.../kicad-cli` 与 Magni `.venv` 的 CadQuery 2.8。
 - M19-E：真实 DSH 中就绪制造包报价 100 片加急 ¥225.15/片、合计 ¥22569、交期 2 天、拼板 16 片，写入 `contract.manufacturingQuote`；模拟下单返回 `SIM-700A6966`、包指纹 `62509511…` 并写入回执（`simulated`）；经济场景 ¥101.4/片、11 天。空画布报价与未报价下单均返回 `CANVAS_MANUFACTURING_NOT_READY`；画布经济场景报价 5 片 ¥661.6 并下单 `SIM-4485C0D7`，无控制台错误。
+- M23-B：浏览器停留在 r2 时另一会话 `revise` 到 r3，轮询在 7 秒内把页面更新为 r3 并显示「检测到其他会话更新，已同步到 r3。」，无控制台错误。
+- M23-A：安装态 SQLite 后端创建画布并 `revise`（revision 1→2），WAL 数据库存在 1 行（snapshot 496 B）；重启 DSH 后恢复画布、`note` 与 3 条历史，`canvas.diagnostics` 的 `runtime.storePath` 指向 SQLite 文件。
 - M22-C：`node scripts/acceptance.mjs --project /tmp/brokkr-native --build-result m22c-build.json` 对真实 `brokkr_firmware_build` 结果（native、`program` 33,432 B）返回全部 PASS 并输出 SHA-256；示例工程缺构建结果时给出 warning，失败路径由单元测试覆盖。
 - M21-F：安装态 `knowledge.metrics` 返回 `100%` 采纳（S 档 1/1、`sourcing · components`），过期/分歧 0，调用前后 revision 1→1；画布「知识飞轮」面板显示采纳率、分档与目标，刷新与收起正常，无控制台错误。
 - M22-B：真实 DSH 中 `firmwarePath=/tmp/brokkr-native`、`firmwareBuild{environment:'native',pioPath}`，`firmware.build` 返回 BUILD PASS（`program` 33,432 B），debug 门禁 `brokkr`/`firmware` 证据通过、画布推进 `Proposed`，workspace 固件产物 `ready`；改 `missing-env` 后返回 `ENVIRONMENT_NOT_FOUND`、门禁阻断并生成 Critical 热点；安装态 UI 「运行固件构建」显示 BUILD PASS 与产物，无控制台错误。
@@ -234,7 +252,7 @@
 4. **升级换料需人工点选**：M20-A 会在 apply 后自动生成选型复核（keep/switch/defer），但不会静默替换主选型；切换由工程师在复核中选择，并重新校验卡片硬约束。
 5. **FEA/热为软约束**：结果带置信度（线性静力 medium、热 low），不能单独作为硬门禁。
 6. **知识飞轮度量只覆盖可归因决策**：`knowledge.metrics` 只统计同时记录 Mimir 推荐与实际选择的 `decision-resolved` 留痕；自由文本或无推荐决策不计入采纳率，也不参与推荐。
-7. **仅本机 profile**：无多用户、云同步或共享画布；每人数据独立。
+7. **共享存储仍为单进程、单身份**：SQLite 后端支持多客户端自动同步，但 DSH 当前只有 owner principal，尚无成员权限、用户归属与多进程写协调；默认仍为本地 JSON。
 8. **未发布 npm registry**：内测通过本地 tarball + `pnpm.overrides` 安装；正式 registry 解析仍待发布流程确认。
 9. **平台验证**：macOS 与 Linux（Ubuntu 24.04 arm64 容器）均已用真实 KiCad 10.0.8 + CadQuery 2.8 完成全量回归；Windows 已接入 CI 三平台矩阵与跨平台工具链定位，但尚未在真实 Windows 机器上实机回归。
 10. **画布交互**：拖拽使用 HTML5 dataTransfer，暂不支持触屏手势与 pointer 坐标拖拽。
@@ -242,7 +260,7 @@
 
 ## 下一阶段（建议）
 
-1. 协作/共享画布：服务端数据库存储与多用户会话（当前仅本机 profile；需鉴权与冲突策略 ADR）。
-2. M19-B2：立创/Mouser 实时报价与库存同步（需凭证与缓存失效策略；M19-B1 的模拟适配器已固定接口）。
-3. M19-G：真实板厂适配器（凭证、上传授权、真实订单回执）与更多工艺规则（阻抗测试条、拼板 V-cut）；M19-E 的 `BoardHouseAdapter` 接口保持不变。
-4. M19-J：Windows 实机安装回归（真实 KiCad/CadQuery）；注册表发布与签名。
+1. M23-C：JSON → SQLite 迁移/导出、`VACUUM INTO` 备份与多进程写协调评估；成员 token/权限待 DSH 多 principal 能力。
+3. M19-B2：立创/Mouser 实时报价与库存同步（需凭证与缓存失效策略；M19-B1 的模拟适配器已固定接口）。
+4. M19-G：真实板厂适配器（凭证、上传授权、真实订单回执）与更多工艺规则（阻抗测试条、拼板 V-cut）；M19-E 的 `BoardHouseAdapter` 接口保持不变。
+5. M19-J：Windows 实机安装回归（真实 KiCad/CadQuery）；注册表发布与签名。
