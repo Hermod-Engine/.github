@@ -85,10 +85,10 @@
   2. **变更集订阅**：客户端/进程轮询 `updated_at`/revision，收到他方变更后重新加载，再执行本地操作（类似 M23-B 的 5 秒轮询，但服务端也需感知）。
   3. **外部数据库**：PostgreSQL + 行锁/通知，接口不变。
 - 决策（M23-D 已实现）：按行 CAS。每次保存只写 revision 变化的画布，SQLite 用 `UPDATE ... WHERE id = ? AND revision = ?`（新行用 INSERT，冲突即回滚整批）保证跨进程写不互相覆盖；冲突抛 `CanvasCasConflictError`，`CanvasStore` 重新加载权威行并返回 `CANVAS_REVISION_CONFLICT`。每个画布 RPC 在分发前调用 `syncFromPersistence()`，按 revision 采纳其他进程的更高版本并丢弃外部删除的行。
-- 现状边界：本机 JSON 文件后端仍只支持单进程（无跨进程 CAS）；SQLite 多进程已支持写入冲突检测，但没有推送通知，客户端仍靠 5 秒轮询看到他方更新；变更集订阅（WebSocket/SSE）与外部数据库仍未实现。
+- 现状边界：本机 JSON 文件后端仍只支持单进程（无跨进程 CAS）；SQLite 多进程已支持写入冲突检测。客户端同步（M23-E）使用只读长轮询 `canvas.watch`：本地写入立即唤醒，外部进程变更由服务端每 1 秒检测；真正的变更集订阅（WebSocket/SSE）与外部数据库仍未实现。
 
 ## 后续工作
 
 1. 成员归属与权限（画布所有权、只读/编辑、actor 留痕）：待 DSH 支持多 principal 或自建成员 token。
-2. 变更集订阅（WebSocket/SSE）与离线编辑：当前客户端 5 秒轮询；冲突策略沿用 revision CAS，客户端冲突时重新加载权威快照。
+2. 真正的变更集订阅（WebSocket/SSE）替代长轮询，并支持离线编辑；冲突策略沿用 revision CAS，客户端冲突时重新加载权威快照。
 3. 诊断包中的后端信息：`runtime.storePath` 已包含路径，后续可增加 `backend: 'sqlite'` 与备份时间。

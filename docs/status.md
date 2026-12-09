@@ -4,6 +4,13 @@
 
 ## 当前里程碑
 
+**M23-E — 实时变更推送（已完成）**
+
+- Heimdall 新增只读长轮询 `canvas.watch({canvasId, since, timeoutMs?})`：本地写入通过 `#emit` 立即唤醒等待者；外部 revision 由服务端每 1 秒 `syncFromPersistence` 检测；revision 变化返回 `{changed:true, revision, state, stage, updatedAt}`，超时返回 `changed:false`。不写 revision、不发事件；插件卸载 `dispose()` 清理计时器并唤醒等待者。
+- 画布客户端用 `canvas.watch` 替换 5 秒轮询：收到变更后拉取 `canvas.get`、刷新 workspace 与画布列表；断线 2 秒重试，卸载中止请求。
+- 安装态验证：浏览器停留 r6，另一会话 `revise` 到 r7，111 ms 内页面更新并提示「已同步到 r7」，无控制台错误。
+- 边界：长轮询仍基于 HTTP 请求，非 WebSocket/SSE；单服务器多进程变更依赖 1 秒轮询检测，可后续升级为变更集订阅。测试：Heimdall 191，八仓库合计 351。
+
 **M23-D — 按行 CAS 与多进程写协调（已完成）**
 
 - SQLite 保存改为按行 CAS：仅写 revision 变化的画布，`UPDATE ... WHERE id = ? AND revision = ?`；新行 INSERT，任一冲突整批回滚并抛 `CanvasCasConflictError`。`CanvasStore` 捕获后重新加载权威快照并返回 `CANVAS_REVISION_CONFLICT`，失败方本地改动不会覆盖赢家。
@@ -208,7 +215,7 @@
 
 | 仓库 | 命令 | 测试数 | 状态 |
 |---|---|---|---|
-| Heimdall | `pnpm test` | 190 | ✅ |
+| Heimdall | `pnpm test` | 191 | ✅ |
 | Canvas | `pnpm test` | 42 | ✅ |
 | Thor | `pnpm test` | 33 | ✅ |
 | Magni | `pnpm test` | 16 | ✅ |
@@ -252,6 +259,7 @@
 - M19-C：真实 DSH 中夹具板导出 4 Gerber（含 Edge.Cuts）/1 钻孔/1 坐标行（3353 B），就绪 READY；删除一个 Gerber 后复查 `MANUFACTURING_FILE_MISSING` 且保留 BOM warning；画布「制造包」Inspector 显示 READY/文件清单，无控制台错误。
 - M19-F：真实 DSH（安装态 Bundle patch）中，Thor 的 ERC/DRC 与 Magni 的 CadQuery geometry 均通过共享 `toolchain.py` 正常执行：DRC 通过、geometry 通过并返回 `cadquery=2.8.0`；ERC 对故意含告警的夹具返回结构化 `ERC_ERROR`（执行成功，非脚本崩溃）。macOS `doctor` 自动定位 `/Applications/KiCad/.../kicad-cli` 与 Magni `.venv` 的 CadQuery 2.8。
 - M19-E：真实 DSH 中就绪制造包报价 100 片加急 ¥225.15/片、合计 ¥22569、交期 2 天、拼板 16 片，写入 `contract.manufacturingQuote`；模拟下单返回 `SIM-700A6966`、包指纹 `62509511…` 并写入回执（`simulated`）；经济场景 ¥101.4/片、11 天。空画布报价与未报价下单均返回 `CANVAS_MANUFACTURING_NOT_READY`；画布经济场景报价 5 片 ¥661.6 并下单 `SIM-4485C0D7`，无控制台错误。
+- M23-E：浏览器停留 r6，另一会话 `revise` 到 r7，`canvas.watch` 111 ms 返回变更，页面摘要与提示同步更新，无控制台错误。
 - M23-D：两个 DSH 进程共享 SQLite——B 写入 r5 后 A 同步看到 r5；A 以 r4 写入返回 `CANVAS_REVISION_CONFLICT`，以 r5 重试成功到 r6；A 新建画布对 B 可见。
 - M23-C：JSON 存储 2 个画布迁移到 SQLite（`verified=true`），重复迁移被 `STORE_TARGET_NOT_EMPTY` 拒绝；运行中的共享库 `VACUUM INTO` 备份 1 画布/16,384 B，读回校验通过，备份独立可查询。
 - M23-B：浏览器停留在 r2 时另一会话 `revise` 到 r3，轮询在 7 秒内把页面更新为 r3 并显示「检测到其他会话更新，已同步到 r3。」，无控制台错误。
@@ -277,7 +285,7 @@
 
 ## 下一阶段（建议）
 
-1. 变更集订阅（WebSocket/SSE）替代 5 秒轮询；成员 token/权限待 DSH 多 principal 能力。
+1. 真正的变更集订阅（WebSocket/SSE）替代长轮询；成员 token/权限待 DSH 多 principal 能力。
 3. M19-B2：立创/Mouser 实时报价与库存同步（需凭证与缓存失效策略；M19-B1 的模拟适配器已固定接口）。
 4. M19-G：真实板厂适配器（凭证、上传授权、真实订单回执）与更多工艺规则（阻抗测试条、拼板 V-cut）；M19-E 的 `BoardHouseAdapter` 接口保持不变。
 5. M19-J：Windows 实机安装回归（真实 KiCad/CadQuery）；注册表发布与签名。

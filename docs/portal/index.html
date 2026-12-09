@@ -252,7 +252,7 @@
       <div class="stat"><b>9</b><span>Repositories</span></div>
       <div class="stat"><b>6</b><span>Gate stages</span></div>
       <div class="stat"><b>20</b><span>Selection types</span></div>
-      <div class="stat"><b>350</b><span>Deterministic tests</span></div>
+      <div class="stat"><b>351</b><span>Deterministic tests</span></div>
       <div class="stat"><b>0</b><span>Uploaded by default</span></div>
     </div>
   </div>
@@ -344,7 +344,7 @@
       <div class="split">
         <div class="panel">
           <div class="statusline">
-            <span class="chip"><strong class="ok">PASS</strong> 350 tests</span>
+            <span class="chip"><strong class="ok">PASS</strong> 351 tests</span>
             <span class="chip"><strong class="ok">PASS</strong> bundle validate</span>
             <span class="chip"><strong class="warn">WARN</strong> local seed data</span>
           </div>
@@ -360,7 +360,7 @@
             <li><strong>制造：</strong>Gerber/Excellon/CSV 坐标导出，就绪检查核对文件、Edge.Cuts 与坐标行数；DFM 预检板框/拼板/阻抗并生成 SHA-256 本地交付清单；模拟板厂确定性报价与模拟下单（不联网）</li>
             <li><strong>跨域：</strong>连接方向/类型/电压/协议与功率预算检查，冲突生成 CCS 决策</li>
             <li><strong>冷启动：</strong>doctor、安装器、示例工程、诊断包、指标与备份</li>
-            <li><strong>共享存储：</strong>可选 SQLite 后端（WAL + 事务），多客户端 5 秒内自动同步 revision，多 DSH 进程按行 CAS 写入并检测冲突；附 JSON → SQLite 迁移与 `VACUUM INTO` 备份脚本；默认仍为本地 JSON</li>
+            <li><strong>共享存储：</strong>可选 SQLite 后端（WAL + 事务），多客户端通过 <code>canvas.watch</code> 长轮询实时同步（实测 111 ms），多 DSH 进程按行 CAS 写入并检测冲突；附 JSON → SQLite 迁移与 `VACUUM INTO` 备份脚本；默认仍为本地 JSON</li>
           </ul>
         </div>
         <div class="panel">
