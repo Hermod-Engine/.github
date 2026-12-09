@@ -71,9 +71,23 @@
 - 多客户端通过画布轮询 `canvas.list` 发现 revision 变化并自动重载（5 秒间隔，页面隐藏时暂停）；
 - actor 归属、成员白名单与只读/编辑权限留到 DSH 支持多 principal 或自建成员 token 后再实现。
 
+## 迁移与备份（M23-C）
+
+- `dsh-hermod-heimdall/scripts/migrate-store.mjs`：把 `hermod-canvases@1` JSON 导入 SQLite。`--dry-run` 只报告不建库；目标非空需 `--force`；逐条用 `parseSnapshot` 校验，非法条目跳过并列出；写入后重新读取并逐画布比对（含 revision 与完整快照），`verified=true` 才成功。源 JSON 不修改。
+- `dsh-hermod-heimdall/scripts/backup-store.mjs`：用 `VACUUM INTO` 生成一致性快照，读回备份逐画布比对；目标存在需 `--force`；不联网、不上传。
+- 正常 `save` 改为**只 upsert、不删除**未见画布，避免两个写者互相清行；`replaceAll` 仅供迁移工具使用。（此前全量重写会在多进程共享数据库时删除其他进程新增的行。）
+
+## 多进程写协调评估
+
+- 现状：`CanvasStore` 的 revision CAS 在内存中完成，SQLite 只保证单次事务原子性。两个 DSH 进程共享同一数据库时，编辑同一画布是最后写入者获胜，且不会触发 `CANVAS_REVISION_CONFLICT`。
+- 候选方案：
+  1. **按行 CAS**：`UPDATE ... WHERE id = ? AND revision = ?`，写前从数据库读取当前 revision 并校验；冲突返回 `CANVAS_REVISION_CONFLICT`。需要把 store 改为按画布写入并处理内存缓存失效。
+  2. **变更集订阅**：客户端/进程轮询 `updated_at`/revision，收到他方变更后重新加载，再执行本地操作（类似 M23-B 的 5 秒轮询，但服务端也需感知）。
+  3. **外部数据库**：PostgreSQL + 行锁/通知，接口不变。
+- 决策：M23-C 只做单进程安全（upsert-only + 一致性备份）；多进程写协调列为 M23-D，优先按行 CAS，默认部署仍要求单个 DSH 服务进程。
+
 ## 后续工作
 
-1. M23-B：按用户归属与成员权限（画布所有权、只读/编辑），写操作携带 actor。
-2. M23-C：JSON → SQLite 迁移/导出、`VACUUM INTO` 备份脚本、诊断包中的后端信息。
-3. 多进程/多实例写协调：行级 CAS 与变更集订阅（WebSocket/SSE）。
-4. 冲突策略与离线编辑：沿用 revision CAS，客户端冲突时重新加载权威快照。
+1. 成员归属与权限（画布所有权、只读/编辑、actor 留痕）：待 DSH 支持多 principal 或自建成员 token。
+2. M23-D：按行 CAS 与多进程写协调（含变更集订阅评估）；冲突策略与离线编辑沿用 revision CAS，客户端冲突时重新加载权威快照。
+3. 诊断包中的后端信息：`runtime.storePath` 已包含路径，后续可增加 `backend: 'sqlite'` 与备份时间。
