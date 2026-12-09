@@ -1,57 +1,64 @@
-# Hermod 组织级规范
+<p align="center"><img src="docs/portal/assets/hermod.jpeg" alt="Hermod logo" width="96" height="96"></p>
 
-本仓库保存跨仓库的工程规范、Issue/PR 模板、CI 模板与冷启动内测门户。
+# Hermod Organization Norms
 
-## 冷启动内测门户
+[English](README.md) · [中文](README.zh.md) · [Français](README.fr.md)
 
-- [组织主页](profile/README.md)（GitHub Organization profile）
-- [可视化门户](docs/portal/index.html)：闭环、仓库地图、冷启动工具包、状态与限制
-- [本机安装指南](docs/onboarding-local.md)：版本锚点、tarball、`install-beta`、doctor、示例工程
-- [冷启动检查清单](docs/cold-start-checklist.md)：逐项验收安装 → 画布 → 门禁 → 图纸 → 调试 → 诊断
-- [状态与已知限制](docs/status.md)：里程碑、测试数、真实 DSH 验证与边界
-- [内测反馈模板](ISSUE_TEMPLATE/beta-feedback.yml)：要求 doctor JSON、诊断包与复现步骤
-- `.github/workflows/pages.yml`：在仓库启用 GitHub Pages 后，把 `docs/portal` 发布为组织门户站点
+> Pre-release: Hermod 0.1.0 is not yet published to npm; the beta installs from local tarballs.
 
-## 仓库地图
+This repository holds cross-repository engineering norms, Issue/PR templates, CI templates and the cold-start beta portal.
 
-| 仓库 | 职责 | 当前状态 |
+## Cold-start beta portal
+
+- [Organization home](profile/README.md) (GitHub Organization profile)
+- [Visual portal](docs/portal/index.html): closed loop, repository map, cold-start toolkit, status and limitations
+- [Local installation guide](docs/onboarding-local.md): version anchors, tarballs, `install-beta`, doctor, sample project
+- [Cold-start checklist](docs/cold-start-checklist.md): item-by-item acceptance of installation → canvas → gates → drawings → debugging → diagnostics
+- [Status and known limitations](docs/status.md): milestones, test counts, real DSH validation and boundaries
+- [Beta feedback template](ISSUE_TEMPLATE/beta-feedback.yml): requires doctor JSON, diagnostics bundle and reproduction steps
+- `.github/workflows/pages.yml`: after enabling GitHub Pages in the repository, publishes `docs/portal` as the organization portal site
+
+## Repository map
+
+| Repository | Responsibility | Current status |
 |---|---|---|
-| `dsh-hermod` | 产品 Bundle 入口；doctor / install-beta / sample 冷启动脚本与示例工程 | M20 完成 |
-| `dsh-hermod-heimdall` | 编排、门禁、CCS 画布状态机、跨域一致性、BOM 导出/替代料晋升、升级后选型复核、诊断包与持久化 | M20 完成 |
-| `dsh-hermod-thor` | 电子执行器（BOM/网表/原理图几何、STEP、ERC/DRC、`hermodElectrical` 服务） | M16 完成 |
-| `dsh-hermod-magni` | 机械执行器（AABB、BRep、STEP 网格、FEA/热、`hermodMechanical` 服务） | M16 完成 |
-| `dsh-hermod-mimir` | 知识分档、结构化检索、S/A 推荐、B→P→A 晋升、20 类选型候选池 | M17 完成 |
-| `dsh-hermod-kvasir` | 事件回流、B 级留痕、画布澄清与调试留痕 | M17 完成 |
-| `dsh-hermod-canvas` | DSH Web 工程图画布（证据↔几何定位、选型/BOM 导出、跨域决策、图纸、调试、选型复核、诊断包下载） | M20 完成 |
+| `dsh-hermod` | Product Bundle entry; doctor / install-beta / sample / acceptance cold-start scripts and sample project | M23 complete |
+| `dsh-hermod-heimdall` | Orchestration, gates, CCS canvas state machine, cross-domain consistency, BOM/alternates, post-upgrade selection review, firmware gates, diagnostics bundle, SQLite persistence and realtime sync | M23 complete |
+| `dsh-hermod-thor` | Electrical executor (schematic/PCB/BOM/netlist, STEP, ERC/DRC, manufacturing package/DFM, DC analysis, `hermodElectrical` service) | M21 complete |
+| `dsh-hermod-magni` | Mechanical executor (AABB, BRep, STEP mesh, FEA/thermal, tolerance, drawings, `hermodMechanical` service) | M21 complete |
+| `dsh-hermod-brokkr` | Firmware executor (PlatformIO probe and `pio run` build evidence, `hermodFirmware` service) | M22 complete |
+| `dsh-hermod-mimir` | Knowledge tiering, structured search, S/A recommendations, B→P→A promotion, recommendation metrics, simulated supplier quotes, 20-type selection candidate pool | M22 complete |
+| `dsh-hermod-kvasir` | Event reflux, B-tier traces, canvas clarification/debug/firmware traces | M22 complete |
+| `dsh-hermod-canvas` | DSH Web engineering drawing canvas (evidence↔geometry location, selection/BOM/quotes, cross-domain decisions, drawings, debugging, selection review, diagnostics bundle, knowledge panel) | M23 complete |
 
-## 工作区纪律
+## Workspace discipline
 
-1. 根目录（多仓库工作区）禁止创建 `package.json` 或 `node_modules`。
-2. 所有 `pnpm install` / 构建 / 测试在子仓库目录执行。
-3. 子仓库之间只通过 `package.json` 依赖或 Cordis 事件通信，不跨仓库 import 源码。
-4. DSH 平台包使用与目标 `dsh` 严格配套的版本；Hermod 自有包使用明确版本范围，禁止 `latest`。
+1. The root directory (multi-repo workspace) must not contain `package.json` or `node_modules`.
+2. All `pnpm install` / build / test commands run inside the sub-repository directory.
+3. Sub-repositories communicate only through `package.json` dependencies or Cordis events; do not import source across repositories.
+4. DSH platform packages use versions strictly paired with the target `dsh`; Hermod's own packages use explicit version ranges and must not use `latest`.
 
-## 跨插件事件契约
+## Cross-plugin event contract
 
-事件载荷是纯 JSON，发布方与消费方各自声明结构，不共享源码：
+Event payloads are pure JSON; publishers and consumers each declare their own structure and do not share source:
 
-| 事件 | 发布方 | 消费方 | 关键字段 |
+| Event | Publisher | Consumer | Key fields |
 |---|---|---|---|
 | `hermod/canvas-event` | Heimdall | Kvasir | `action`, `summary`, `canvas` |
 | `hermod/executor-result` | Thor / Magni | Kvasir | `executor`, `tool`, `passed`, `errors`, `evidence` |
 
-服务契约：
+Service contract:
 
-| 服务 | 提供方 | 消费方 | 方法 |
+| Service | Provider | Consumer | Methods |
 |---|---|---|---|
 | `hermodKnowledge` | Mimir | Heimdall | `recommend({stage, field, options})` |
-| `hermodCanvas` | Heimdall | 同进程 / Web UI | `list` / `get` / `workspace` / `diagnostics` / `open` / `revise` / `answer` / `gate` / `mesh` / `schematic` / `drawings.*` / `selection.*` / `bom.*` / `debug.*` / `firmware.check`（认证路由 `/hermod`） |
+| `hermodCanvas` | Heimdall | same process / Web UI | `list` / `get` / `workspace` / `diagnostics` / `open` / `revise` / `answer` / `gate` / `mesh` / `schematic` / `drawings.*` / `selection.*` / `bom.*` / `debug.*` / `firmware.check` (authenticated route `/hermod`) |
 | `hermodElectrical` | Thor | Heimdall | `runErc` / `runDrc` / `exportStep` / `exportBom` / `exportNetlist` / `lintBom` |
 | `hermodMechanical` | Magni | Heimdall | `geometryCheck` / `interferenceCheck` / `feaCheck` / `thermalCheck` / `exportMesh` |
 
-Mimir 只使用策展 S/A 知识与**人工批准为 A** 的晋升条目推荐；Kvasir 的 B 级留痕仅供只读检索与晋升扫描，结果必须标记 `promotionRequired=true`。检索支持按 `stage` / `field` / `code` / `executor` / `tool` 的确定性过滤。B → P 由确定性阈值（出现次数 + 跨天数）决定并给出 low/medium/high 证据强度，P → A/Rejected 必须人工审核；**P 级永远不可推荐**。
+Mimir only recommends using curated S/A knowledge and promotion entries **approved by humans as A**; Kvasir's level-B traces are only for read-only retrieval and promotion scanning, and results must be marked `promotionRequired=true`. Search supports deterministic filtering by `stage` / `field` / `code` / `executor` / `tool`. B → P is decided by deterministic thresholds (occurrence count + number of distinct days) and yields low/medium/high evidence strength; P → A/Rejected requires human review; **level P can never be recommended**.
 
-执行器统一证据：
+Unified executor evidence:
 
 ```json
 {
@@ -64,15 +71,15 @@ Mimir 只使用策展 S/A 知识与**人工批准为 A** 的晋升条目推荐�
 }
 ```
 
-## 提交信息规范
+## Commit message conventions
 
-- 使用英文 Conventional Commits：`feat:`, `fix:`, `docs:`, `test:`, `chore:`, `refactor:`。
-- 主题行不超过 72 字符，命令式语气。
-- 正文说明动机、契约变化与验证方式。
-- 涉及多仓库时，每个仓库单独提交，不混合无关改动。
-- 除非用户明确要求，不自动执行 `git commit` / `git push`。
+- Use English Conventional Commits: `feat:`, `fix:`, `docs:`, `test:`, `chore:`, `refactor:`.
+- The subject line is at most 72 characters, imperative mood.
+- The body explains the motivation, contract changes and how it was validated.
+- When multiple repositories are involved, commit each repository separately; do not mix unrelated changes.
+- Unless the user explicitly requests it, do not run `git commit` / `git push` automatically.
 
-示例：
+Example:
 
 ```text
 feat(heimdall): add stage gate and CCS canvas state machine
@@ -83,40 +90,40 @@ lifecycle transitions, decision nodes, and risk hotspots.
 Refs: Milestone 1
 ```
 
-## 文档同步
+## Documentation sync
 
-每个里程碑结束前必须同步：
+Before the end of each milestone, synchronize:
 
-- 受影响仓库的 `README.md`；
-- 工作区 `CLAUDE.md` 中过时或与平台事实冲突的契约描述；
-- 跨仓库契约变更的下游清单（Thor/Magni/Mimir/Kvasir）。
+- the `README.md` of affected repositories;
+- contract descriptions in the workspace `CLAUDE.md` that are outdated or conflict with platform facts;
+- the downstream checklist for cross-repository contract changes (Thor/Magni/Mimir/Kvasir).
 
-## 门禁与验证
+## Gates and validation
 
-- LLM 的自然语言结论不构成通过依据。
-- 执行器必须返回 `{ passed, evidence, library_version, errors }`。
-- 每个新工具或决策节点必须附带最小可运行测试。
-- 每个里程碑至少要有一条真实 DSH 启动验证，证明插件能被官方 Harness 加载；M3 额外要求一条跨插件事件链路验证。
+- An LLM's natural-language conclusion is not grounds for passing.
+- Executors must return `{ passed, evidence, library_version, errors }`.
+- Every new tool or decision node must come with a minimal runnable test.
+- Every milestone requires at least one real DSH startup validation proving the plugin can be loaded by the official Harness; M3 additionally requires one cross-plugin event chain validation.
 
-## 冷启动数据边界
+## Cold-start data boundaries
 
-- 所有画布、契约、调试记录、指标与知识文件保存在测试者本机 `$DSH_HOME`。
-- 指标写入 `hermod-metrics.jsonl`（5 MB 轮转），画布每次持久化前刷新 `.bak`。
-- 诊断包由浏览器本地生成，Hermod 不上传；分享前由测试者自行检查与脱敏。
-- 候选池为本地种子数据，库存/价格未同步实时供应商 API，绑定前需人工核对。
+- All canvases, contracts, debug records, metrics and knowledge files are stored on the tester's local machine under `$DSH_HOME`.
+- Metrics are written to `hermod-metrics.jsonl` (5 MB rotation); the canvas refreshes `.bak` before each persistence.
+- The diagnostics bundle is generated locally by the browser; Hermod does not upload it. Testers must review and redact it themselves before sharing.
+- The candidate pool is local seed data; stock/prices are not synced with real-time supplier APIs, so manual verification is required before binding.
 
-## 打包与 CI
+## Packaging and CI
 
-每个代码仓库在 `.github/workflows/ci.yml` 中复用同一套门禁：
+Every code repository reuses the same gate set in `.github/workflows/ci.yml`:
 
-| 仓库类型 | 步骤 |
+| Repository type | Steps |
 |---|---|
-| 插件仓库（Heimdall / Thor / Magni / Mimir / Kvasir） | `pnpm install --frozen-lockfile` → `typecheck` → `test` → `build` → `npm pack` → 上传 `.tgz` |
-| Bundle 仓库（`dsh-hermod`） | `npm run validate` → `npm pack` → 上传 `.tgz` |
+| Plugin repositories (Heimdall / Thor / Magni / Mimir / Kvasir) | `pnpm install --frozen-lockfile` → `typecheck` → `test` → `build` → `npm pack` → upload `.tgz` |
+| Bundle repository (`dsh-hermod`) | `npm run validate` → `npm pack` → upload `.tgz` |
 
-- 运行环境：Ubuntu + Node.js 24（≥24.9）+ pnpm 9；KiCad / CadQuery 相关测试在工具链缺失时自动跳过，确定性单测照常执行。
-- 每个工作流先执行确定性工件检查：`git ls-files` 中出现 `.DS_Store` 或 `node_modules/` 即失败，守住工作区纪律。
-- 发布门禁只接受确定性规则：Bundle 的 `validate-bundle.mjs` 校验 patch 挂载、依赖版本范围与 `files[]` 内容，禁止 `latest` / `*` / `workspace:`。
-- 每个插件的 `prepack` 会先执行 `pnpm build`，因此打包制品始终包含最新 `lib/`；Thor/Magni 的 `scripts/` 与 Mimir 的 `knowledge/` 随包发布。
-- 组织级复用模板：`workflow-templates/dsh-plugin-ci.yml` 与 `workflow-templates/dsh-bundle-ci.yml`（含对应的 `.properties.json`）。
-- 发布前必须做一次安装态验证：`npm pack` → `dsh plugin add` 装进全新 profile → 以 Bundle 的 `cordis.patch.yml` 启动并跑通 ERC/DRC、BOM、网表、STEP 几何；CI 只覆盖到打包，registry 解析需在发布流程中单独确认。
+- Runtime: Ubuntu + Node.js 24 (≥24.9) + pnpm 9; tests involving KiCad / CadQuery are skipped automatically when the toolchain is missing, while deterministic unit tests still run.
+- Each workflow first performs a deterministic artifact check: the presence of `.DS_Store` or `node_modules/` in `git ls-files` fails the run, upholding workspace discipline.
+- The release gate accepts only deterministic rules: the Bundle's `validate-bundle.mjs` validates patch mounts, dependency version ranges and `files[]` contents, and forbids `latest` / `*` / `workspace:`.
+- Each plugin's `prepack` runs `pnpm build` first, so packaged artifacts always contain the latest `lib/`; Thor/Magni's `scripts/` and Mimir's `knowledge/` ship with the package.
+- Organization-level reusable templates: `workflow-templates/dsh-plugin-ci.yml` and `workflow-templates/dsh-bundle-ci.yml` (with the corresponding `.properties.json`).
+- Before release, an installed-state validation is mandatory: `npm pack` → `dsh plugin add` into a fresh profile → start with the Bundle's `cordis.patch.yml` and exercise ERC/DRC, BOM, netlist and STEP geometry; CI only covers packaging, so registry resolution must be confirmed separately in the release process.

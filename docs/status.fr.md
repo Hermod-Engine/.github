@@ -1,0 +1,297 @@
+# État de Hermod
+
+[English](status.md) · [中文](status.zh.md) · [Français](status.fr.md)
+
+> Préversion : Hermod 0.1.0 n'est pas encore publié sur npm ; la bêta s'installe à partir d'archives locales.
+
+Mis à jour le **2026-12-09**. L'état s'appuie sur les tests déterministes et la vérification DSH réelle, non sur les déclarations du LLM.
+
+La documentation est disponible en **anglais / chinois / français** ; le portail, les normes d'organisation et le README de chaque dépôt suivent la même répartition.
+
+## Jalons actuels
+
+**M23-E — Diffusion des changements en temps réel (terminé)**
+
+- Heimdall ajoute une interrogation longue en lecture seule `canvas.watch({canvasId, since, timeoutMs?})` : les écritures locales réveillent immédiatement les attentes via `#emit` ; les révisions externes sont détectées par le serveur toutes les 1 seconde via `syncFromPersistence` ; un changement de révision renvoie `{changed:true, revision, state, stage, updatedAt}`, un dépassement de délai renvoie `changed:false`. Aucune révision n'est écrite, aucun événement n'est émis ; au déchargement du plugin, `dispose()` efface les minuteries et réveille les attentes.
+- Le client du canevas remplace l'interrogation toutes les 5 secondes par `canvas.watch` : après réception d'un changement, il récupère `canvas.get`, rafraîchit l'espace de travail et la liste des canevas ; après une déconnexion, il réessaie au bout de 2 secondes, et le démontage annule la requête.
+- Vérification en état installé : le navigateur restait sur r6, une autre session a exécuté `revise` vers r7, la page s'est mise à jour en 111 ms et a affiché « Synchronisé vers r7 », sans erreur console.
+- Limite : l'interrogation longue repose encore sur des requêtes HTTP, pas sur WebSocket/SSE ; les changements multi-processus sur un seul serveur dépendent d'une détection par interrogation toutes les 1 seconde, et pourront ensuite évoluer vers un abonnement aux jeux de changements. Tests : Heimdall 191, total des huit dépôts 351.
+
+**M23-D — CAS par ligne et coordination des écritures multi-processus (terminé)**
+
+- L'enregistrement SQLite passe au CAS par ligne : seuls les canevas dont la révision a changé sont écrits, avec `UPDATE ... WHERE id = ? AND revision = ?` ; les nouvelles lignes sont insérées (INSERT), et tout conflit annule l'ensemble du lot en lançant `CanvasCasConflictError`. `CanvasStore` l'intercepte, recharge l'instantané de référence et renvoie `CANVAS_REVISION_CONFLICT` ; les modifications locales du perdant n'écrasent jamais le gagnant.
+- Chaque RPC de canevas appelle `syncFromPersistence()` avant la distribution dans `dispatchCanvas` : les révisions supérieures des autres processus sont adoptées par révision, les lignes supprimées en externe sont écartées ; une erreur transitoire de synchronisation conserve l'état en mémoire.
+- Deux processus DSH réels partageant le même SQLite : B a écrit r5, puis le `get` de A a vu r5 ; l'écriture de A avec r4 a été refusée (`CANVAS_REVISION_CONFLICT`), une nouvelle tentative avec r5 a réussi jusqu'à r6 ; un canevas créé par A était visible par B.
+- Limite : le backend fichier JSON reste mono-processus ; SQLite détecte désormais les conflits d'écriture entre processus, mais sans notification poussée, les clients s'appuient encore sur une interrogation toutes les 5 secondes. Tests : Heimdall 190, total des huit dépôts 350.
+
+**M23-C — Migration du stockage, sauvegarde et évaluation multi-processus (terminé)**
+
+- `dsh-hermod-heimdall/scripts/migrate-store.mjs` : importe le JSON `hermod-canvases@1` dans SQLite ; `--dry-run` se contente de rapporter, une cible non vide exige `--force`, les entrées invalides sont ignorées et listées, et après écriture chaque canevas est comparé (révision/contrat/historique), le JSON source restant inchangé.
+- `backup-store.mjs` : sauvegarde cohérente par `VACUUM INTO` avec vérification par relecture ; une cible existante exige `--force` ; aucun accès réseau, aucun envoi.
+- Le `save` SQLite ne fait plus que des upserts et ne supprime pas les canevas non vus (évitant que plusieurs processus effacent mutuellement leurs lignes) ; `replaceAll` est réservé à la migration.
+- L'ADR 0001 complète l'évaluation multi-processus : actuellement, pour un même canevas entre processus, le dernier écrivain gagne ; les options candidates sont le CAS par ligne, l'abonnement aux jeux de changements et une base de données externe, M23-D privilégiant le CAS par ligne.
+- Vérification : migration de 2 canevas JSON avec `verified=true` ; une nouvelle migration a renvoyé `STORE_TARGET_NOT_EMPTY` ; sauvegarde d'une base SQLite en service conservant 1 canevas/16,384 B et relue à l'identique. Tests : Heimdall 186, total des huit dépôts 346.
+
+**M23-B — Partage à identité unique et synchronisation multi-client (terminé)**
+
+- Fait de plateforme : dans DSH 0.2.2-rc.5, le `Principal` ne possède que `owner`, sans distinction des membres ; sur décision du responsable, le partage à identité unique est traité d'abord : tous les navigateurs détenant un jeton DSH partagent les mêmes canevas SQLite, l'acteur et les permissions des membres étant reportés.
+- Le canevas interroge en lecture seule `canvas.list` toutes les 5 secondes (en pause quand la page est masquée) ; lorsqu'il constate un changement de révision du canevas courant, il récupère `canvas.get` et recharge automatiquement ; l'espace de travail se rafraîchit automatiquement avec la révision du canevas et affiche « Mise à jour détectée depuis une autre session, synchronisée vers rN ».
+- L'interrogation est au mieux : une requête échouée conserve l'instantané local ; la révision après une écriture locale est synchronisée via une ref, pour ne pas prendre ses propres mises à jour pour celles d'une autre session.
+- Vérification en état installé : le navigateur restait sur r2, une autre session a exécuté `revise` vers r3, la page s'est mise à jour automatiquement vers r3 en 7 secondes et un avis de synchronisation est apparu, sans erreur console.
+- Tests : Canvas 42 (nouveaux cas de synchronisation par interrogation), total des huit dépôts 338.
+
+**M23-A — Squelette de stockage partagé des canevas (SQLite, terminé)**
+
+- La décision est consignée dans `docs/adr/0001-shared-canvas-sqlite.fr.md` : SQLite + `node:sqlite`, hypothèse d'un seul processus serveur, CAS de révision conservé en mémoire, coordination des écritures multi-processus listée comme travail ultérieur.
+- Heimdall ajoute une interface enfichable `CanvasPersistence` ; le CAS/la machine à états de `CanvasStore` restent inchangés, et le backend fichier JSON conserve l'écriture atomique et `.bak`.
+- `SqliteCanvasPersistence` : `canvases(id, revision, state, stage, updated_at, snapshot)`, WAL, `synchronous=NORMAL`, `busy_timeout=5000`, une transaction `BEGIN IMMEDIATE` par changement ; les lignes invalides sont ignorées avec un avertissement, une base corrompue lève `CANVAS_STORE_INVALID` et le plugin bascule en mode mémoire.
+- Configuration `canvasBackend: file | sqlite` (par défaut `file`) et `canvasDatabasePath` (par défaut `$DSH_HOME/hermod-canvases.sqlite`) ; `runtime.storePath` du paquet de diagnostic reflète le backend courant.
+- Vérification en état installé : un profil SQLite a créé un canevas et exécuté `revise` (r1→r2), avec 1 ligne dans la table ; après redémarrage de DSH, le canevas, la `note` et 3 entrées d'historique ont été restaurés. Tests : Heimdall 178 (6 nouveaux cas SQLite), total des huit dépôts 337.
+
+**M22-C — Script d'acceptation du firmware (terminé)**
+
+- Le Bundle ajoute `scripts/acceptance.mjs` (`npm run acceptance`) : valide les champs language/target/entry/sources de `hermod.firmware.json`, la sûreté des chemins relatifs et l'existence des fichiers source ; lit en option le résultat de build Brokkr (`passed`, artefacts non vides, chemins existants, octets déclarés concordants, avec sortie SHA-256) et le rapport `firmware.check` de Heimdall (`pinCheck` sans mismatched/missing, `mcuRef` concordant).
+- Produit un JSON déterministe (`hermod-acceptance@0.1.0`, `generatedAt` injectable) et des lignes PASS/FAIL lisibles ; un échec renvoie le code de sortie 1, une entrée absente ne produit qu'un avertissement. `validate-bundle` intègre l'acceptation au contrôle de packaging des scripts.
+- Vérification : l'exemple de démarrage à froid produit 3 éléments PASS et un avertissement « résultat de build non fourni » ; l'acceptation passe pour un vrai résultat de build Brokkr sur `/tmp/brokkr-native` (`program` 33,432 B) et produit son SHA-256 ; les tests unitaires couvrent manifeste absent, chemin hors limites, fichier source absent, échec de build, artefact manquant/octets non concordants, broches incohérentes et conflit mcuRef.
+- Tests : Bundle 20, total des huit dépôts 331.
+
+**M21-F — Visualisation des métriques du volant de connaissances (terminé)**
+
+- Heimdall ajoute le point de terminaison en lecture seule `knowledge.metrics` : il appelle `recommendationStats` de Mimir (`hermod-recommendation-stats@0.1.0`), renvoie les statistiques total/niveau/cible/divergence/périmé/désaccord avec normalisation JSON ; si Mimir est absent ou si la mesure échoue, il renvoie `CANVAS_KNOWLEDGE_UNAVAILABLE`. N'écrit aucune révision, n'émet aucun événement et ne lit pas le canevas.
+- Le haut du canevas ajoute un bouton « Volant de connaissances » et un panneau en lecture seule : taux d'adoption, nombres adoptés/divergents, cibles périmées et divergentes, statistiques par niveau S/A, statistiques par cible (dont `ageDays`/`stale`/`divergent`) et liste des divergences récentes ; mention explicite « lecture seule, n'intervient pas dans les recommandations ». Actualiser recharge, replier masque.
+- DSH réel en état installé : `knowledge.metrics` a renvoyé 1 recommandation / 1 adoption (niveau S 1/1, `sourcing · components`), et la révision est restée 1→1 avant et après l'appel ; l'interface affichait un taux d'adoption de `100%` et le détail par cible, sans erreur console.
+- Tests : Heimdall 172, Canvas 41, total des huit dépôts 326.
+
+**M22-B — Intégration de la porte firmware (terminé)**
+
+- L'étape `debug` de Heimdall ajoute les règles de preuve `brokkr`/`firmware` : lorsque le contrat fournit `firmwarePath`, la vérification est obligatoire (`requiredWhenPresent`) ; après réussite des contrôles de manifeste/broches, Brokkr compile selon le `firmwareBuild` optionnel (`projectDir`/`environment`/`clean`/`timeoutSeconds`/`pioPath`) ; PlatformIO absent renvoie `PIO_MISSING`, et sans configuration de build `buildSkipped` en indique la raison.
+- Nouveau point de terminaison `firmware.build` : lit le `firmwarePath` du contrat et la configuration de build fusionnée, exécute `brokkr_firmware_build` via `hermodFirmware`, et réécrit `firmwareCheck`, `firmwareBuildResult` et la configuration de build dans le contrat en un seul CAS (retour à Draft + événement `revised`) ; un service absent renvoie `CANVAS_FIRMWARE_UNAVAILABLE`, sans laisser passer silencieusement.
+- Le statut de l'artefact firmware de l'espace de travail est dérivé des résultats de contrôle et de build : échec du contrôle ou du build = `failed`, contrôle réussi sans enregistrement de build = `ready`, build réussi = `ready` ; les nouvelles actions suivantes sont « Exécuter la vérification du firmware / Exécuter le build du firmware / Corriger et reconstruire le firmware ».
+- Le panneau firmware du canevas ajoute l'environnement de build, `clean` et « Exécuter le build du firmware », et affiche `BUILD PASS`/`BUILD FAIL`, l'heure d'achèvement, `library_version`, les artefacts et les codes d'erreur.
+- DSH réel : le projet `native` compile (`program` 33,432 B), la preuve `brokkr` de la porte debug passe et progresse vers `Proposed`, l'artefact firmware de l'espace de travail est `ready` ; un environnement non déclaré renvoie `ENVIRONMENT_NOT_FOUND`, la porte bloque et génère un point de risque Critical.
+- Tests : Heimdall 170, Canvas 40, autres dépôts inchangés, total des huit dépôts 323.
+
+**M22-A — Exécuteur firmware Brokkr et PlatformIO (terminé)**
+
+- Un neuvième dépôt, `dsh-hermod-brokkr` (exécuteur firmware), est ajouté : Node ne gère que le cycle de vie du plugin, la validation des paramètres et les E/S de sous-processus, l'invocation de PlatformIO et l'analyse des preuves vivant dans `scripts/*.py` ; clé de service `hermodFirmware`, les résultats remontent vers Kvasir via `hermod/executor-result` (`executor: "brokkr"`).
+- `brokkr_platformio_probe` : localise PlatformIO dans l'ordre `pioPath` explicite → configuration du plugin `platformIoPath` → `PLATFORMIO_PATH` → `.venv` du dépôt → `~/.platformio/penv` → PATH ; si un chemin explicite n'existe pas, renvoie directement `PIO_MISSING`, sans repli.
+- `brokkr_firmware_build` : après validation de `projectDir`/`platformio.ini`/`[env:*]` et du délai d'attente, exécute `pio run` sous forme de liste d'arguments (avec éventuellement `-t clean` d'abord), désactive les barres de progression et la télémétrie, et termine tout le groupe de processus en cas de délai dépassé ; renvoie le code de sortie, la durée, les lignes d'erreur, la fin de sortie et les artefacts firmware de `.pio/build/<env>` (`firmware.bin/elf/hex`, `program`). Codes d'erreur `PIO_MISSING` / `PROJECT_NOT_FOUND` / `CONFIG_MISSING` / `ENVIRONMENT_NOT_FOUND` / `INVALID_BUILD_INPUT` / `FIRMWARE_BUILD_FAILED` / `BUILD_TIMEOUT`.
+- En local, PlatformIO Core 6.2.0 (Python 3.14.7) a été installé dans le `.venv` du dépôt ; le projet minimal `native` a réussi `pio run -e native` en 13.0 s, avec l'artefact `program` de 33,432 B. En état installé (tarball de profil), la sonde et le build réussissent à nouveau, avec des artefacts identiques.
+- Le `cordis.patch.yml` du Bundle monte `hermod-brokkr`, avec la dépendance `^0.1.0` ; la liste de paquets d'`install-beta` et doctor ajoutent la détection de PlatformIO (absence = simple avertissement, avec commandes de correction par plateforme) ; la CI utilise une matrice à trois plateformes, et les vrais builds dépendant de PlatformIO sont ignorés par défaut.
+- Tests : Brokkr 15, Bundle 15 ; Kvasir ajoute des contre-mesures déterministes pour `PIO_MISSING`/`FIRMWARE_BUILD_FAILED` et autres.
+
+**M21-E — Métriques du volant de connaissances (terminé)**
+
+- Les traces `decision-resolved` de Kvasir écrivent désormais `recommendedOptionId` et `recommendationTier` lorsque le nœud de décision porte une recommandation ; le reste de la structure des traces est inchangé.
+- Mimir ajoute la fonction pure `computeRecommendationStats` et l'outil `mimir_recommendation_stats` : il ne compte que les traces de décision enregistrant à la fois la recommandation et le choix réel, et renvoie le total adoptions/divergences et les taux, le taux d'adoption par niveau (S/A) et par cible (stage/field/code), `divergent` (plusieurs choix pour la même cible), `ageDays`/`stale` (30 jours par défaut, `now` injectable) ainsi que la liste des divergences récentes. Version `hermod-recommendation-stats@0.1.0`, en lecture seule et déterministe.
+- Le paquet de diagnostic de Heimdall ajoute `extras.recommendationStats` : la même mesure est intégrée lorsque Mimir est disponible, `null` sinon, sans affecter l'export du diagnostic.
+- DSH réel : la porte sourcing génère une recommandation `manual_supply` pour `components` (niveau S) ; après réponse conforme à la recommandation, Kvasir enregistre une trace contenant `refs.recommendedOptionId`/`recommendationTier` ; en état installé, Mimir calcule 1/1 adoption (`adoptionRate=1`), et les extras de `canvas.diagnostics` contiennent la même mesure.
+- Tests : Kvasir 12, Mimir 22, Heimdall 165.
+
+**M21-C/D — Tolérances mécaniques et analyse DC de l'alimentation (terminé)**
+
+- Magni ajoute `magni_tolerance_check` (`scripts/tolerance_check.py`) : l'intervalle au pire cas de la chaîne de cotes linéaire sert de condition d'acceptation, l'intervalle RSS de référence ; il produit la part et la marge de chaque cote. Codes d'échec `TOLERANCE_STACK_EXCEEDS_REQUIREMENT` / `INVALID_TOLERANCE`, confiance high, sans CAD.
+- Thor ajoute `thor_dc_analysis` (`scripts/dc_analysis.py`) : analyse DC localisée par rail d'alimentation avec résistance série et charges parallèles, vérifiant la chute de tension, les fenêtres de tension par charge et le budget de courant ; codes d'erreur `RAIL_OVERCURRENT` / `LOAD_UNDERVOLTAGE` / `LOAD_OVERVOLTAGE` / `RAIL_COLLAPSE` / `INVALID_POWER_DC`, avec mention explicite qu'il ne couvre ni les transitoires, ni l'AC, ni SPICE.
+- Les règles de preuve de Heimdall ajoutent `requiredWhenPresent` : lorsque le contrat fournit `mechanicalTolerance` / `powerDc`, un échec de contrôle bloque (`executor_failed` + point de risque `Critical`), et en l'absence de fourniture la vérification est ignorée ; `EVIDENCE_CHECKS` ajoute `tolerance` et `dc`, les workers étant mappés aux méthodes de service correspondantes. L'espace de travail rattache la preuve `dc` au domaine « Alimentation et énergie » (repli sur la racine produit si ce domaine est absent), et `tolerance` est affichée avec l'artefact STEP et les cartes mécaniques.
+- DSH réel : la pile hors tolérance bloque (pire cas [4.1,5.1] vs exigence [4.5,4.9]), puis passe après correction et progresse vers `Proposed` ; le DC passe (5 V, 0.3 A, 15 mΩ → 4.985 V), et abaisser `maxCurrent` à 0.2 A bloque avec `RAIL_OVERCURRENT` et génère un point de risque `Critical`. La carte de preuve STEP du canevas affiche les deux contrôles, la carte de preuve du domaine alimentation affiche `thor_dc_analysis` FAIL, sans erreur console.
+- Correction également : après compilation, la Promise de la branche `dcAnalysis` n'était pas `await`ée, causant `invalid evidence envelope` (passage à un if/else explicite).
+- Tests : Heimdall 165, Thor 33, Magni 16, total des sept dépôts 299 ; aucune migration de schéma de persistance (les champs de contrat et le vocabulaire de preuve sont incrémentaux).
+
+**M19-J — Régression réelle Windows et préparation de la publication npm (préparation terminée ; non exécuté / non publié)**
+
+- Nouveau script multiplateforme `scripts/toolchain-smoke.mjs` : détecte Node / Python / `kicad-cli` / CadQuery, appelle Thor `export_step.py`, `export_bom.py` et Magni `step_geometry.py` pour un vrai test de fumée KiCad/CadQuery, puis exécute `doctor --json` ; le résultat peut être écrit dans un artefact JSON. Réussi sur une machine macOS réelle : KiCad 10.0.8, CadQuery 2.8.0, STEP 8894 B, BOM 2 lignes, chargement BRep réussi, doctor sans FAIL.
+- Nouveau `dsh-hermod/.github/workflows/windows-real-toolchain.yml` : uniquement `workflow_dispatch`, extrait sept dépôts, installe Chocolatey KiCad, Python 3.12 + CadQuery 2.8 et le CLI DSH sur `windows-latest`, et exécute toutes les suites des dépôts plus le même script de fumée. Cette fois, il n'a été **ni commité, ni poussé, ni déclenché** ; les résultats Windows réels restent en attente d'autorisation.
+- Les sept paquets (Bundle + six plugins) ajoutent la `LICENSE` Apache-2.0 et le champ `license` de `package.json` ; `npm pack` inclut automatiquement `LICENSE`.
+- Contrôles avant publication npm : les 7 noms de paquets sont disponibles sur npmjs (HTTP 404) ; `npm publish --dry-run --access public` passe pour les sept dépôts (`latest`, public), avec l'ordre de dépendances `thor → magni → mimir → kvasir → canvas → heimdall → bundle`. Les contrôles ont révélé et corrigé des problèmes d'hygiène de packaging : le tarball Thor embarquait 11 fichiers locaux `scripts/__pycache__/*.pyc` (les `files[]` de Thor/Magni incluent désormais précisément `scripts/*.py`, car les répertoires sous une liste blanche `files` ne sont pas filtrés par `.npmignore`), et le script de fumée lit désormais la carte d'exemple sur une copie temporaire, évitant que `kicad-cli` ne génère un `.kicad_prl` qui entrerait dans l'artefact Bundle. Cette machine n'est pas connectée à npm, donc **aucune publication réelle**.
+- Tests : Bundle 15, Heimdall 163, Canvas 40, total des sept dépôts 295 ; `npm run validate` sans erreur.
+
+**M20-D — Rejeu des sélections entre canevas (terminé)**
+
+- Heimdall ajoute `selection.reviews.replay.plan` en lecture seule : aligne les canevas source/cible par `titre + type de sélection`, et renvoie par carte `copy` / `skip` et la raison — sélection principale de la cible verrouillée, type de sélection différent, instantané des attributs/ports de la sélection source ne satisfaisant pas les `selectionConstraints` de la cible, déjà identique au canevas source, carte absente de la cible. Le plan est en lecture seule et n'écrit aucune révision.
+- Nouveau `selection.reviews.replay.apply` : sous le CAS du canevas cible, copie en une fois les sélections principales de toutes les cartes rejouables (en conservant l'état de verrouillage de la source, en rafraîchissant `boundAt` et la note de provenance) et leurs alternatifs, et ajoute une trace `selectionReviews` avec `choice:'sync'` (`decisionId=sync:<sourceCanvasId>:<sourceCardId>`) ; si tout est ignoré, aucune révision n'est écrite et l'historique source n'est pas copié.
+- Le « Comparaison des revues » du canevas ajoute « Prévisualiser le rejeu » : affiche le plan par carte et les raisons d'ignorance, permet « Rejouer vers cette carte » et « Tout rejouer », et rafraîchit automatiquement la comparaison après application.
+- DSH réel : unité de contrôle principale cible RP2040 → source ESP32-S3 (révision 4→5, RP2040 en alternatif, trace `sync`, visible dans l'espace de travail) ; une nouvelle prévisualisation indique « déjà identique au canevas source » et n'écrit aucune révision ; le verrouillage et la contrainte `package=QFN-56` renvoient respectivement leur raison d'ignorance ; l'interface affiche « Sélections rejouées pour 1 carte depuis le canevas de comparaison », sans erreur console.
+- Tests : Heimdall 163, Canvas 40, total des sept dépôts 295 ; aucune migration de schéma de persistance.
+
+**M20-C — Annulation par lot et comparaison des revues entre canevas (terminé)**
+
+- Heimdall ajoute `selection.review.undo.batch` : avec des `cardIds` explicites, il valide d'abord l'ensemble, et rejette tout le lot si une carte est verrouillée, si sa sélection principale a changé ou si l'ancienne sélection principale n'est plus un alternatif ; sans identifiants explicites, il ne traite que les cartes encore annulables et renvoie les raisons d'ignorance dans `skipped[]`.
+- Nouveau `selection.reviews.compare` en lecture seule : aligne plusieurs canevas par `titre + type de sélection` et renvoie trois types de différences, `selection` / `history` / `missing` ; n'écrit aucune révision, n'émet aucun événement.
+- Le Dock du canevas ajoute « Basculements annulables / Tout annuler », et la barre d'espace de travail supérieure ajoute un panneau « Comparaison des revues » (choisir un autre canevas, afficher le MPN et la dernière revue de chaque canevas).
+- DSH réel : après bascule de deux cartes, l'annulation par lot renvoie `undone=2`, `skipped=[]`, restaure les deux en ESP32-S3 et ajoute des entrées undo ; la comparaison renvoie deux différences, `selection` pour l'unité de contrôle principale et `missing` pour l'interface de communication ; l'interface fonctionne normalement, sans erreur console.
+- Tests : Heimdall 160, Canvas 39, total des sept dépôts 291 ; aucune migration de schéma de persistance.
+
+**M20-B — Lots de revues, annulation et historique (terminé)**
+
+- Heimdall ajoute `selection.reviews` (historique par carte, nœuds en attente, basculements annulables), `selection.review.batch` (keep/defer uniquement, switch traité carte par carte) et `selection.review.undo` (n'annule que le dernier basculement correspondant encore à la sélection principale actuelle, exige l'état déverrouillé et réutilise la revérification des contraintes dures de la promotion d'alternatif).
+- L'annulation écrit `choice:'undo'` et `undoesDecisionId` ; `keep`/`switch`/`undo` effacent le point de risque Warning de report/choix libre de la carte lorsqu'il n'y a plus de revue en attente. Les nœuds de l'espace de travail ajoutent `selectionReviews[]` en lecture seule, le panneau de sélection du canevas affiche l'historique et l'annulation, et le Dock propose « Tout conserver / Tout reporter ».
+- DSH réel : après mise en attente par lot de deux revues, `pendingCount=0`, 2 entrées defer, 2 points de risque Warning ; après une bascule, l'annulation dans l'interface restaure ESP32-S3, remet RP2040 dans les alternatifs et ajoute un enregistrement undo, sans erreur console.
+- Tests : Heimdall 158, Canvas 37, total des sept dépôts 287 ; aucune migration de schéma de persistance.
+
+**M20-A — Boucle de revue de sélection après mise à niveau (terminé)**
+
+- Après application d'une mise à niveau, si la carte possède déjà une sélection principale et des alternatifs, Heimdall génère automatiquement un nœud de décision `selection-review.<cardId>` : `keep`, `switch:<mpn>` (non proposé si la sélection principale est verrouillée), `defer`.
+- La bascule réutilise la récupération de candidats Mimir et la validation des contraintes dures de carte de `selection.alternate.promote` ; si les contraintes ne sont pas satisfaites, la demande est rejetée avant la réponse, sans laisser de décision « répondue mais non basculée ».
+- Le résultat est écrit dans `selectionReviews[]` du contrat de carte ; `defer` ou un choix libre génère un point de risque Warning `selection-review.<cardId>`. L'espace de travail rattache le nœud de revue à sa carte et le traite comme l'action de décision de plus haute priorité ; l'outil de modèle et le RPC canevas partagent le même chemin de service.
+- DSH réel : bascule ESP32-S3→RP2040 à la révision 13, l'ancienne sélection principale revenant aux alternatifs ; cliquer sur reporter dans l'interface d'un autre canevas écrit `defer` dans `selectionReviews` et ajoute 1 point de risque Warning, sans erreur console.
+- Tests : Heimdall 155, Canvas 35, total des sept dépôts 282 ; aucune migration de schéma de persistance (les revues utilisent des nœuds de décision ordinaires et un contrat de carte libre, avec la nouvelle raison d'historique `selection-reviewed`).
+
+**M19-I — Régression Linux en état installé et plancher de runtime Node (terminé ; Windows sur machine réelle en attente)**
+
+- Constat et correction : `dsh@0.2.2-rc.5` exige **Node ≥ 24.9.0**, alors que doctor/CI/documentation ciblaient encore Node 20/22. Le minimum de doctor passe à 24.9, les sept `package.json` ajoutent `engines.node: ">=24.9.0"`, et la CI et la documentation sont unifiées sur Node 24.
+- Environnement Ubuntu 24.04 arm64 neuf : Node 24.23.0, pnpm 9.15.9, DSH 0.2.2-rc.5, KiCad 10.0.8, CadQuery 2.8.0 ; les sept tarballs sont installés dans un profil neuf via `install-beta`, `--dump-config` développe les six plugins Hermod, et `doctor` indique `ready:true`.
+- RPC réels en état installé : ERC + DRC passent ; Magni geometry passe et renvoie `cadquery=2.8.0` ; paquet de fabrication 4 Gerbers, panélisation DFM 16 pièces, impédance 53.5191 Ω, 3591 B ; manifeste de livraison 7 fichiers/4557 B ; devis simulé 20 pièces ¥3084.8/4 jours ; commande simulée `SIM-…` ; plan d'ingénierie 24 nœuds/51 arêtes/12 actions suivantes.
+- Tests : le Bundle ajoute des cas de seuil Node 24.9, 272 tests au total (Bundle 15).
+- Windows réel reste reporté, couvert par les tests unitaires et la matrice CI.
+
+**M19-H — Régression Linux sur machine réelle (terminé ; Windows sur machine réelle en attente)**
+
+- Installation de Node 22.23.5, pnpm 9.15.9, Python 3.12.3, KiCad 10.0.8 (PPA officiel) et CadQuery 2.8.0 (OCP 7.9.3.1) dans un conteneur Ubuntu 24.04 arm64, tous en installation locale réelle.
+- La régression Linux en état installé a constaté que `dsh@0.2.2-rc.5` exige **Node ≥ 24.9.0** ; le plancher de version dans doctor, la CI et la documentation a été corrigé de Node 20/22 à 24.9, et `engines.node` a été ajouté aux sept `package.json`.
+- Les sept dépôts passent `install → typecheck → test → build` : Heimdall 146, Thor 32, Magni 15, Mimir 19, Kvasir 11, Canvas 34, Bundle 14, 271 tests au total ; `validate` passe.
+- Test de fumée de la vraie chaîne d'outils : export STEP 8926 B, BOM 1 ligne, géométrie BRep Magni charge 2 fichiers STEP et détecte 1 interférence ; la géométrie d'une pièce unique passe. `doctor` donne PASS pour KiCad/CadQuery/Bundle.
+- Correction en chemin : le test Magni utilisait encore un chemin de venv non défini alors que `MAGNI_TEST_PYTHON` était défini.
+- Sur décision de l'utilisateur, la régression réelle Windows est reportée cette fois : la branche Windows est couverte par les tests unitaires (candidats doctor, chemins de venv, `pnpm.cmd`, normalisation `file:`, `windowsHide`) et la matrice CI, la vérification réelle KiCad/CadQuery sur Windows étant inscrite à l'étape suivante.
+
+**M19-F — Adaptation multiplateforme (terminé)**
+
+- Thor ajoute le script partagé `scripts/toolchain.py` : `KICAD_CLI_PATH` → `PATH` → répertoire d'installation de la plateforme (bundle d'application macOS, Linux `/usr/bin`/`/snap/bin`, Windows `%ProgramFiles%\KiCad`).
+- Les interpréteurs par défaut de Thor/Magni sont choisis par plateforme (Windows `python`, autres `python3`), remplaçables par `HERMOD_PYTHON` ; le patch Bundle ne code plus `python3` en dur.
+- `doctor` détecte KiCad et les venv multiplateformes (POSIX `.venv/bin/python`, Windows `.venv\Scripts\python.exe`) et fournit des commandes de correction par plateforme.
+- `install-beta` utilise `pnpm.cmd` sous Windows ; les workflows CI passent à une matrice à trois plateformes ubuntu/macOS/windows, les artefacts étant nommés par plateforme.
+- La vérification réelle macOS a été étendue à un conteneur Linux réel par M19-H ; Windows reste couvert par la matrice CI, la régression réelle restant à faire.
+
+**M19-E — Devis et commande simulés auprès d'un fabricant de cartes (terminé)**
+
+- Heimdall `src/board-house.ts` : un `BoardHouseAdapter` remplaçable, avec par défaut `SimulatedBoardHouse` qui génère de façon déterministe prix et délai à partir du contour de carte, du nombre de couches, de la quantité et du scénario `normal/express/economy`.
+- `manufacturing.quote` lit le contour de carte DFM et écrit `contract.manufacturingQuote` ; `manufacturing.order` exige un paquet prêt + manifeste de livraison + devis, et génère un reçu `simulated` à partir d'une empreinte combinée SHA-256 des fichiers, écrit dans `contract.manufacturingOrderReceipt`.
+- Aucun accès réseau, aucun envoi, aucune commande réelle ; l'interface est conservée, un adaptateur de fabricant réel nécessitant des identifiants et une autorisation explicite.
+- L'Inspector du paquet de fabrication du canevas ajoute une section fabricant simulé (scénario/quantité/devis/commande/reçu).
+
+**M19-D — DFM et manifeste de livraison local (terminé)**
+
+- Thor `thor_check_dfm` : fermeture/dimensions Edge.Cuts, disposition de panélisation et bords de process, impédance microstrip IPC-2141 ; lecture de fichiers locaux uniquement.
+- Heimdall écrit les résultats DFM dans l'enregistrement du paquet de fabrication lors de la génération/revérification, et un échec DFM bloque la disponibilité.
+- `manufacturing.handoff` génère un manifeste de livraison SHA-256 (carte + Gerbers + perçage + position), `transport:'local'`, sans envoi au fabricant.
+- L'Inspector du paquet de fabrication du canevas affiche la section DFM et « Générer le manifeste de livraison ».
+
+**M19-C — Paquet de fabrication et porte de disponibilité (terminé)**
+
+- Thor `thor_export_manufacturing` : KiCad `pcb export gerbers/drill/pos`, renvoyant la liste des fichiers Gerber/perçage/position et les dimensions.
+- Heimdall `manufacturing.generate`/`manufacturing.check` : génère depuis `boardPath` et écrit `contract.manufacturing`, décidant READY/BLOCKED selon les fichiers disque, Edge.Cuts, le perçage et le nombre de lignes de position.
+- Le canevas ajoute l'artefact « Paquet de fabrication » et l'onglet Inspector ; les manques de BOM et échecs DRC ne sont que des avertissements.
+- Source absente/exécuteur absent/échec d'export renvoient tous une erreur structurée sans changer la révision.
+
+**M19-B1 — Devis fournisseur simulés (terminé)**
+
+- Mimir `quoteComponent` fournit des devis structurés cohérents avec un fournisseur réel ; c'est actuellement un simulateur déterministe à cinq scénarios : normal/pénurie/hausse de prix/délai long/aucune offre.
+- Heimdall `quotes.refresh` écrit les devis dans la sélection principale et recalcule les risques stock/MOQ/délai avec les règles BOM existantes ; un adaptateur absent ou en échec renvoie `CANVAS_QUOTES_UNAVAILABLE`.
+- Le détail BOM du canevas ajoute une liste déroulante de scénario « Devis simulé » et « Rafraîchir les devis » ; des rafraîchissements successifs adoptent la révision de l'instantané renvoyé.
+- L'adaptateur de l'API LCSC en temps réel attend encore la configuration des identifiants ; l'interface reste inchangée.
+
+**M19-A2 — Cohérence des broches du firmware (terminé)**
+
+- `hermod.firmware.json` prend en charge `mcuRef` et `pins[]{pin,net,function?}` en option.
+- `firmware.check` compare les réseaux des broches du MCU via l'export de schéma de Thor et renvoie `pinCheck`.
+- Codes d'erreur : MCU absent, broche absente, réseau incohérent, schéma absent/indisponible, broche en double.
+- Comparaison déterministe uniquement, aucune commande de build exécutée.
+
+**M19-A — Porte de cohérence inter-domaines (terminé)**
+
+- L'étape `cross_domain` vérifie la direction, le type, la tension et le protocole des connexions de l'arbre de conception.
+- Le courant de crête `powerBudget` du contrat est comparé à la capacité de l'alimentation liée.
+- Les conflits génèrent des nœuds de décision CCS et des points de risque `Critical` ; un outil `hermod_check_cross_domain` en lecture seule est ajouté.
+- Aucune inférence en langage naturel ; lorsque l'instantané de sélection ou les ports manquent, « non vérifié » est consigné.
+
+**M18-A — Boucle d'approvisionnement (terminé)**
+
+- Les lignes de BOM agrègent les alternatifs, `bom.export` produit un CSV déterministe.
+- `selection.alternate.promote` promeut un alternatif après revérification des contraintes dures, l'ancienne sélection principale revenant aux alternatifs.
+- Le BOM du canevas ajoute une colonne « Alternatif » et « Exporter CSV », le panneau de sélection ajoute « Définir comme principal ».
+
+**M17 — Éléments d'ingénierie de démarrage à froid et portail de l'organisation (terminé)**
+
+- M17-A Boucle d'exécution des décisions de mise à niveau : ✅
+- M17-B Contraintes dures de sélection et verrouillage : ✅
+- M17-C Artefacts firmware et contrôle du manifeste : ✅
+- M17-D Éléments d'ingénierie de démarrage à froid : doctor, couverture du vivier de candidats, graines S/A, paquet de diagnostic, projet d'exemple, métriques locales, sauvegarde du canevas, installateur : ✅
+- M17-E Portail de l'organisation : cette page plus `.github/profile`, `docs/portal` : ✅
+
+## Tests déterministes
+
+| Dépôt | Commande | Tests | État |
+|---|---|---|---|
+| Heimdall | `pnpm test` | 191 | ✅ |
+| Canvas | `pnpm test` | 42 | ✅ |
+| Thor | `pnpm test` | 33 | ✅ |
+| Magni | `pnpm test` | 16 | ✅ |
+| Mimir | `pnpm test` | 22 | ✅ |
+| Kvasir | `pnpm test` | 12 | ✅ |
+| Brokkr | `pnpm test` | 15 | ✅ |
+| Bundle | `pnpm test` | 20 | ✅ |
+| Porte de publication du Bundle | `pnpm validate` | Contrôles structurels | ✅ |
+
+## Capacités de démarrage à froid
+
+| Capacité | Emplacement | État |
+|---|---|---|
+| Précontrôle local | `dsh-hermod/scripts/doctor.mjs` | ✅ Node/DSH/KiCad/CadQuery/DSH_HOME/stockage/disque |
+| Installation en une commande | `dsh-hermod/scripts/install-beta.mjs` | ✅ Fusionne profil + overrides pnpm + dry-run |
+| Projet d'exemple | `dsh-hermod/examples/hello-hermod` + `sample.mjs` | ✅ KiCad/STEP/firmware/contrat |
+| Paquet de diagnostic | Canevas « Paquet de diagnostic » + `canvas.diagnostics` | ✅ JSON local, avec métriques et traces de niveau B |
+| Métriques locales | `$DSH_HOME/hermod-metrics.jsonl` | ✅ JSONL, rotation à 5 MB, aucun envoi |
+| Sauvegarde du canevas | `$DSH_HOME/hermod-canvases.json.bak` | ✅ Rafraîchie avant chaque persistance |
+| Couverture du vivier de candidats | `dsh-hermod-mimir/knowledge/candidates.json` | ✅ 20/20 types de sélection intégrés |
+| Connaissances S/A de départ | `dsh-hermod-mimir/knowledge/seed.json` | ✅ 11 entrées (S 2 / A 9) |
+| Export BOM d'approvisionnement | `canvas.bom.export` + canevas « Exporter CSV » | ✅ Inclut alternatifs et raisons de contrainte |
+| Promotion d'alternatif | `canvas.selection.alternate.promote` | ✅ Revérifie les contraintes, ancienne sélection principale repliée |
+| Cohérence inter-domaines | `hermod_check_cross_domain` + porte `cross_domain` | ✅ Direction/type/tension/protocole/budget de puissance |
+| Cohérence des broches firmware | `firmware.check` + `mcuRef`/`pins[]` | ✅ Comparaison avec broches/réseaux du schéma Thor |
+| Devis fournisseur simulé | `canvas.quotes.refresh` + canevas « Rafraîchir les devis » | ✅ Cinq scénarios, risque BOM recalculé en direct |
+| Paquet de fabrication | `thor_export_manufacturing` + `canvas.manufacturing.*` | ✅ Gerbers/perçage/position et vérification de disponibilité au niveau fichier |
+| DFM / manifeste de livraison | `thor_check_dfm` + `canvas.manufacturing.handoff` | ✅ Contour/panélisation/impédance, manifeste local SHA-256 |
+| Fabricant de cartes simulé | `canvas.manufacturing.quote/order` + canevas « Fabricant de cartes simulé » | ✅ Devis déterministes et reçus simulés, sans réseau |
+
+## Vérification DSH réelle
+
+- M16-D / M17-A/B/C : le changement de canevas, la recherche, l'historique, la mise en page imbriquée des cartes, l'application/le report des mises à niveau, les contraintes de sélection et la vérification du firmware ont tous été validés dans de vrais processus DSH.
+- État installé M17-D : installation de sept tarballs dans un DSH_HOME/profil neuf, `--dump-config` développe correctement les six couches de plugins de `dsh-hermod`, le service Web démarre normalement ; `doctor` identifie le profil, 31 canevas et la sauvegarde `.bak`.
+- Paquet de diagnostic M17-D : dans le vrai DSH, `canvas.diagnostics` renvoie `hermod-diagnostics@1` (23 nœuds du plan d'ingénierie, 200 traces Kvasir, métriques), et la révision vaut 14 avant et après lecture ; le bouton « Paquet de diagnostic » du canevas télécharge le JSON avec succès, indique « Enregistré localement uniquement », sans erreur console.
+- Métriques/sauvegarde M17-D : après la porte Proposal, `gate.run` écrit `hermod-metrics.jsonl` ; `hermod-canvases.json.bak` existe après persistance et conserve l'instantané précédent.
+- M18-A : dans le vrai DSH, déverrouillage de « Unité de contrôle principale » → ajout de l'alternatif RP2040 → promotion (rev 29→32), la sélection principale devient RP2040 et ESP32 revient automatiquement aux alternatifs ; BOM 2 lignes, CSV 409 B contenant `ESP32-S3-WROOM-1-N8R8 (Espressif) [主控单元]` ; « Exporter CSV » du canevas télécharge réellement, sans erreur console.
+- M19-A : dans le vrai DSH, génération du modèle à 17 cartes, `电源分配` lié à TPS22918 (5.5 V / 2 A), `主控单元` lié à ESP32-S3 (3.0–3.6 V), exécution de la porte `cross_domain` : 7 connexions vérifiées, 17/18 éléments réussis, `5v-out → power-in` signale `INTERFACE_VOLTAGE_MISMATCH`, le canevas reste `Draft`, génération de 1 nœud de décision `interfaces.<edgeId>` (4 options) et de 1 point de risque `Critical`, sans erreur console.
+- M19-A2 : dans le vrai DSH, exécution de `firmware.check` sur `hermod-connected.kicad_sch` — avec `mcuRef=R1`, `pin 1 → Net-(R1-Pad1)` passe (`pinCheck` 1/1 correspondantes, 1 broche non déclarée) ; après passage à un manifeste attendant `WRONG_NET`, renvoie `FIRMWARE_PIN_NET_MISMATCH` (0/1 correspondantes, 1 réseau incohérent), sans erreur console.
+- M19-B1 : dans le vrai DSH, rafraîchissements successifs des devis simulés pour ESP32-S3 (quantité 1000) — pénurie : stock 500 / délai 45 jours / ¥22.12 (stock insuffisant + délai trop long), normal : stock 2484 / délai 6 jours / ¥18.43 (risques effacés), hausse de prix ¥55.29, aucune offre signale `NO_OFFER` ; le détail BOM du canevas change plusieurs fois sans conflit de révision, sans erreur console.
+- M19-C : dans le vrai DSH, la carte de test exporte 4 Gerbers (dont Edge.Cuts)/1 perçage/1 ligne de position (3353 B), disponibilité READY ; après suppression d'un Gerber, la revérification renvoie `MANUFACTURING_FILE_MISSING` et conserve l'avertissement BOM ; l'Inspector « Paquet de fabrication » du canevas affiche READY/la liste des fichiers, sans erreur console.
+- M19-F : dans le vrai DSH (patch Bundle en état installé), l'ERC/DRC de Thor et la géométrie CadQuery de Magni s'exécutent normalement via le `toolchain.py` partagé : DRC passe, geometry passe et renvoie `cadquery=2.8.0` ; ERC renvoie un `ERC_ERROR` structuré pour une carte de test contenant volontairement des avertissements (exécution réussie, pas de plantage du script). `doctor` sous macOS localise automatiquement `/Applications/KiCad/.../kicad-cli` et CadQuery 2.8 dans le `.venv` de Magni.
+- M19-E : dans le vrai DSH, le devis du paquet de fabrication prêt pour 100 pièces en express donne ¥225.15/pièce, total ¥22569, délai 2 jours, panélisation 16 pièces, écrit dans `contract.manufacturingQuote` ; la commande simulée renvoie `SIM-700A6966`, l'empreinte de paquet `62509511…` et l'écrit dans le reçu (`simulated`) ; le scénario économique donne ¥101.4/pièce, 11 jours. Un devis sur canevas vide et une commande sans devis renvoient tous deux `CANVAS_MANUFACTURING_NOT_READY` ; le canevas devis 5 pièces économiques à ¥661.6 et commande `SIM-4485C0D7`, sans erreur console.
+- M23-E : le navigateur restant sur r6, une autre session exécute `revise` vers r7, `canvas.watch` renvoie le changement en 111 ms, le résumé de page et l'avis se mettent à jour en synchronisation, sans erreur console.
+- M23-D : deux processus DSH partageant SQLite — après l'écriture r5 par B, A voit r5 en synchronisation ; l'écriture de A avec r4 renvoie `CANVAS_REVISION_CONFLICT`, une nouvelle tentative avec r5 réussit jusqu'à r6 ; un canevas créé par A est visible par B.
+- M23-C : migration de 2 canevas du stockage JSON vers SQLite (`verified=true`), une nouvelle migration étant refusée par `STORE_TARGET_NOT_EMPTY` ; sauvegarde `VACUUM INTO` de la base partagée en service : 1 canevas/16,384 B, vérification par relecture réussie, sauvegarde interrogeable indépendamment.
+- M23-B : le navigateur restant sur r2, une autre session exécute `revise` vers r3, et l'interrogation met la page à jour vers r3 en 7 secondes, avec « Mise à jour détectée depuis une autre session, synchronisée vers r3. », sans erreur console.
+- M23-A : en état installé, le backend SQLite crée un canevas et exécute `revise` (révision 1→2), la base WAL contient 1 ligne (snapshot 496 B) ; après redémarrage de DSH, le canevas, la `note` et 3 entrées d'historique sont restaurés, et `runtime.storePath` de `canvas.diagnostics` pointe vers le fichier SQLite.
+- M22-C : `node scripts/acceptance.mjs --project /tmp/brokkr-native --build-result m22c-build.json` renvoie tout PASS pour un vrai résultat `brokkr_firmware_build` (native, `program` 33,432 B) et produit le SHA-256 ; le projet d'exemple donne un avertissement lorsque le résultat de build manque, et les chemins d'échec sont couverts par les tests unitaires.
+- M21-F : en état installé, `knowledge.metrics` renvoie `100%` d'adoption (niveau S 1/1, `sourcing · components`), 0 périmé/divergent, la révision restant 1→1 avant et après l'appel ; le panneau « Volant de connaissances » du canevas affiche taux d'adoption, niveaux et cibles ; actualiser et replier fonctionnent normalement, sans erreur console.
+- M22-B : dans le vrai DSH avec `firmwarePath=/tmp/brokkr-native` et `firmwareBuild{environment:'native',pioPath}`, `firmware.build` renvoie BUILD PASS (`program` 33,432 B), les preuves `brokkr`/`firmware` de la porte debug passent et le canevas progresse vers `Proposed`, l'artefact firmware de l'espace de travail est `ready` ; après passage à `missing-env`, renvoie `ENVIRONMENT_NOT_FOUND`, la porte bloque et génère un point de risque Critical ; l'interface « Exécuter le build du firmware » en état installé affiche BUILD PASS et l'artefact, sans erreur console.
+- M19-D : dans le vrai DSH, un contour de carte 20×20 mm fermé, 4×4=16 pièces/64 %, et 53.52 Ω (cible 50±5) passent ; le manifeste de livraison compte 7 fichiers/4319 B/SHA-256 ; après changement de la cible à 75 Ω, `IMPEDANCE_OUT_OF_TOLERANCE`, le nœud est BLOCKED, et le manifeste de livraison renvoie `CANVAS_MANUFACTURING_NOT_READY`, sans erreur console.
+
+## Limitations connues
+
+1. **Les paquets de fabrication ne sont pas envoyés ; les commandes sont simulées** : le devis/la commande de M19-E proviennent d'un simulateur déterministe (`SIMULATED_BOARD_HOUSE`) et n'accèdent jamais au réseau ; une commande/un envoi réel exige des identifiants de fabricant et une autorisation explicite.
+2. **Le vivier de candidats et les devis sont des données locales/simulées** : les attributs des candidats proviennent du cache de graines local ; « Rafraîchir les devis » et le « Fabricant de cartes simulé » du paquet de fabrication appellent tous deux des simulateurs déterministes, et les prix/stocks/délais des cinq scénarios sont générés par hachage et ne représentent pas de vrais fournisseurs ; vérifiez manuellement avant liaison et approvisionnement.
+3. **Le build du firmware nécessite PlatformIO local** : `firmware.build` et les preuves firmware de l'étape `debug` exécutent un vrai `pio run` après réussite des contrôles de manifeste/broches ; PlatformIO absent renvoie `PIO_MISSING` et ne fabrique jamais de résultats de build ; le flash/débogage reste non exposé et exige du matériel réel et une autorisation explicite.
+4. **Le changement de composant après mise à niveau exige une sélection manuelle** : M20-A génère automatiquement une revue de sélection (keep/switch/defer) après application, mais ne remplace jamais silencieusement la sélection principale ; la bascule est choisie par l'ingénieur dans la revue et revérifie les contraintes dures de la carte.
+5. **FEA/thermique sont des contraintes souples** : les résultats portent un niveau de confiance (statique linéaire medium, thermique low) et ne peuvent servir seuls de porte de validation dure.
+6. **Les métriques du volant de connaissances ne couvrent que les décisions attribuables** : `knowledge.metrics` ne compte que les traces `decision-resolved` enregistrant à la fois la recommandation Mimir et le choix réel ; les décisions en texte libre ou sans recommandation ne sont pas comptées dans le taux d'adoption et ne participent pas aux recommandations.
+7. **Le stockage partagé reste mono-identité** : le backend SQLite prend en charge la synchronisation multi-client et le CAS par ligne entre processus, mais DSH ne fournit actuellement que le principal `owner`, sans permissions de membres ni attribution utilisateur ; le backend fichier JSON reste mono-processus et le backend par défaut demeure le JSON local.
+8. **Non publié sur le registre npm** : la bêta s'installe via des tarballs locaux + `pnpm.overrides` ; la résolution officielle par registre attend encore la confirmation du processus de publication.
+9. **Vérification de plateforme** : macOS et Linux (conteneur Ubuntu 24.04 arm64) ont tous deux terminé la régression complète avec de vrais KiCad 10.0.8 + CadQuery 2.8 ; Windows est intégré à la matrice CI à trois plateformes et à la localisation multiplateforme de la chaîne d'outils, mais n'a pas encore été régressé sur une vraie machine Windows.
+10. **Interaction du canevas** : le glisser-déposer utilise HTML5 dataTransfer ; les gestes tactiles et le glisser-déposer par coordonnées de pointeur ne sont pas encore pris en charge.
+11. **Limites de la vérification inter-domaines** : seuls les ports explicites et les instantanés de sélection sont utilisés, sans analyse du langage naturel ; les zones interdites des trous de montage/connecteurs mécaniques ne sont pas encore intégrées ; une carte n'a qu'une seule sélection principale, les tensions spécifiques des différents ports de sortie d'une même carte d'alimentation ne peuvent donc pas être déduites. Les broches firmware sont mises en correspondance exacte par numéro/nom de broche du symbole de schéma, sans table d'alias.
+
+## Prochaine étape (suggestions)
+
+1. De vrais abonnements aux jeux de changements (WebSocket/SSE) remplaçant l'interrogation longue ; les jetons/permissions des membres attendent la capacité multi-principal de DSH.
+2. M19-B2 : devis et synchronisation de stock LCSC/Mouser en temps réel (nécessite des identifiants et une stratégie d'invalidation du cache ; l'adaptateur simulé M19-B1 a fixé l'interface).
+3. M19-G : adaptateur de fabricant de cartes réel (identifiants, autorisation d'envoi, reçus de commande réels) et davantage de règles de process (coupons d'essai d'impédance, V-cut de panélisation) ; l'interface `BoardHouseAdapter` de M19-E reste inchangée.
+4. M19-J : régression d'installation sur machine Windows réelle (vrais KiCad/CadQuery) ; publication et signature du registre.

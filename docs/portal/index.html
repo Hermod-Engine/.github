@@ -1,10 +1,18 @@
 <!doctype html>
-<html lang="zh-Hans">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hermod Beta Portal</title>
-<meta name="description" content="Hermod 冷启动内测门户：本机安装、预检、示例工程、诊断包与状态。">
+<link rel="icon" type="image/jpeg" href="assets/hermod.jpeg">
+  <meta name="description" content="Hermod cold-start beta portal: local installation, preflight, sample project, diagnostics bundle and status.">
+  <meta name="theme-color" content="#161a20">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Hermod">
+  <meta property="og:title" content="Hermod · A verifiable mechatronics design loop">
+  <meta property="og:description" content="From proposal and sourcing to electrical and mechanical design, cross-domain validation and debug reflux — every step is guarded by deterministic gates.">
+  <meta property="og:image" content="https://raw.githubusercontent.com/Hermod-Engine/.github/main/docs/portal/assets/hermod.jpeg">
+  <meta name="twitter:card" content="summary">
 <style>
   :root {
     --bg: #f5f2ea;
@@ -59,7 +67,10 @@
   }
   .topbar-inner { display: flex; align-items: center; gap: 18px; min-height: 60px; }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .02em; color: var(--ink); }
-  .brand svg { width: 26px; height: 26px; color: var(--accent); }
+  .brand-logo { width: 28px; height: 28px; border-radius: 6px; object-fit: cover; }
+  .lang-switch { display: flex; gap: 8px; font-size: 12px; white-space: nowrap; }
+  .lang-switch a { color: var(--muted); }
+  .lang-switch a[aria-current="page"] { color: var(--ink); font-weight: 600; text-decoration: none; }
   .nav { display: flex; gap: 16px; margin-left: auto; flex-wrap: wrap; font-size: 13px; }
   .nav a { color: var(--muted); }
   .nav a:hover { color: var(--ink); text-decoration: none; }
@@ -189,39 +200,41 @@
 <header class="topbar">
   <div class="wrap topbar-inner">
     <a class="brand" href="#top" aria-label="Hermod home">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-        <path d="M12 2l7 4v12l-7 4-7-4V6l7-4z"/>
-        <path d="M8.5 8.5v7M15.5 8.5v7M8.5 12h7"/>
-      </svg>
+      <img class="brand-logo" src="assets/hermod.jpeg" alt="Hermod logo" width="28" height="28">
       Hermod
     </a>
     <nav class="nav" aria-label="Portal sections">
-      <a href="#toolkit">冷启动</a>
-      <a href="#loop">闭环</a>
-      <a href="#repos">仓库</a>
-      <a href="#status">状态</a>
-      <a href="https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml">反馈</a>
+      <a href="#toolkit">Cold start</a>
+      <a href="#loop">Closed loop</a>
+      <a href="#repos">Repositories</a>
+      <a href="#status">Status</a>
+      <a href="https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml">Feedback</a>
     </nav>
+    <div class="lang-switch" aria-label="Language">
+      <a href="index.html" aria-current="page">English</a>
+      <a href="index.zh.html">中文</a>
+      <a href="index.fr.html">Français</a>
+    </div>
   </div>
 </header>
 
 <main id="top">
   <div class="wrap hero">
     <div>
-      <p class="eyebrow">Hermod Organization · M19 Beta</p>
-      <h1>把机械电子设计<br>变成一条可验证的闭环。</h1>
+      <p class="eyebrow">Hermod Organization · Pre-release 0.1.0</p>
+      <h1>Turn mechatronic design<br>into a verifiable closed loop.</h1>
       <p class="lead">
-        从提案、选型到电子与机械设计，再到跨域校验和调试回流——每一步都由确定性门禁守门。
-        LLM 说“做完了”不算数，ERC、DRC、STEP 几何、固件清单与引脚映射必须交出结构化证据。
+        From proposal and component selection through electrical and mechanical design to cross-domain validation and debug reflux—every step is guarded by deterministic gates.
+        An LLM saying “it's done” doesn't count: ERC, DRC, STEP geometry, the firmware manifest and pin mapping must all provide structured evidence.
       </p>
       <div class="cta">
-        <a class="btn btn--primary" href="https://github.com/Hermod-Engine/.github/blob/main/docs/onboarding-local.md">本机安装指南</a>
-        <a class="btn" href="https://github.com/Hermod-Engine/.github/blob/main/docs/cold-start-checklist.md">冷启动清单</a>
-        <a class="btn" href="https://github.com/Hermod-Engine/dsh-hermod">Bundle 仓库</a>
+        <a class="btn btn--primary" href="https://github.com/Hermod-Engine/.github/blob/main/docs/onboarding-local.md">Local installation guide</a>
+        <a class="btn" href="https://github.com/Hermod-Engine/.github/blob/main/docs/cold-start-checklist.md">Cold-start checklist</a>
+        <a class="btn" href="https://github.com/Hermod-Engine/dsh-hermod">Bundle repository</a>
       </div>
       <div class="chips" aria-label="Version anchors">
         <span class="chip">DSH <strong>0.2.2-rc.5</strong></span>
-        <span class="chip">Node <strong>22</strong></span>
+        <span class="chip">Node <strong>≥ 24.9</strong></span>
         <span class="chip">KiCad <strong>10.0.8</strong></span>
         <span class="chip">CadQuery <strong>2.8</strong></span>
         <span class="chip">Local-only <strong>data</strong></span>
@@ -232,17 +245,17 @@
         <span class="dot"></span><span class="dot"></span><span class="dot"></span>
         <span>QUICK START</span>
       </div>
-      <pre id="quickstart"><span class="comment"># 1. 预检本机</span>
+      <pre id="quickstart"><span class="comment"># 1. Preflight this machine</span>
 <span class="prompt">$</span> node node_modules/dsh-hermod/scripts/doctor.mjs
 
-<span class="comment"># 2. 生成示例工程</span>
+<span class="comment"># 2. Generate the sample project</span>
 <span class="prompt">$</span> node node_modules/dsh-hermod/scripts/sample.mjs
 
-<span class="comment"># 3. 启动内测 profile</span>
+<span class="comment"># 3. Launch the beta profile</span>
 <span class="prompt">$</span> dsh --profile hermod</pre>
       <div class="copybar">
-        <small>每人本机 profile · 数据不离开本机</small>
-        <button class="btn" type="button" data-copy="#quickstart">复制</button>
+        <small>Per-person local profile · data never leaves your machine</small>
+        <button class="btn" type="button" data-copy="#quickstart">Copy</button>
       </div>
     </div>
   </div>
@@ -260,16 +273,16 @@
   <section id="loop">
     <div class="wrap">
       <div class="section-head">
-        <h2>一条闭环，六个门禁</h2>
-        <p>画布是唯一事实源。每次写操作带 revision CAS，任何阶段变更都会被打回 Draft 并重新校验。</p>
+        <h2>One closed loop, six gates</h2>
+        <p>The canvas is the single source of truth. Every write carries a revision CAS; any stage change is sent back to Draft and re-validated.</p>
       </div>
       <div class="loop">
-        <article class="step"><span class="num">01</span><h3>提案</h3><p>需求、用途、约束进入契约；生成确定性功能树。</p><span class="gate">Proposal gate</span></article>
-        <article class="step"><span class="num">02</span><h3>选型</h3><p>候选资格、硬约束、锁定主选型；BOM 汇总、模拟报价、CSV 导出与替代料晋升。</p><span class="gate">Sourcing / BOM</span></article>
-        <article class="step"><span class="num">03</span><h3>电子设计</h3><p>KiCad 原理图、PCB、ERC/DRC、网表、BOM、制造包与 DFM 预检。</p><span class="gate">Thor ERC / DRC</span></article>
-        <article class="step"><span class="num">04</span><h3>机械设计</h3><p>STEP 装配、BRep 几何、干涉、FEA 与热阻。</p><span class="gate">Magni geometry</span></article>
-        <article class="step"><span class="num">05</span><h3>跨域校验</h3><p>连接方向/类型/电压/协议与功率预算检查，冲突生成 CCS 决策与热点。</p><span class="gate">Cross-domain</span></article>
-        <article class="step"><span class="num">06</span><h3>调试回流</h3><p>症状定位、固件清单/引脚检查与 PlatformIO 构建、证据确认、B 级留痕与升级决策。</p><span class="gate">Kvasir / Mimir</span></article>
+        <article class="step"><span class="num">01</span><h3>Proposal</h3><p>Requirements, purpose and constraints enter the contract; a deterministic functional tree is generated.</p><span class="gate">Proposal gate</span></article>
+        <article class="step"><span class="num">02</span><h3>Component selection</h3><p>Candidate eligibility, hard constraints and a locked primary selection; BOM aggregation, simulated quotes, CSV export and alternate promotion.</p><span class="gate">Sourcing / BOM</span></article>
+        <article class="step"><span class="num">03</span><h3>Electrical design</h3><p>KiCad schematic, PCB, ERC/DRC, netlist, BOM, manufacturing package and DFM pre-check.</p><span class="gate">Thor ERC / DRC</span></article>
+        <article class="step"><span class="num">04</span><h3>Mechanical design</h3><p>STEP assemblies, BRep geometry, interference, FEA and thermal resistance.</p><span class="gate">Magni geometry</span></article>
+        <article class="step"><span class="num">05</span><h3>Cross-domain validation</h3><p>Connection direction/type/voltage/protocol and power-budget checks; conflicts generate CCS decisions and hotspots.</p><span class="gate">Cross-domain</span></article>
+        <article class="step"><span class="num">06</span><h3>Debug reflux</h3><p>Symptom localization, firmware manifest/pin checks and PlatformIO builds, evidence confirmation, tier-B traces and upgrade decisions.</p><span class="gate">Kvasir / Mimir</span></article>
       </div>
     </div>
   </section>
@@ -277,38 +290,38 @@
   <section id="toolkit">
     <div class="wrap">
       <div class="section-head">
-        <h2>冷启动工具包</h2>
-        <p>专为第一次跑通链路准备：先预检，再装 profile，然后用示例工程验证全链路，最后用诊断包反馈。</p>
+        <h2>Cold-start toolkit</h2>
+        <p>Built for your first end-to-end run: preflight, install the profile, validate the full chain with the sample project, then send feedback with the diagnostics bundle.</p>
       </div>
       <div class="grid tools">
         <article class="tool">
-          <h3>1 · doctor 预检</h3>
-          <p>检查 Node、DSH CLI、KiCad、CadQuery、PlatformIO、DSH_HOME 写权限、画布存储与磁盘空间；缺失工具给出可执行修复。</p>
+          <h3>1 · doctor preflight</h3>
+          <p>Checks Node, DSH CLI, KiCad, CadQuery, PlatformIO, DSH_HOME write access, canvas storage and disk space; missing tools come with actionable fixes.</p>
           <code>node scripts/doctor.mjs --json</code>
         </article>
         <article class="tool">
-          <h3>2 · 本机安装器</h3>
-          <p>合并 profile manifest，用 pnpm.overrides 钉住八个本地 tarball；支持 dry-run，不覆盖已有 profile 配置。</p>
+          <h3>2 · Local installer</h3>
+          <p>Merges the profile manifest and pins the eight local tarballs with pnpm.overrides; supports dry-run and never overwrites existing profile settings.</p>
           <code>node scripts/install-beta.mjs --tarballs ./dist --profile hermod</code>
         </article>
         <article class="tool">
-          <h3>3 · 示例工程</h3>
-          <p>Hello Hermod 自带 ERC/DRC 可通过的 KiCad 板、STEP、固件清单与已解析绝对路径的契约；`npm run acceptance` 可对 manifest、Brokkr 构建产物与引脚检查做确定性验收。</p>
+          <h3>3 · Sample project</h3>
+          <p>Hello Hermod ships with a KiCad board that passes ERC/DRC, a STEP model, a firmware manifest and a contract with resolved absolute paths; `npm run acceptance` performs deterministic acceptance on the manifest, Brokkr build artifacts and pin checks.</p>
           <code>node scripts/sample.mjs --to ~/hermod-sample</code>
         </article>
         <article class="tool">
-          <h3>4 · 诊断包</h3>
-          <p>画布顶部一键导出本地 JSON：快照、工程图、指标、Kvasir 留痕与运行时信息。不会自动上传。</p>
-          <code>画布 → 诊断包</code>
+          <h3>4 · Diagnostics bundle</h3>
+          <p>One-click export of local JSON from the canvas toolbar: snapshots, drawings, metrics, Kvasir traces and runtime info. Never uploaded automatically.</p>
+          <code>Canvas → Diagnostics bundle</code>
         </article>
         <article class="tool">
-          <h3>5 · 本地指标</h3>
-          <p>门禁与画布事件追加到 JSONL，5 MB 轮转为 <code>.1</code>；用于回答“哪一步失败、失败多少次”。</p>
+          <h3>5 · Local metrics</h3>
+          <p>Gate and canvas events are appended to JSONL, rotated at 5 MB to <code>.1</code>; answers “which step failed, and how often.”</p>
           <code>$DSH_HOME/hermod-metrics.jsonl</code>
         </article>
         <article class="tool">
-          <h3>6 · 画布备份</h3>
-          <p>每次持久化前刷新 <code>.bak</code>；主文件损坏时 DSH 拒绝静默覆盖，避免二次破坏。</p>
+          <h3>6 · Canvas backup</h3>
+          <p><code>.bak</code> is refreshed before every persist; if the main file is corrupted, DSH refuses to overwrite it silently, preventing secondary damage.</p>
           <code>$DSH_HOME/hermod-canvases.json.bak</code>
         </article>
       </div>
@@ -318,19 +331,19 @@
   <section id="repos">
     <div class="wrap">
       <div class="section-head">
-        <h2>组织仓库地图</h2>
-        <p>跨仓库只通过版本化依赖与 Cordis 服务/事件通信；不跨仓库 import 源码。</p>
+        <h2>Organization repository map</h2>
+        <p>Repositories communicate only through versioned dependencies and Cordis services/events; no importing source across repositories.</p>
       </div>
       <div class="grid repos">
-        <article class="repo"><header><h3>dsh-hermod</h3><span class="tag tag--live">BUNDLE</span></header><p>产品入口、cordis patch、doctor / sample / install-beta 脚本。</p><a href="https://github.com/Hermod-Engine/dsh-hermod">打开仓库 →</a></article>
-        <article class="repo"><header><h3>dsh-hermod-heimdall</h3><span class="tag tag--live">GATE</span></header><p>阶段状态机、契约门禁、CCS 决策、画布服务与持久化。</p><a href="https://github.com/Hermod-Engine/dsh-hermod-heimdall">打开仓库 →</a></article>
-        <article class="repo"><header><h3>dsh-hermod-thor</h3><span class="tag tag--live">ELECTRICAL</span></header><p>KiCad 原理图/PCB、ERC/DRC、BOM、网表、STEP 与图纸。</p><a href="https://github.com/Hermod-Engine/dsh-hermod-thor">打开仓库 →</a></article>
-        <article class="repo"><header><h3>dsh-hermod-magni</h3><span class="tag tag--live">MECHANICAL</span></header><p>CadQuery/OCP 几何、干涉、网格、FEA/热与机械图。</p><a href="https://github.com/Hermod-Engine/dsh-hermod-magni">打开仓库 →</a></article>
-        <article class="repo"><header><h3>dsh-hermod-brokkr</h3><span class="tag tag--live">FIRMWARE</span></header><p>PlatformIO 探测、pio run 构建证据与固件产物识别。</p><a href="https://github.com/Hermod-Engine/dsh-hermod-brokkr">打开仓库 →</a></article>
-        <article class="repo"><header><h3>dsh-hermod-mimir</h3><span class="tag tag--live">KNOWLEDGE</span></header><p>S/A 推荐、候选池、B → P → A 晋升门禁与结构化检索。</p><a href="https://github.com/Hermod-Engine/dsh-hermod-mimir">打开仓库 →</a></article>
-        <article class="repo"><header><h3>dsh-hermod-kvasir</h3><span class="tag tag--live">REFLUX</span></header><p>调试事件压缩为 B 级留痕；只读巡检，不参与推荐。</p><a href="https://github.com/Hermod-Engine/dsh-hermod-kvasir">打开仓库 →</a></article>
-        <article class="repo"><header><h3>dsh-hermod-canvas</h3><span class="tag tag--live">UI</span></header><p>工程图画布、证据↔几何定位、选型/BOM、调试与图纸工作流。</p><a href="https://github.com/Hermod-Engine/dsh-hermod-canvas">打开仓库 →</a></article>
-        <article class="repo"><header><h3>.github</h3><span class="tag">ORG</span></header><p>组织规范、CI 模板、门户、内测指南与反馈模板。</p><a href="https://github.com/Hermod-Engine/.github">打开仓库 →</a></article>
+        <article class="repo"><header><h3>dsh-hermod</h3><span class="tag tag--live">BUNDLE</span></header><p>Product entry, cordis patch, doctor / sample / install-beta scripts.</p><a href="https://github.com/Hermod-Engine/dsh-hermod">Open repository →</a></article>
+        <article class="repo"><header><h3>dsh-hermod-heimdall</h3><span class="tag tag--live">GATE</span></header><p>Stage state machine, contract gates, CCS decisions, canvas service and persistence.</p><a href="https://github.com/Hermod-Engine/dsh-hermod-heimdall">Open repository →</a></article>
+        <article class="repo"><header><h3>dsh-hermod-thor</h3><span class="tag tag--live">ELECTRICAL</span></header><p>KiCad schematic/PCB, ERC/DRC, BOM, netlist, STEP and drawings.</p><a href="https://github.com/Hermod-Engine/dsh-hermod-thor">Open repository →</a></article>
+        <article class="repo"><header><h3>dsh-hermod-magni</h3><span class="tag tag--live">MECHANICAL</span></header><p>CadQuery/OCP geometry, interference, meshes, FEA/thermal and mechanical drawings.</p><a href="https://github.com/Hermod-Engine/dsh-hermod-magni">Open repository →</a></article>
+        <article class="repo"><header><h3>dsh-hermod-brokkr</h3><span class="tag tag--live">FIRMWARE</span></header><p>PlatformIO probe, `pio run` build evidence and firmware artifact detection.</p><a href="https://github.com/Hermod-Engine/dsh-hermod-brokkr">Open repository →</a></article>
+        <article class="repo"><header><h3>dsh-hermod-mimir</h3><span class="tag tag--live">KNOWLEDGE</span></header><p>S/A recommendations, candidate pool, B → P → A promotion gates and structured search.</p><a href="https://github.com/Hermod-Engine/dsh-hermod-mimir">Open repository →</a></article>
+        <article class="repo"><header><h3>dsh-hermod-kvasir</h3><span class="tag tag--live">REFLUX</span></header><p>Compresses debug events into tier-B traces; read-only inspection, never used for recommendations.</p><a href="https://github.com/Hermod-Engine/dsh-hermod-kvasir">Open repository →</a></article>
+        <article class="repo"><header><h3>dsh-hermod-canvas</h3><span class="tag tag--live">UI</span></header><p>Engineering-graph canvas, evidence↔geometry locating, selection/BOM, debug and drawing workflows.</p><a href="https://github.com/Hermod-Engine/dsh-hermod-canvas">Open repository →</a></article>
+        <article class="repo"><header><h3>.github</h3><span class="tag">ORG</span></header><p>Organization standards, CI templates, portal, beta guides and feedback template.</p><a href="https://github.com/Hermod-Engine/.github">Open repository →</a></article>
       </div>
     </div>
   </section>
@@ -338,8 +351,8 @@
   <section id="status">
     <div class="wrap">
       <div class="section-head">
-        <h2>状态与边界</h2>
-        <p>当前为 M22 内部测试版。通过不等于发布；已知限制会在每次内测更新中收敛。代码以 Apache-2.0 许可发布，npm 包尚未实际发布。</p>
+        <h2>Status and boundaries</h2>
+        <p>Currently an M23 internal beta. Passing is not shipping; known limitations converge with each beta update. Code is released under the Apache-2.0 license; npm packages are not yet actually published.</p>
       </div>
       <div class="split">
         <div class="panel">
@@ -348,32 +361,32 @@
             <span class="chip"><strong class="ok">PASS</strong> bundle validate</span>
             <span class="chip"><strong class="warn">WARN</strong> local seed data</span>
           </div>
-          <h3>已验证</h3>
+          <h3>Verified</h3>
           <ul>
-            <li><strong>画布：</strong>多画布、搜索、历史、嵌套卡、revision 冲突重载</li>
-            <li><strong>证据：</strong>ERC/DRC 定位到引脚与导线，STEP 网格与干涉框双向点选</li>
-            <li><strong>选型：</strong>硬约束过滤、锁定/解锁、BOM 约束违规 warning</li>
-            <li><strong>固件：</strong>manifest/entry/sources 清单检查、mcuRef/pins 与原理图网络比对、PlatformIO `pio run` 构建证据</li>
-            <li><strong>知识飞轮：</strong>推荐采纳率、S/A 分档与按目标统计、过期/分歧目标与最近偏离（只读，来自 Kvasir B 级留痕）</li>
-            <li><strong>升级：</strong>apply 写入 upgrades/acceptance 并打开选型复核（keep/switch/defer），切换前重新校验硬约束；支持批量保留/暂缓、撤销切换、批量撤销、逐卡历史、跨画布只读对比与按卡片回放（复制主选型/替代料并写入 sync 留痕），defer 生成 Warning 热点</li>
-            <li><strong>采购：</strong>BOM CSV 导出含替代料，模拟报价五种场景实时重算风险，替代料晋升前重新校验硬约束</li>
-            <li><strong>制造：</strong>Gerber/Excellon/CSV 坐标导出，就绪检查核对文件、Edge.Cuts 与坐标行数；DFM 预检板框/拼板/阻抗并生成 SHA-256 本地交付清单；模拟板厂确定性报价与模拟下单（不联网）</li>
-            <li><strong>跨域：</strong>连接方向/类型/电压/协议与功率预算检查，冲突生成 CCS 决策</li>
-            <li><strong>冷启动：</strong>doctor、安装器、示例工程、诊断包、指标与备份</li>
-            <li><strong>共享存储：</strong>可选 SQLite 后端（WAL + 事务），多客户端通过 <code>canvas.watch</code> 长轮询实时同步（实测 111 ms），多 DSH 进程按行 CAS 写入并检测冲突；附 JSON → SQLite 迁移与 `VACUUM INTO` 备份脚本；默认仍为本地 JSON</li>
+            <li><strong>Canvas:</strong> multiple canvases, search, history, nested cards, reload on revision conflicts</li>
+            <li><strong>Evidence:</strong> ERC/DRC located down to pins and wires, bidirectional picking between STEP meshes and interference boxes</li>
+            <li><strong>Selection:</strong> hard-constraint filtering, lock/unlock, BOM constraint-violation warnings</li>
+            <li><strong>Firmware:</strong> manifest/entry/sources checks, mcuRef/pins comparison against schematic nets, PlatformIO `pio run` build evidence</li>
+            <li><strong>Knowledge flywheel:</strong> recommendation adoption rate, S/A tiers and per-target stats, stale/divergent targets and recent deviations (read-only, from Kvasir tier-B traces)</li>
+            <li><strong>Upgrades:</strong> apply writes upgrades/acceptance and opens a selection review (keep/switch/defer), re-validating hard constraints before any switch; supports batch keep/defer, switch undo, batch undo, per-card history, read-only cross-canvas comparison and per-card replay (copies primary selection/alternates and writes a sync trace); defer creates a Warning hotspot</li>
+            <li><strong>Procurement:</strong> BOM CSV export includes alternates, five simulated quote scenarios recompute risk in real time, alternates are re-validated against hard constraints before promotion</li>
+            <li><strong>Manufacturing:</strong> Gerber/Excellon/CSV position export, readiness checks verify files, Edge.Cuts and position row counts; DFM pre-checks outline/panelization/impedance and produces a SHA-256 local handoff manifest; simulated board house provides deterministic quotes and simulated ordering (offline)</li>
+            <li><strong>Cross-domain:</strong> connection direction/type/voltage/protocol and power-budget checks; conflicts generate CCS decisions</li>
+            <li><strong>Cold start:</strong> doctor, installer, sample project, diagnostics bundle, metrics and backup</li>
+            <li><strong>Shared storage:</strong> optional SQLite backend (WAL + transactions), multiple clients sync in real time via <code>canvas.watch</code> long polling (measured 111 ms), multiple DSH processes write per-row with CAS and conflict detection; includes JSON → SQLite migration and `VACUUM INTO` backup scripts; local JSON remains the default</li>
           </ul>
         </div>
         <div class="panel">
-          <h3>已知限制</h3>
+          <h3>Known limitations</h3>
           <ul>
-            <li><strong class="warn">候选与报价</strong>：候选属性来自本地种子缓存；报价为确定性模拟器，不代表真实供应商，立创实时 API 待凭证。</li>
-            <li><strong class="warn">制造包</strong>：只生成与核对本地文件、不向板厂上传；报价与订单来自确定性模拟器，真实板厂需凭证与显式授权；DFM 仅覆盖板框/拼板/阻抗，未覆盖 V-cut 与阻抗测试条。</li>
-            <li><strong class="warn">固件</strong>：构建需本机 PlatformIO；烧录/调试需真实设备与显式授权，尚未暴露。</li>
-            <li><strong class="warn">升级</strong>：apply 只写入契约并打开选型复核；换料需工程师在复核中点选替代料，不会静默替换。</li>
-            <li><strong class="warn">仿真</strong>：FEA/热为软约束，置信度随结果返回。</li>
-            <li><strong class="warn">发布</strong>：尚未上 npm registry，内测使用本地 tarball。</li>
-            <li><strong class="warn">平台</strong>：macOS 与 Linux 已用真实 KiCad 10.0.8 + CadQuery 2.8 完成测试与安装态回归（DSH 要求 Node ≥24.9）；Windows 已接入 CI 矩阵与跨平台定位，真实实机验证待完成。</li>
-            <li><strong class="bad">隐私</strong>：诊断包包含真实路径与调试记录，分享前请脱敏。</li>
+            <li><strong class="warn">Candidates and quotes</strong>: candidate attributes come from the local seed cache; quotes come from a deterministic simulator and do not represent real suppliers; the live LCSC API awaits credentials.</li>
+            <li><strong class="warn">Manufacturing package</strong>: only generates and verifies local files, never uploads to a board house; quotes and orders come from a deterministic simulator, a real board house requires credentials and explicit authorization; DFM covers only board outline/panelization/impedance, not V-cut or impedance test coupons.</li>
+            <li><strong class="warn">Firmware</strong>: builds require local PlatformIO; flashing/debugging require real hardware and explicit authorization and are not yet exposed.</li>
+            <li><strong class="warn">Upgrades</strong>: apply only writes to the contract and opens a selection review; part changes require an engineer to pick an alternate during the review—nothing is swapped silently.</li>
+            <li><strong class="warn">Simulation</strong>: FEA/thermal are soft constraints; confidence accompanies every result.</li>
+            <li><strong class="warn">Release</strong>: not yet on the npm registry; the beta uses local tarballs.</li>
+            <li><strong class="warn">Platform</strong>: macOS and Linux have passed tests and installed-state regression with real KiCad 10.0.8 + CadQuery 2.8 (DSH requires Node ≥24.9); Windows is covered by the CI matrix and cross-platform path detection, real-machine verification pending.</li>
+            <li><strong class="bad">Privacy</strong>: the diagnostics bundle contains real paths and debug records; redact before sharing.</li>
           </ul>
         </div>
       </div>
@@ -383,11 +396,11 @@
   <section class="feedback">
     <div class="wrap">
       <p class="eyebrow" style="justify-content:center">Cold-start feedback</p>
-      <h2>第一次跑不通？把证据发给我们。</h2>
-      <p>附上 doctor JSON 与诊断包，注明阶段、检查名、错误码和复现步骤。不要附完整 node_modules。</p>
+      <h2>Can't get through the first run? Send us the evidence.</h2>
+      <p>Attach the doctor JSON and the diagnostics bundle, and note the stage, check name, error code and reproduction steps. Do not attach your full node_modules.</p>
       <div class="cta" style="justify-content:center">
-        <a class="btn btn--primary" href="https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml">提交内测反馈</a>
-        <a class="btn" href="https://github.com/Hermod-Engine/.github/blob/main/docs/status.md">查看状态页</a>
+        <a class="btn btn--primary" href="https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml">Submit beta feedback</a>
+        <a class="btn" href="https://github.com/Hermod-Engine/.github/blob/main/docs/status.md">View status page</a>
       </div>
     </div>
   </section>
@@ -395,7 +408,7 @@
 
 <footer>
   <div class="wrap footer-inner">
-    <span>Hermod Organization · 全链路机械电子产品设计 Copilot</span>
+    <span>Hermod Organization · Full-chain mechatronic product design Copilot</span>
     <span>DSH 0.2.2-rc.5 · Local profile beta · Data stays local</span>
   </div>
 </footer>
@@ -410,10 +423,10 @@
       try {
         await navigator.clipboard.writeText(text);
         const previous = button.textContent;
-        button.textContent = '已复制';
+        button.textContent = 'Copied';
         setTimeout(() => { button.textContent = previous; }, 1400);
       } catch {
-        button.textContent = '请手动复制';
+        button.textContent = 'Copy manually';
       }
     });
   });

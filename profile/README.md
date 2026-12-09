@@ -1,51 +1,57 @@
+<p align="center"><img src="assets/hermod.jpeg" alt="Hermod logo" width="96" height="96"></p>
+
 # Hermod
 
-**面向机械电子产品的全链路设计 Copilot。** 基于 DSH（DeepSeek Harness），把「提案 → 选型 → 电子设计 → 机械设计 → 跨域校验 → 调试回流」做成一个有确定性门禁的闭环。
+[English](README.md) · [中文](README.zh.md) · [Français](README.fr.md)
+
+> Pre-release: Hermod 0.1.0 is not yet published to npm; the beta installs from local tarballs.
+
+**An end-to-end design Copilot for mechatronic products.** Built on DSH (DeepSeek Harness), it turns "proposal → component selection → electrical design → mechanical design → cross-domain validation → debug reflux" into a closed loop with deterministic gates.
 
 ```text
-提案 ──► 选型 ──► 电子设计 ──► 机械设计 ──► 跨域校验 ──► 调试回流
-  │        │          │             │             │            │
-  └────────┴──────────┴── Heimdall 门禁 ──────────┴────────────┘
-                         Thor / Magni 执行器
-                         Mimir 知识飞轮 ◄── Kvasir 留痕
+Proposal ──► Selection ──► Electrical design ──► Mechanical design ──► Cross-domain check ──► Debug reflux
+   │            │               │                     │                       │                   │
+   └────────────┴───────────────┴── Heimdall gate ────┴───────────────────────┴───────────────────┘
+                                Thor / Magni executors
+                                Mimir knowledge flywheel ◄── Kvasir traces
 ```
 
-## 为什么是 Hermod
+## Why Hermod
 
-- **门禁优先**：LLM 说“做完了”不算数；ERC、DRC、STEP 几何、FEA/热、BOM 完整性都由执行器返回结构化证据。
-- **跨域闭环**：电子图纸与机械装配共用同一份画布契约，干涉、引脚、网络与证据能互相定位。
-- **知识飞轮**：Kvasir 只写 B 级留痕，Mimir 用确定性阈值晋升，人工批准为 A 后才进入推荐；P 级永不推荐。
-- **画布即事实**：决策、风险热点、选型、图纸、调试都附着在同一张工程图上，所有写操作有 revision CAS。
+- **Gate-first**: An LLM saying "done" doesn't count; ERC, DRC, STEP geometry, FEA/thermal and BOM completeness all return structured evidence from the executors.
+- **Cross-domain closure**: Electrical drawings and mechanical assemblies share the same canvas contract, so interference, pins, nets and evidence can locate each other.
+- **Knowledge flywheel**: Kvasir only writes level-B traces; Mimir promotes using deterministic thresholds, and entries enter recommendations only after human approval as A; level P is never recommended.
+- **Canvas as source of truth**: Decisions, risk hotspots, component selections, drawings and debugging all attach to the same engineering drawing, and every write goes through a revision CAS.
 
-## 仓库
+## Repositories
 
-| 仓库 | 职责 |
+| Repository | Responsibility |
 |---|---|
-| [dsh-hermod](https://github.com/Hermod-Engine/dsh-hermod) | 产品 Bundle 入口、安装/自检/示例脚本 |
-| [dsh-hermod-heimdall](https://github.com/Hermod-Engine/dsh-hermod-heimdall) | 设计阶段状态机、门禁、CCS 决策与画布服务 |
-| [dsh-hermod-thor](https://github.com/Hermod-Engine/dsh-hermod-thor) | 电子执行器：KiCad 原理图/PCB、ERC/DRC、BOM、网表、STEP |
-| [dsh-hermod-magni](https://github.com/Hermod-Engine/dsh-hermod-magni) | 机械执行器：CadQuery/OCP 几何、干涉、网格、FEA/热、机械图 |
-| [dsh-hermod-brokkr](https://github.com/Hermod-Engine/dsh-hermod-brokkr) | 固件执行器：PlatformIO 探测与 `pio run` 构建证据 |
-| [dsh-hermod-mimir](https://github.com/Hermod-Engine/dsh-hermod-mimir) | 知识分档、S/A 推荐、B → P → A 晋升门禁、候选池 |
-| [dsh-hermod-kvasir](https://github.com/Hermod-Engine/dsh-hermod-kvasir) | 调试回流与留痕压缩（症状 → 根因 → 对策） |
-| [dsh-hermod-canvas](https://github.com/Hermod-Engine/dsh-hermod-canvas) | DSH Web 工程图画布与证据/几何联动 |
-| [.github](https://github.com/Hermod-Engine/.github) | 组织规范、CI 模板、门户与内测指南 |
+| [dsh-hermod](https://github.com/Hermod-Engine/dsh-hermod) | Product Bundle entry, install/self-check/sample scripts |
+| [dsh-hermod-heimdall](https://github.com/Hermod-Engine/dsh-hermod-heimdall) | Design stage state machine, gates, CCS decisions and canvas services |
+| [dsh-hermod-thor](https://github.com/Hermod-Engine/dsh-hermod-thor) | Electrical executor: KiCad schematic/PCB, ERC/DRC, BOM, netlist, STEP |
+| [dsh-hermod-magni](https://github.com/Hermod-Engine/dsh-hermod-magni) | Mechanical executor: CadQuery/OCP geometry, interference, mesh, FEA/thermal, mechanical drawings |
+| [dsh-hermod-brokkr](https://github.com/Hermod-Engine/dsh-hermod-brokkr) | Firmware executor: PlatformIO probe and `pio run` build evidence |
+| [dsh-hermod-mimir](https://github.com/Hermod-Engine/dsh-hermod-mimir) | Knowledge tiering, S/A recommendations, B → P → A promotion gates, candidate pool |
+| [dsh-hermod-kvasir](https://github.com/Hermod-Engine/dsh-hermod-kvasir) | Debug reflux and trace compression (symptom → root cause → countermeasure) |
+| [dsh-hermod-canvas](https://github.com/Hermod-Engine/dsh-hermod-canvas) | DSH Web engineering drawing canvas and evidence/geometry linking |
+| [.github](https://github.com/Hermod-Engine/.github) | Organization norms, CI templates, portal and beta guides |
 
-## 冷启动内测
+## Cold-start beta
 
-当前为 **M21/M22 内部测试版**（每个人本机 DSH profile，数据留在本机）。
+Currently in the **M23 internal beta** (everyone runs their own local DSH profile; data stays local).
 
-- [内测门户](https://github.com/Hermod-Engine/.github/blob/main/docs/portal/index.html) · [本机安装指南](https://github.com/Hermod-Engine/.github/blob/main/docs/onboarding-local.md) · [冷启动检查清单](https://github.com/Hermod-Engine/.github/blob/main/docs/cold-start-checklist.md) · [状态与已知限制](https://github.com/Hermod-Engine/.github/blob/main/docs/status.md)
-- 预检：`node scripts/doctor.mjs`（Node、DSH、KiCad、CadQuery、DSH_HOME、画布存储、磁盘）
-- 示例：`node scripts/sample.mjs` 生成可跑通电子/机械/固件检查的 Hello Hermod 工程
-- 诊断：画布顶部「诊断包」导出一个本地 JSON，反馈时附上即可
-- 反馈：[提交内测反馈](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml)
+- [Beta portal](https://github.com/Hermod-Engine/.github/blob/main/docs/portal/index.html) · [Local installation guide](https://github.com/Hermod-Engine/.github/blob/main/docs/onboarding-local.md) · [Cold-start checklist](https://github.com/Hermod-Engine/.github/blob/main/docs/cold-start-checklist.md) · [Status and known limitations](https://github.com/Hermod-Engine/.github/blob/main/docs/status.md)
+- Pre-check: `node scripts/doctor.mjs` (Node, DSH, KiCad, CadQuery, DSH_HOME, canvas storage, disk)
+- Sample: `node scripts/sample.mjs` generates a Hello Hermod project that passes electrical/mechanical/firmware checks
+- Diagnostics: the "Diagnostics bundle" at the top of the canvas exports a local JSON; attach it when giving feedback
+- Feedback: [Submit beta feedback](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml)
 
-**版本锚点**：DSH `0.2.2-rc.5` · Node 24（≥24.9） · KiCad `10.0.8` · CadQuery `2.8` · pnpm 9。
+**Version anchors**: DSH `0.2.2-rc.5` · Node 24 (≥24.9) · KiCad `10.0.8` · CadQuery `2.8` · pnpm 9.
 
-## 工程纪律
+## Engineering discipline
 
-- LLM 结论不构成通过依据；执行器必须返回 `{ passed, evidence, library_version, errors }`。
-- Node 只负责 DSH 插件生命周期与 I/O，重计算全部在 Python `scripts/`。
-- 子进程由 `ctx.effect()` 管理；外部工具缺失时返回结构化错误，绝不伪造证据。
-- 跨仓库只通过版本化依赖与 Cordis 服务/事件通信，不跨仓库 import 源码。
+- LLM conclusions are not grounds for passing; executors must return `{ passed, evidence, library_version, errors }`.
+- Node only handles the DSH plugin lifecycle and I/O; all heavy computation lives in Python `scripts/`.
+- Subprocesses are managed by `ctx.effect()`; when an external tool is missing, return a structured error and never fabricate evidence.
+- Cross-repository communication happens only through versioned dependencies and Cordis services/events; never import source across repositories.

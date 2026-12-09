@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portail bêta Hermod</title>
+<link rel="icon" type="image/jpeg" href="assets/hermod.jpeg">
+  <meta name="description" content="Portail bêta de démarrage à froid Hermod : installation locale, pré-vérification, projet d'exemple, paquet de diagnostic et état.">
+  <meta name="theme-color" content="#161a20">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Hermod">
+  <meta property="og:title" content="Hermod · Une boucle de conception mécatronique vérifiable">
+  <meta property="og:description" content="De la proposition et du sourcing à la conception électronique et mécanique, puis à la validation inter-domaines et au retour de débogage — chaque étape est contrôlée par des portes déterministes.">
+  <meta property="og:image" content="https://raw.githubusercontent.com/Hermod-Engine/.github/main/docs/portal/assets/hermod.jpeg">
+  <meta name="twitter:card" content="summary">
+<style>
+  :root {
+    --bg: #f5f2ea;
+    --surface: #fffdf8;
+    --surface-2: #ece7db;
+    --ink: #161a20;
+    --muted: #5d6670;
+    --line: #d8d2c4;
+    --accent: #a9501f;
+    --accent-ink: #fff8f1;
+    --teal: #256b64;
+    --amber: #b7791f;
+    --red: #a63a32;
+    --radius: 14px;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #11151a;
+      --surface: #171d24;
+      --surface-2: #202832;
+      --ink: #eef0ec;
+      --muted: #a2acb6;
+      --line: #303a45;
+      --accent: #e08a52;
+      --accent-ink: #1b130e;
+      --teal: #6ec3b8;
+      --amber: #e0b25c;
+      --red: #e37b72;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, pre { font-family: var(--mono); }
+  .wrap { width: min(1180px, calc(100% - 32px)); margin: 0 auto; }
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner { display: flex; align-items: center; gap: 18px; min-height: 60px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .02em; color: var(--ink); }
+  .brand-logo { width: 28px; height: 28px; border-radius: 6px; object-fit: cover; }
+  .lang-switch { display: flex; gap: 8px; font-size: 12px; white-space: nowrap; }
+  .lang-switch a { color: var(--muted); }
+  .lang-switch a[aria-current="page"] { color: var(--ink); font-weight: 600; text-decoration: none; }
+  .nav { display: flex; gap: 16px; margin-left: auto; flex-wrap: wrap; font-size: 13px; }
+  .nav a { color: var(--muted); }
+  .nav a:hover { color: var(--ink); text-decoration: none; }
+  .hero { padding: 68px 0 44px; display: grid; grid-template-columns: 1.15fr .85fr; gap: 48px; align-items: center; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font: 600 11px/1.4 var(--mono); letter-spacing: .13em; text-transform: uppercase;
+    color: var(--teal); margin: 0 0 14px;
+  }
+  .eyebrow::before { content: ""; width: 25px; height: 1px; background: var(--teal); }
+  h1 { font-size: clamp(32px, 4.6vw, 54px); line-height: 1.06; letter-spacing: -.035em; margin: 0 0 18px; }
+  .lead { font-size: clamp(16px, 1.5vw, 19px); color: var(--muted); max-width: 620px; margin: 0 0 26px; }
+  .cta { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid var(--line); border-radius: 999px;
+    padding: 10px 16px; font-size: 14px; font-weight: 600; color: var(--ink);
+    background: var(--surface); cursor: pointer;
+  }
+  .btn:hover { text-decoration: none; border-color: var(--accent); }
+  .btn--primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn--primary:hover { filter: brightness(1.06); }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    font: 600 11px/1 var(--mono); letter-spacing: .04em;
+    border: 1px solid var(--line); border-radius: 999px; padding: 7px 10px; color: var(--muted);
+    background: var(--surface);
+  }
+  .chip strong { color: var(--ink); font-weight: 700; }
+  .terminal {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: 0 18px 48px -32px rgba(0,0,0,.45); overflow: hidden;
+  }
+  .terminal-head {
+    display: flex; align-items: center; gap: 6px; padding: 11px 14px; border-bottom: 1px solid var(--line);
+    background: var(--surface-2);
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+  .terminal-head span { margin-left: auto; font: 600 10px/1 var(--mono); color: var(--muted); letter-spacing: .1em; }
+  .terminal pre { margin: 0; padding: 18px 18px 16px; font-size: 12.5px; line-height: 1.75; overflow-x: auto; color: var(--ink); }
+  .terminal .prompt { color: var(--teal); }
+  .terminal .comment { color: var(--muted); }
+  .copybar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 0 14px 14px; }
+  .copybar small { color: var(--muted); font-size: 11px; }
+  .toolkit { padding: 26px 0 8px; }
+  .stats {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px;
+    background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+  }
+  .stat { background: var(--surface); padding: 18px 16px; }
+  .stat b { display: block; font: 700 26px/1.1 var(--mono); letter-spacing: -.04em; }
+  .stat span { display: block; font-size: 11px; color: var(--muted); margin-top: 6px; letter-spacing: .04em; text-transform: uppercase; }
+  section { padding: 62px 0; border-top: 1px solid var(--line); }
+  .section-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 26px; }
+  h2 { font-size: clamp(24px, 3vw, 34px); letter-spacing: -.025em; margin: 0; }
+  .section-head p { margin: 0; max-width: 520px; color: var(--muted); font-size: 14px; }
+  .loop { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+  .step {
+    position: relative; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 12px; padding: 16px 14px 15px; min-height: 150px;
+  }
+  .step::after {
+    content: "→"; position: absolute; right: -12px; top: 50%; transform: translateY(-50%);
+    color: var(--muted); font-family: var(--mono); font-size: 12px; z-index: 1;
+  }
+  .step:last-child::after { content: none; }
+  .step .num { font: 700 10px/1 var(--mono); color: var(--accent); letter-spacing: .12em; }
+  .step h3 { font-size: 15px; margin: 10px 0 6px; letter-spacing: -.01em; }
+  .step p { margin: 0; font-size: 12px; color: var(--muted); }
+  .step .gate { display: block; margin-top: 12px; font: 600 10px/1.4 var(--mono); color: var(--teal); }
+  .grid { display: grid; gap: 12px; }
+  .repos { grid-template-columns: repeat(4, 1fr); }
+  .repo {
+    display: flex; flex-direction: column; gap: 10px; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 12px; padding: 16px;
+  }
+  .repo:hover { border-color: var(--accent); }
+  .repo header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .repo h3 { margin: 0; font: 700 14px/1.3 var(--mono); letter-spacing: -.02em; }
+  .tag { font: 600 9px/1 var(--mono); letter-spacing: .08em; padding: 4px 6px; border-radius: 5px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+  .tag--live { color: var(--teal); border-color: color-mix(in srgb, var(--teal) 45%, var(--line)); }
+  .repo p { margin: 0; font-size: 12.5px; color: var(--muted); flex: 1; }
+  .repo a { font-size: 12px; font-family: var(--mono); }
+  .tools { grid-template-columns: repeat(3, 1fr); }
+  .tool { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+  .tool h3 { margin: 0 0 6px; font-size: 15px; }
+  .tool p { margin: 0 0 12px; font-size: 12.5px; color: var(--muted); }
+  .tool code { font-size: 11.5px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; overflow-wrap: anywhere; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+  .panel h3 { margin: 0 0 12px; font-size: 16px; }
+  .panel ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
+  .panel li { margin: 6px 0; }
+  .panel li strong { color: var(--ink); }
+  .statusline { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .ok { color: var(--teal); }
+  .warn { color: var(--amber); }
+  .bad { color: var(--red); }
+  .feedback { text-align: center; }
+  .feedback h2 { margin-bottom: 10px; }
+  .feedback p { color: var(--muted); max-width: 620px; margin: 0 auto 22px; }
+  footer { border-top: 1px solid var(--line); padding: 26px 0 40px; color: var(--muted); font-size: 12px; }
+  .footer-inner { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  @media (max-width: 980px) {
+    .hero { grid-template-columns: 1fr; gap: 30px; padding-top: 44px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .loop { grid-template-columns: repeat(3, 1fr); }
+    .step:nth-child(3)::after, .step:nth-child(6)::after { content: none; }
+    .repos { grid-template-columns: repeat(2, 1fr); }
+    .tools { grid-template-columns: 1fr; }
+    .split { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 620px) {
+    .wrap { width: calc(100% - 28px); }
+    .nav { display: none; }
+    .loop { grid-template-columns: 1fr 1fr; }
+    .step::after { content: none; }
+    .repos { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    section { padding: 44px 0; }
+    .section-head { display: block; }
+    .section-head p { margin-top: 8px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#top" aria-label="Accueil Hermod">
+      <img class="brand-logo" src="assets/hermod.jpeg" alt="Logo Hermod" width="28" height="28">
+      Hermod
+    </a>
+    <nav class="nav" aria-label="Sections du portail">
+      <a href="#toolkit">Démarrage à froid</a>
+      <a href="#loop">Boucle fermée</a>
+      <a href="#repos">Dépôts</a>
+      <a href="#status">État</a>
+      <a href="https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml">Commentaires</a>
+    </nav>
+    <div class="lang-switch" aria-label="Langue">
+      <a href="index.html">English</a>
+      <a href="index.zh.html">中文</a>
+      <a href="index.fr.html" aria-current="page">Français</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <div>
+      <p class="eyebrow">Hermod Organization · Préversion 0.1.0</p>
+      <h1>Transformer la conception<br>mécatronique en une boucle fermée vérifiable.</h1>
+      <p class="lead">
+        De la proposition et de la sélection de composants à la conception électronique et mécanique, puis à la validation inter-domaines et au reflux de débogage — chaque étape est protégée par des portes de validation déterministes.
+        Un LLM qui dit « c'est terminé » ne suffit pas : ERC, DRC, la géométrie STEP, le manifeste du micrologiciel et le mappage des broches doivent fournir des preuves structurées.
+      </p>
+      <div class="cta">
+        <a class="btn btn--primary" href="https://github.com/Hermod-Engine/.github/blob/main/docs/onboarding-local.fr.md">Guide d'installation locale</a>
+        <a class="btn" href="https://github.com/Hermod-Engine/.github/blob/main/docs/cold-start-checklist.fr.md">Liste de contrôle de démarrage à froid</a>
+        <a class="btn" href="https://github.com/Hermod-Engine/dsh-hermod">Dépôt Bundle</a>
+      </div>
+      <div class="chips" aria-label="Ancrages de version">
+        <span class="chip">DSH <strong>0.2.2-rc.5</strong></span>
+        <span class="chip">Node <strong>≥ 24.9</strong></span>
+        <span class="chip">KiCad <strong>10.0.8</strong></span>
+        <span class="chip">CadQuery <strong>2.8</strong></span>
+        <span class="chip">Données <strong>locales uniquement</strong></span>
+      </div>
+    </div>
+    <div class="terminal" aria-label="Terminal de démarrage rapide">
+      <div class="terminal-head">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span>DÉMARRAGE RAPIDE</span>
+      </div>
+      <pre id="quickstart"><span class="comment"># 1. Pré-vérifier la machine</span>
+<span class="prompt">$</span> node node_modules/dsh-hermod/scripts/doctor.mjs
+
+<span class="comment"># 2. Générer le projet d'exemple</span>
+<span class="prompt">$</span> node node_modules/dsh-hermod/scripts/sample.mjs
+
+<span class="comment"># 3. Lancer le profil bêta</span>
+<span class="prompt">$</span> dsh --profile hermod</pre>
+      <div class="copybar">
+        <small>Profil local par personne · les données ne quittent pas votre machine</small>
+        <button class="btn" type="button" data-copy="#quickstart">Copier</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap toolkit">
+    <div class="stats" aria-label="Chiffres du projet">
+      <div class="stat"><b>9</b><span>Dépôts</span></div>
+      <div class="stat"><b>6</b><span>Étapes de validation</span></div>
+      <div class="stat"><b>20</b><span>Types de sélection</span></div>
+      <div class="stat"><b>351</b><span>Tests déterministes</span></div>
+      <div class="stat"><b>0</b><span>Envoyé par défaut</span></div>
+    </div>
+  </div>
+
+  <section id="loop">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Une boucle fermée, six portes de validation</h2>
+        <p>Le canevas est l'unique source de vérité. Chaque écriture s'appuie sur un CAS de révision ; tout changement d'étape est renvoyé à l'état Draft et revalidé.</p>
+      </div>
+      <div class="loop">
+        <article class="step"><span class="num">01</span><h3>Proposition</h3><p>Les exigences, l'usage et les contraintes entrent dans le contrat ; un arbre fonctionnel déterministe est généré.</p><span class="gate">Porte de proposition</span></article>
+        <article class="step"><span class="num">02</span><h3>Sélection de composants</h3><p>Éligibilité des candidats, contraintes strictes et verrouillage de la sélection principale ; agrégation BOM, devis simulés, export CSV et promotion des alternatives.</p><span class="gate">Approvisionnement / BOM</span></article>
+        <article class="step"><span class="num">03</span><h3>Conception électronique</h3><p>Schéma et PCB KiCad, ERC/DRC, liste de connexions, BOM, paquet de fabrication et précontrôle DFM.</p><span class="gate">Thor ERC / DRC</span></article>
+        <article class="step"><span class="num">04</span><h3>Conception mécanique</h3><p>Assemblages STEP, géométrie BRep, interférences, FEA et résistance thermique.</p><span class="gate">Géométrie Magni</span></article>
+        <article class="step"><span class="num">05</span><h3>Validation inter-domaines</h3><p>Vérification de la direction, du type, de la tension et du protocole des connexions ainsi que du budget de puissance ; les conflits génèrent des décisions CCS et des points de risque.</p><span class="gate">Inter-domaines</span></article>
+        <article class="step"><span class="num">06</span><h3>Reflux de débogage</h3><p>Localisation des symptômes, contrôles du manifeste micrologiciel et des broches, compilation PlatformIO, confirmation des preuves, traces de niveau B et décisions de mise à niveau.</p><span class="gate">Kvasir / Mimir</span></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="toolkit">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Boîte à outils de démarrage à froid</h2>
+        <p>Conçue pour votre premier parcours de bout en bout : pré-vérifiez, installez le profil, validez toute la chaîne avec le projet d'exemple, puis envoyez vos retours avec le paquet de diagnostic.</p>
+      </div>
+      <div class="grid tools">
+        <article class="tool">
+          <h3>1 · Pré-vérification doctor</h3>
+          <p>Vérifie Node, la CLI DSH, KiCad, CadQuery, PlatformIO, les droits d'écriture sur DSH_HOME, le stockage du canevas et l'espace disque ; les outils manquants sont accompagnés de correctifs exécutables.</p>
+          <code>node scripts/doctor.mjs --json</code>
+        </article>
+        <article class="tool">
+          <h3>2 · Installateur local</h3>
+          <p>Fusionne le manifeste de profil et épingle les huit tarballs locaux via pnpm.overrides ; prend en charge le dry-run et n'écrase jamais la configuration existante du profil.</p>
+          <code>node scripts/install-beta.mjs --tarballs ./dist --profile hermod</code>
+        </article>
+        <article class="tool">
+          <h3>3 · Projet d'exemple</h3>
+          <p>Hello Hermod fournit une carte KiCad conforme ERC/DRC, un modèle STEP, un manifeste de micrologiciel et un contrat avec des chemins absolus résolus ; `npm run acceptance` effectue une validation déterministe du manifeste, des artefacts de compilation Brokkr et des contrôles de broches.</p>
+          <code>node scripts/sample.mjs --to ~/hermod-sample</code>
+        </article>
+        <article class="tool">
+          <h3>4 · Paquet de diagnostic</h3>
+          <p>Export en un clic d'un JSON local depuis la barre du canevas : instantanés, plans, métriques, traces Kvasir et informations d'exécution. Jamais envoyé automatiquement.</p>
+          <code>Canevas → Paquet de diagnostic</code>
+        </article>
+        <article class="tool">
+          <h3>5 · Métriques locales</h3>
+          <p>Les événements de portes de validation et de canevas sont ajoutés à un JSONL, avec rotation à 5 Mo vers <code>.1</code> ; répond à « quelle étape a échoué, et combien de fois ».</p>
+          <code>$DSH_HOME/hermod-metrics.jsonl</code>
+        </article>
+        <article class="tool">
+          <h3>6 · Sauvegarde du canevas</h3>
+          <p><code>.bak</code> est actualisé avant chaque persistance ; si le fichier principal est corrompu, DSH refuse de l'écraser silencieusement, évitant tout dommage secondaire.</p>
+          <code>$DSH_HOME/hermod-canvases.json.bak</code>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="repos">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Carte des dépôts de l'organisation</h2>
+        <p>Les dépôts ne communiquent que par dépendances versionnées et services/événements Cordis ; aucun import de code source entre dépôts.</p>
+      </div>
+      <div class="grid repos">
+        <article class="repo"><header><h3>dsh-hermod</h3><span class="tag tag--live">BUNDLE</span></header><p>Point d'entrée produit, patch cordis, scripts doctor / sample / install-beta.</p><a href="https://github.com/Hermod-Engine/dsh-hermod">Ouvrir le dépôt →</a></article>
+        <article class="repo"><header><h3>dsh-hermod-heimdall</h3><span class="tag tag--live">GATE</span></header><p>Machine à états des étapes, portes de validation du contrat, décisions CCS, service de canevas et persistance.</p><a href="https://github.com/Hermod-Engine/dsh-hermod-heimdall">Ouvrir le dépôt →</a></article>
+        <article class="repo"><header><h3>dsh-hermod-thor</h3><span class="tag tag--live">ELECTRICAL</span></header><p>Schéma et PCB KiCad, ERC/DRC, BOM, liste de connexions, STEP et plans.</p><a href="https://github.com/Hermod-Engine/dsh-hermod-thor">Ouvrir le dépôt →</a></article>
+        <article class="repo"><header><h3>dsh-hermod-magni</h3><span class="tag tag--live">MECHANICAL</span></header><p>Géométrie CadQuery/OCP, interférences, maillages, FEA/thermique et plans mécaniques.</p><a href="https://github.com/Hermod-Engine/dsh-hermod-magni">Ouvrir le dépôt →</a></article>
+        <article class="repo"><header><h3>dsh-hermod-brokkr</h3><span class="tag tag--live">FIRMWARE</span></header><p>Sonde PlatformIO, preuves de compilation `pio run` et détection des artefacts de micrologiciel.</p><a href="https://github.com/Hermod-Engine/dsh-hermod-brokkr">Ouvrir le dépôt →</a></article>
+        <article class="repo"><header><h3>dsh-hermod-mimir</h3><span class="tag tag--live">KNOWLEDGE</span></header><p>Recommandations S/A, vivier de candidats, portes de promotion B → P → A et recherche structurée.</p><a href="https://github.com/Hermod-Engine/dsh-hermod-mimir">Ouvrir le dépôt →</a></article>
+        <article class="repo"><header><h3>dsh-hermod-kvasir</h3><span class="tag tag--live">REFLUX</span></header><p>Compresse les événements de débogage en traces de niveau B ; inspection en lecture seule, jamais utilisée pour les recommandations.</p><a href="https://github.com/Hermod-Engine/dsh-hermod-kvasir">Ouvrir le dépôt →</a></article>
+        <article class="repo"><header><h3>dsh-hermod-canvas</h3><span class="tag tag--live">UI</span></header><p>Canevas de graphe d'ingénierie, localisation preuves↔géométrie, sélection/BOM, débogage et flux de plans.</p><a href="https://github.com/Hermod-Engine/dsh-hermod-canvas">Ouvrir le dépôt →</a></article>
+        <article class="repo"><header><h3>.github</h3><span class="tag">ORG</span></header><p>Normes de l'organisation, modèles CI, portail, guides bêta et modèle de retour d'expérience.</p><a href="https://github.com/Hermod-Engine/.github">Ouvrir le dépôt →</a></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="status">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>État et limites</h2>
+        <p>Version bêta interne M23 actuelle. Réussir un test ne signifie pas publier ; les limites connues se réduisent à chaque mise à jour de la bêta. Le code est publié sous licence Apache-2.0 ; les paquets npm ne sont pas encore réellement publiés.</p>
+      </div>
+      <div class="split">
+        <div class="panel">
+          <div class="statusline">
+            <span class="chip"><strong class="ok">PASS</strong> 351 tests</span>
+            <span class="chip"><strong class="ok">PASS</strong> bundle validate</span>
+            <span class="chip"><strong class="warn">WARN</strong> données de départ locales</span>
+          </div>
+          <h3>Vérifié</h3>
+          <ul>
+            <li><strong>Canevas :</strong> multi-canevas, recherche, historique, cartes imbriquées, rechargement en cas de conflit de révision</li>
+            <li><strong>Preuves :</strong> localisation ERC/DRC jusqu'aux broches et aux fils, sélection bidirectionnelle entre le maillage STEP et les boîtes d'interférence</li>
+            <li><strong>Sélection :</strong> filtrage par contraintes strictes, verrouillage/déverrouillage, avertissements de violation de contraintes BOM</li>
+            <li><strong>Micrologiciel :</strong> vérification manifest/entry/sources, comparaison mcuRef/pins avec les réseaux du schéma, preuves de compilation PlatformIO `pio run`</li>
+            <li><strong>Volant de connaissances :</strong> taux d'adoption des recommandations, niveaux S/A et statistiques par cible, cibles obsolètes ou divergentes et écarts récents (lecture seule, issues des traces de niveau B de Kvasir)</li>
+            <li><strong>Mises à niveau :</strong> apply écrit upgrades/acceptance et ouvre une revue de sélection (keep/switch/defer), en revalidant les contraintes strictes avant tout changement ; prise en charge du traitement par lot keep/defer, de l'annulation de changement, de l'annulation par lot, de l'historique par carte, de la comparaison inter-canevas en lecture seule et du rejeu par carte (copie de la sélection principale et des alternatives, avec écriture d'une trace sync) ; defer génère un point de risque Warning</li>
+            <li><strong>Approvisionnement :</strong> l'export CSV de la BOM inclut les alternatives, cinq scénarios de devis simulés recalculent les risques en temps réel, les alternatives sont revalidées contre les contraintes strictes avant promotion</li>
+            <li><strong>Fabrication :</strong> export Gerber/Excellon/CSV des positions, la vérification de préparation contrôle les fichiers, le contour Edge.Cuts et le nombre de lignes de position ; le précontrôle DFM vérifie le contour, la panélisation et l'impédance, puis génère un manifeste de livraison local SHA-256 ; l'usine de circuits simulée fournit des devis déterministes et une commande simulée (hors ligne)</li>
+            <li><strong>Inter-domaines :</strong> vérification de la direction, du type, de la tension et du protocole des connexions ainsi que du budget de puissance ; les conflits génèrent des décisions CCS</li>
+            <li><strong>Démarrage à froid :</strong> doctor, installateur, projet d'exemple, paquet de diagnostic, métriques et sauvegarde</li>
+            <li><strong>Stockage partagé :</strong> moteur SQLite optionnel (WAL + transactions), synchronisation en temps réel de plusieurs clients via l'interrogation longue de <code>canvas.watch</code> (111 ms mesurés), écritures par ligne avec CAS et détection de conflits pour plusieurs processus DSH ; inclut la migration JSON → SQLite et des scripts de sauvegarde `VACUUM INTO` ; le JSON local reste la valeur par défaut</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Limites connues</h3>
+          <ul>
+            <li><strong class="warn">Candidats et devis</strong> : les attributs des candidats proviennent du cache local de données de départ ; les devis proviennent d'un simulateur déterministe et ne représentent pas de vrais fournisseurs ; l'API LCSC en direct attend des identifiants.</li>
+            <li><strong class="warn">Paquet de fabrication</strong> : ne génère et ne vérifie que des fichiers locaux, sans envoi à une usine de circuits ; les devis et commandes proviennent d'un simulateur déterministe, une usine réelle exige des identifiants et une autorisation explicite ; le DFM ne couvre que le contour de carte, la panélisation et l'impédance, pas les V-cut ni les coupons de test d'impédance.</li>
+            <li><strong class="warn">Micrologiciel</strong> : la compilation nécessite PlatformIO en local ; le flashage et le débogage nécessitent du matériel réel et une autorisation explicite, et ne sont pas encore exposés.</li>
+            <li><strong class="warn">Mises à niveau</strong> : apply ne fait qu'écrire dans le contrat et ouvrir une revue de sélection ; un changement de composant exige qu'un ingénieur choisisse une alternative lors de la revue — aucun remplacement silencieux.</li>
+            <li><strong class="warn">Simulation</strong> : FEA/thermique sont des contraintes souples ; la confiance est renvoyée avec chaque résultat.</li>
+            <li><strong class="warn">Publication</strong> : pas encore sur le registre npm ; la bêta utilise des tarballs locaux.</li>
+            <li><strong class="warn">Plateforme</strong> : macOS et Linux ont passé les tests et la régression en état installé avec KiCad 10.0.8 + CadQuery 2.8 réels (DSH exige Node ≥24.9) ; Windows est couvert par la matrice CI et la détection multiplateforme des chemins, la vérification sur machine réelle reste à faire.</li>
+            <li><strong class="bad">Confidentialité</strong> : le paquet de diagnostic contient des chemins réels et des enregistrements de débogage ; anonymisez avant de le partager.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="feedback">
+    <div class="wrap">
+      <p class="eyebrow" style="justify-content:center">Retour d'expérience sur le démarrage à froid</p>
+      <h2>Impossible de terminer le premier parcours ? Envoyez-nous les preuves.</h2>
+      <p>Joignez le JSON de doctor et le paquet de diagnostic, en précisant l'étape, le nom du contrôle, le code d'erreur et les étapes de reproduction. Ne joignez pas l'intégralité de node_modules.</p>
+      <div class="cta" style="justify-content:center">
+        <a class="btn btn--primary" href="https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml">Envoyer un retour bêta</a>
+        <a class="btn" href="https://github.com/Hermod-Engine/.github/blob/main/docs/status.fr.md">Voir la page d'état</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-inner">
+    <span>Hermod Organization · Copilote de conception de produits mécatroniques de bout en bout</span>
+    <span>DSH 0.2.2-rc.5 · Bêta de profil local · Les données restent locales</span>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('[data-copy]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const selector = button.getAttribute('data-copy');
+      const target = document.querySelector(selector);
+      if (!target) return;
+      const text = target.textContent.replace(/^\$\s/gm, '').replace(/^#.*$/gm, '').trim();
+      try {
+        await navigator.clipboard.writeText(text);
+        const previous = button.textContent;
+        button.textContent = 'Copié';
+        setTimeout(() => { button.textContent = previous; }, 1400);
+      } catch {
+        button.textContent = 'Copier manuellement';
+      }
+    });
+  });
+</script>
+</body>
+</html>

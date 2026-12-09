@@ -1,219 +1,225 @@
-# Hermod 状态页
+# Hermod Status
 
-更新于 **2026-12-09**。状态以确定性测试与真实 DSH 验证为准，不以 LLM 自述为准。
+[English](status.md) · [中文](status.zh.md) · [Français](status.fr.md)
 
-## 当前里程碑
+> Pre-release: Hermod 0.1.0 is not yet published to npm; the beta installs from local tarballs.
 
-**M23-E — 实时变更推送（已完成）**
+Updated **2026-12-09**. Status is based on deterministic tests and real DSH verification, not on LLM self-reports.
 
-- Heimdall 新增只读长轮询 `canvas.watch({canvasId, since, timeoutMs?})`：本地写入通过 `#emit` 立即唤醒等待者；外部 revision 由服务端每 1 秒 `syncFromPersistence` 检测；revision 变化返回 `{changed:true, revision, state, stage, updatedAt}`，超时返回 `changed:false`。不写 revision、不发事件；插件卸载 `dispose()` 清理计时器并唤醒等待者。
-- 画布客户端用 `canvas.watch` 替换 5 秒轮询：收到变更后拉取 `canvas.get`、刷新 workspace 与画布列表；断线 2 秒重试，卸载中止请求。
-- 安装态验证：浏览器停留 r6，另一会话 `revise` 到 r7，111 ms 内页面更新并提示「已同步到 r7」，无控制台错误。
-- 边界：长轮询仍基于 HTTP 请求，非 WebSocket/SSE；单服务器多进程变更依赖 1 秒轮询检测，可后续升级为变更集订阅。测试：Heimdall 191，八仓库合计 351。
+Documentation is available in **English / 中文 / Français**; the portal, organization norms and every repository README follow the same split.
 
-**M23-D — 按行 CAS 与多进程写协调（已完成）**
+## Current milestones
 
-- SQLite 保存改为按行 CAS：仅写 revision 变化的画布，`UPDATE ... WHERE id = ? AND revision = ?`；新行 INSERT，任一冲突整批回滚并抛 `CanvasCasConflictError`。`CanvasStore` 捕获后重新加载权威快照并返回 `CANVAS_REVISION_CONFLICT`，失败方本地改动不会覆盖赢家。
-- 每个画布 RPC 在 `dispatchCanvas` 分发前调用 `syncFromPersistence()`：按 revision 采纳其他进程更高版本，丢弃外部删除的行；同步失败的瞬时错误保留内存状态。
-- 两个真实 DSH 进程共享同一 SQLite：B 写入 r5，A 随后 `get` 看到 r5；A 用 r4 写入被拒（`CANVAS_REVISION_CONFLICT`），用 r5 重试成功到 r6；A 新建的画布对 B 可见。
-- 边界：JSON 文件后端仍为单进程；SQLite 已能检测跨进程写冲突，但没有推送通知，客户端仍靠 5 秒轮询。测试：Heimdall 190，八仓库合计 350。
+**M23-E — Real-time change push (completed)**
 
-**M23-C — 存储迁移、备份与多进程评估（已完成）**
+- Heimdall adds a read-only long poll `canvas.watch({canvasId, since, timeoutMs?})`: local writes wake waiters immediately through `#emit`; external revisions are detected by the server every 1 second via `syncFromPersistence`; a revision change returns `{changed:true, revision, state, stage, updatedAt}`, and a timeout returns `changed:false`. It does not write a revision or emit events; on plugin unload, `dispose()` clears timers and wakes waiters.
+- The canvas client replaces the 5-second polling with `canvas.watch`: after receiving a change it fetches `canvas.get` and refreshes the workspace and the canvas list; after a disconnect it retries in 2 seconds, and unmounting aborts the request.
+- Installed-state verification: the browser stayed on r6, another session ran `revise` to r7, and within 111 ms the page updated and showed "Synced to r7", with no console errors.
+- Boundary: long polling is still based on HTTP requests, not WebSocket/SSE; multi-process changes on a single server rely on 1-second polling detection and can later be upgraded to change-set subscriptions. Tests: Heimdall 191, eight repositories total 351.
 
-- `dsh-hermod-heimdall/scripts/migrate-store.mjs`：把 `hermod-canvases@1` JSON 导入 SQLite；`--dry-run` 只报告，目标非空需 `--force`，非法条目跳过并列出，写入后逐画布比对 revision/契约/历史，源 JSON 不修改。
-- `backup-store.mjs`：`VACUUM INTO` 一致性备份并读回校验；目标存在需 `--force`；不联网、不上传。
-- SQLite `save` 改为只 upsert、不删除未见画布（避免多进程互相清行）；`replaceAll` 仅供迁移。
-- ADR 0001 补充多进程评估：当前同一画布跨进程为最后写入者获胜；候选方案为按行 CAS、变更集订阅与外部数据库，M23-D 优先按行 CAS。
-- 验证：JSON 2 画布迁移 `verified=true`，重复迁移返回 `STORE_TARGET_NOT_EMPTY`；在线 SQLite 库备份 1 画布/16,384 B 并读回一致。测试：Heimdall 186，八仓库合计 346。
+**M23-D — Per-row CAS and multi-process write coordination (completed)**
 
-**M23-B — 单身份共享与多客户端同步（已完成）**
+- SQLite saves now use per-row CAS: only canvases whose revision changed are written, with `UPDATE ... WHERE id = ? AND revision = ?`; new rows are INSERTed, and any conflict rolls back the entire batch and throws `CanvasCasConflictError`. `CanvasStore` catches it, reloads the authoritative snapshot and returns `CANVAS_REVISION_CONFLICT`; the loser's local changes never overwrite the winner.
+- Every canvas RPC calls `syncFromPersistence()` before dispatch in `dispatchCanvas`: higher revisions from other processes are adopted by revision, and externally deleted rows are discarded; transient read failures keep the in-memory state.
+- Two real DSH processes shared the same SQLite: B wrote r5, then A's `get` saw r5; A's write with r4 was rejected (`CANVAS_REVISION_CONFLICT`), and a retry with r5 succeeded to r6; a canvas created by A was visible to B.
+- Boundary: the JSON file backend remains single-process; SQLite can now detect cross-process write conflicts, but there is no push notification, so clients still rely on 5-second polling. Tests: Heimdall 190, eight repositories total 350.
 
-- 平台事实：DSH 0.2.2-rc.5 的 `Principal` 只有 `owner`，无法区分具体成员；按负责人决定先做单身份共享，所有持有 DSH token 的浏览器共享同一 SQLite 画布，actor/成员权限留待后续。
-- 画布每 5 秒轮询只读 `canvas.list`（页面隐藏时暂停），发现当前画布 revision 变化后拉取 `canvas.get` 并自动重载；workspace 依赖 canvas revision 自动刷新，提示「检测到其他会话更新，已同步到 rN」。
-- 轮询为 best-effort：请求失败保留本地快照；本地写操作后的 revision 通过 ref 同步，避免把自身更新误判为其他会话。
-- 安装态验证：浏览器停留在 r2，另一会话 `revise` 到 r3，7 秒内页面自动更新为 r3 且出现同步提示，无控制台错误。
-- 测试：Canvas 42（新增轮询同步用例），八仓库合计 338。
+**M23-C — Store migration, backup and multi-process evaluation (completed)**
 
-**M23-A — 共享画布存储骨架（SQLite，已完成）**
+- `dsh-hermod-heimdall/scripts/migrate-store.mjs`: imports the `hermod-canvases@1` JSON into SQLite; `--dry-run` only reports, a non-empty target requires `--force`, invalid entries are skipped and listed, and after writing each canvas is compared by revision/contract/history, with the source JSON left unmodified.
+- `backup-store.mjs`: `VACUUM INTO` consistent backup with read-back verification; an existing target requires `--force`; no network access, no uploads.
+- SQLite `save` now only upserts and does not delete unseen canvases (avoiding multiple processes wiping each other's rows); `replaceAll` is for migration only.
+- ADR 0001 adds the multi-process evaluation: currently the same canvas across processes is last-writer-wins; candidate approaches are per-row CAS, change-set subscriptions and an external database, with M23-D prioritizing per-row CAS.
+- Verification: migrating 2 JSON canvases gave `verified=true`, and a repeated migration returned `STORE_TARGET_NOT_EMPTY`; backup of a live SQLite database preserved 1 canvas/16,384 B and read back consistently. Tests: Heimdall 186, eight repositories total 346.
 
-- 决策记录在 `docs/adr/0001-shared-canvas-sqlite.md`：SQLite + `node:sqlite`，单服务器进程假设，revision CAS 保留在内存，多进程写协调列为后续工作。
-- Heimdall 新增可插拔 `CanvasPersistence` 接口；`CanvasStore` 的 CAS/状态机不变，JSON 文件后端保留原子写入与 `.bak`。
-- `SqliteCanvasPersistence`：`canvases(id, revision, state, stage, updated_at, snapshot)`，WAL、`synchronous=NORMAL`、`busy_timeout=5000`，每次变更一个 `BEGIN IMMEDIATE` 事务；非法行跳过并告警，损坏数据库抛 `CANVAS_STORE_INVALID` 并由插件降级为内存模式。
-- 配置 `canvasBackend: file | sqlite`（默认 `file`）与 `canvasDatabasePath`（默认 `$DSH_HOME/hermod-canvases.sqlite`）；诊断包 `runtime.storePath` 反映当前后端。
-- 安装态验证：SQLite profile 创建画布并 `revise`（r1→r2），表中 1 行；重启 DSH 后恢复画布、`note` 与 3 条历史。测试：Heimdall 178（新增 6 个 SQLite 用例），八仓库合计 337。
+**M23-B — Single-identity sharing and multi-client sync (completed)**
 
-**M22-C — 固件验收脚本（已完成）**
+- Platform fact: DSH 0.2.2-rc.5's `Principal` only has `owner`, so individual members cannot be distinguished; per the owner's decision, single-identity sharing comes first: every browser holding a DSH token shares the same SQLite canvases, while actor/member permissions are left for later.
+- The canvas polls the read-only `canvas.list` every 5 seconds (paused while the page is hidden); when the current canvas's revision changes it fetches `canvas.get` and reloads automatically; the workspace refreshes automatically with the canvas revision and shows "Detected an update from another session, synced to rN".
+- Polling is best-effort: failed requests keep the local snapshot; the revision after a local write is synced through a ref, so the client's own updates are not mistaken for those of another session.
+- Installed-state verification: the browser stayed on r2, another session ran `revise` to r3, and within 7 seconds the page updated automatically to r3 and showed a sync notice, with no console errors.
+- Tests: Canvas 42 (new polling-sync cases), eight repositories total 338.
 
-- Bundle 新增 `scripts/acceptance.mjs`（`npm run acceptance`）：校验 `hermod.firmware.json` 的 language/target/entry/sources、相对路径安全与源文件存在性；可选读取 Brokkr 构建结果（`passed`、产物非空、路径存在、声明字节数一致，输出 SHA-256）与 Heimdall `firmware.check` 报告（`pinCheck` 无 mismatched/missing、`mcuRef` 一致）。
-- 输出确定性 JSON（`hermod-acceptance@0.1.0`，`generatedAt` 可注入）与人类可读 PASS/FAIL 行；失败退出码 1，缺省输入只给出 warning。`validate-bundle` 将 acceptance 纳入脚本打包门禁。
-- 验证：冷启动示例输出 3 项 PASS 与「未提供构建结果」warning；对 `/tmp/brokkr-native` 的真实 Brokkr 构建结果（`program` 33,432 B）验收通过并输出 SHA-256；单元测试覆盖缺失 manifest、越界路径、缺失源文件、构建失败、产物缺失/字节不符、引脚不一致与 mcuRef 冲突。
-- 测试：Bundle 20，八仓库合计 331。
+**M23-A — Shared canvas store skeleton (SQLite, completed)**
 
-**M21-F — 知识飞轮度量可视化（已完成）**
+- The decision is recorded in `docs/adr/0001-shared-canvas-sqlite.md`: SQLite + `node:sqlite`, single server process assumption, revision CAS kept in memory, multi-process write coordination listed as follow-up work.
+- Heimdall adds a pluggable `CanvasPersistence` interface; `CanvasStore`'s CAS/state machine is unchanged, and the JSON file backend keeps atomic writes and `.bak`.
+- `SqliteCanvasPersistence`: `canvases(id, revision, state, stage, updated_at, snapshot)`, WAL, `synchronous=NORMAL`, `busy_timeout=5000`, one `BEGIN IMMEDIATE` transaction per change; invalid rows are skipped with a warning, and a corrupt database throws `CANVAS_STORE_INVALID` and the plugin falls back to in-memory mode.
+- Configuration `canvasBackend: file | sqlite` (default `file`) and `canvasDatabasePath` (default `$DSH_HOME/hermod-canvases.sqlite`); the diagnostics bundle's `runtime.storePath` reflects the current backend.
+- Installed-state verification: a SQLite profile created a canvas and ran `revise` (r1→r2), with 1 row in the table; after restarting DSH the canvas, `note` and 3 history entries were restored. Tests: Heimdall 178 (6 new SQLite cases), eight repositories total 337.
 
-- Heimdall 新增只读端点 `knowledge.metrics`：调用 Mimir 的 `recommendationStats`（`hermod-recommendation-stats@0.1.0`），返回总量/分档/目标/偏离/过期/分歧统计并做 JSON 归一化；Mimir 缺失或度量失败返回 `CANVAS_KNOWLEDGE_UNAVAILABLE`。不写 revision、不发事件、不读取画布。
-- 画布顶部新增「知识飞轮」按钮与只读面板：采纳率、采纳/偏离数、过期与分歧目标、S/A 分档统计、按目标统计（含 `ageDays`/`stale`/`divergent`）与最近偏离列表；明确标注「只读，不参与推荐」。刷新重新拉取，收起隐藏。
-- 安装态真实 DSH：`knowledge.metrics` 返回推荐 1 / 采纳 1（S 档 1/1，`sourcing · components`），调用前后 revision 1→1；UI 显示 `100%` 采纳率与目标明细，无控制台错误。
-- 测试：Heimdall 172、Canvas 41，八仓库合计 326。
+**M22-C — Firmware acceptance script (completed)**
 
-**M22-B — 固件门禁集成（已完成）**
+- The Bundle adds `scripts/acceptance.mjs` (`npm run acceptance`): validates the language/target/entry/sources of `hermod.firmware.json`, relative-path safety and source-file existence; optionally reads a Brokkr build result (`passed`, non-empty artifacts, existing paths, matching declared byte counts, outputting SHA-256) and the Heimdall `firmware.check` report (`pinCheck` has no mismatched/missing, `mcuRef` consistent).
+- Outputs deterministic JSON (`hermod-acceptance@0.1.0`, `generatedAt` injectable) and human-readable PASS/FAIL lines; failure exits with code 1, and missing inputs only produce warnings. `validate-bundle` includes acceptance in the script packaging gate.
+- Verification: the cold-start example output 3 PASS items and a "build result not provided" warning; acceptance passed for a real Brokkr build result on `/tmp/brokkr-native` (`program` 33,432 B) and output its SHA-256; unit tests cover a missing manifest, out-of-bounds paths, missing source files, build failure, missing/mismatched-byte artifacts, inconsistent pins and mcuRef conflicts.
+- Tests: Bundle 20, eight repositories total 331.
 
-- Heimdall `debug` 阶段新增证据规则 `brokkr`/`firmware`：契约提供 `firmwarePath` 时必检（`requiredWhenPresent`），清单/引脚检查通过后再按可选 `firmwareBuild`（`projectDir`/`environment`/`clean`/`timeoutSeconds`/`pioPath`）调用 Brokkr 构建；缺 PlatformIO 返回 `PIO_MISSING`，没有构建配置时 `buildSkipped` 注明原因。
-- 新增 `firmware.build` 端点：读取契约 `firmwarePath` 与合并后的构建配置，通过 `hermodFirmware` 执行 `brokkr_firmware_build`，把 `firmwareCheck`、`firmwareBuildResult` 与构建配置在一次 CAS 中写回契约（Draft 打回 + `revised` 事件）；服务缺失返回 `CANVAS_FIRMWARE_UNAVAILABLE`，不静默放行。
-- 工作区固件产物状态由检查与构建结果派生：检查失败或构建失败为 `failed`，检查通过且无构建记录为 `ready`，构建通过为 `ready`；下一动作新增「运行固件检查 / 运行固件构建 / 修复并重新构建固件」。
-- 画布固件面板新增构建环境、`clean` 与「运行固件构建」，展示 `BUILD PASS`/`BUILD FAIL`、完成时间、`library_version`、产物与错误码。
-- 真实 DSH：`native` 工程构建通过（`program` 33,432 B），debug 门禁 `brokkr` 证据通过并推进 `Proposed`，workspace 固件产物 `ready`；未声明环境返回 `ENVIRONMENT_NOT_FOUND`、门禁阻断并生成 Critical 热点。
-- 测试：Heimdall 170、Canvas 40，其余仓库不变，八仓库合计 323。
+**M21-F — Knowledge flywheel metrics visualization (completed)**
 
-**M22-A — 固件执行器 Brokkr 与 PlatformIO（已完成）**
+- Heimdall adds the read-only endpoint `knowledge.metrics`: it calls Mimir's `recommendationStats` (`hermod-recommendation-stats@0.1.0`) and returns total/tier/target/divergence/stale/disagreement statistics with JSON normalization; when Mimir is missing or the metrics call fails it returns `CANVAS_KNOWLEDGE_UNAVAILABLE`. It does not write a revision, emit events, or read the canvas.
+- The top of the canvas adds a "Knowledge flywheel" button and a read-only panel: adoption rate, adopted/divergent counts, stale and divergent targets, S/A tier statistics, per-target statistics (including `ageDays`/`stale`/`divergent`) and a list of recent divergences; it is explicitly labeled "read-only, not used in recommendations". Refresh refetches; collapse hides it.
+- Installed-state real DSH: `knowledge.metrics` returned 1 recommendation / 1 adoption (S tier 1/1, `sourcing · components`), and the revision stayed 1→1 before and after the call; the UI showed a `100%` adoption rate and target details, with no console errors.
+- Tests: Heimdall 172, Canvas 41, eight repositories total 326.
 
-- 新增第九个仓库 `dsh-hermod-brokkr`（固件执行器）：Node 只负责插件生命周期、参数校验与子进程 I/O，PlatformIO 调用与证据解析在 `scripts/*.py`；服务键 `hermodFirmware`，结果经 `hermod/executor-result`（`executor: "brokkr"`）回流 Kvasir。
-- `brokkr_platformio_probe`：按 显式 `pioPath` → 插件配置 `platformIoPath` → `PLATFORMIO_PATH` → 仓库 `.venv` → `~/.platformio/penv` → PATH 的顺序定位 PlatformIO；显式路径不存在时直接返回 `PIO_MISSING`，不回退。
-- `brokkr_firmware_build`：校验 `projectDir`/`platformio.ini`/`[env:*]` 与超时后，以 argv 列表执行 `pio run`（可选先 `-t clean`），禁用进度条与遥测，超时结束整个进程组；返回退出码、耗时、错误行、输出尾部与 `.pio/build/<env>` 固件产物（`firmware.bin/elf/hex`、`program`）。错误码 `PIO_MISSING` / `PROJECT_NOT_FOUND` / `CONFIG_MISSING` / `ENVIRONMENT_NOT_FOUND` / `INVALID_BUILD_INPUT` / `FIRMWARE_BUILD_FAILED` / `BUILD_TIMEOUT`。
-- 本机在仓库 `.venv` 安装 PlatformIO Core 6.2.0（Python 3.14.7）；最小 `native` 工程 `pio run -e native` 13.0 s 通过，产物 `program` 33,432 B。安装态（profile tarball）再次通过探针与构建，产物一致。
-- Bundle `cordis.patch.yml` 挂载 `hermod-brokkr`，依赖为 `^0.1.0`；`install-beta` 的包列表与 doctor 新增 PlatformIO 探测（缺失仅 warn，附平台修复命令）；CI 三平台矩阵，依赖 PlatformIO 的真实构建默认跳过。
-- 测试：Brokkr 15、Bundle 15；Kvasir 为 `PIO_MISSING`/`FIRMWARE_BUILD_FAILED` 等新增确定性对策。
+**M22-B — Firmware gate integration (completed)**
 
-**M21-E — 知识飞轮度量（已完成）**
+- Heimdall's `debug` stage adds evidence rules `brokkr`/`firmware`: when the contract provides `firmwarePath` it is always checked (`requiredWhenPresent`); after the manifest/pin checks pass, Brokkr builds according to the optional `firmwareBuild` (`projectDir`/`environment`/`clean`/`timeoutSeconds`/`pioPath`); missing PlatformIO returns `PIO_MISSING`, and when there is no build configuration `buildSkipped` states the reason.
+- New endpoint `firmware.build`: reads the contract's `firmwarePath` and the merged build configuration, runs `brokkr_firmware_build` through `hermodFirmware`, and writes `firmwareCheck`, `firmwareBuildResult` and the build configuration back to the contract in a single CAS (reverted to Draft + `revised` event); a missing service returns `CANVAS_FIRMWARE_UNAVAILABLE` and never passes silently.
+- The workspace firmware artifact status is derived from the check and build results: check failure or build failure is `failed`, check passed with no build record is `ready`, and build passed is `ready`; new next actions are "Run firmware check / Run firmware build / Fix and rebuild firmware".
+- The canvas firmware panel adds the build environment, `clean` and "Run firmware build", showing `BUILD PASS`/`BUILD FAIL`, completion time, `library_version`, artifacts and error codes.
+- Real DSH: the `native` project built successfully (`program` 33,432 B), the debug gate's `brokkr` evidence passed and advanced to `Proposed`, and the workspace firmware artifact was `ready`; an undeclared environment returned `ENVIRONMENT_NOT_FOUND`, the gate blocked and generated a Critical hotspot.
+- Tests: Heimdall 170, Canvas 40, other repositories unchanged, eight repositories total 323.
 
-- Kvasir 的 `decision-resolved` 留痕在决策节点带推荐时写入 `recommendedOptionId` 与 `recommendationTier`，其余留痕结构不变。
-- Mimir 新增纯函数 `computeRecommendationStats` 与工具 `mimir_recommendation_stats`：仅统计同时记录推荐与实际选择的决策留痕，返回总采纳/偏离与比率、按分档（S/A）、按目标（stage/field/code）的采纳率、`divergent`（同一目标出现多种选择）、`ageDays`/`stale`（默认 30 天，`now` 可注入）以及最近偏离列表。版本 `hermod-recommendation-stats@0.1.0`，只读、确定性。
-- Heimdall 诊断包新增 `extras.recommendationStats`：Mimir 可用时内联同一度量，缺失时返回 `null`，不影响诊断导出。
-- 真实 DSH：sourcing 门禁为 `components` 生成 `manual_supply` 推荐（S 档），按推荐解答后 Kvasir 落盘含 `refs.recommendedOptionId`/`recommendationTier` 的记录；安装态 Mimir 计算 1/1 采纳（`adoptionRate=1`），`canvas.diagnostics` 的 extras 同步包含该度量。
-- 测试：Kvasir 12、Mimir 22、Heimdall 165。
+**M22-A — Firmware executor Brokkr and PlatformIO (completed)**
 
-**M21-C/D — 机械公差与电源直流分析（已完成）**
+- A ninth repository, `dsh-hermod-brokkr` (firmware executor), is added: Node only handles plugin lifecycle, parameter validation and subprocess I/O, while PlatformIO invocation and evidence parsing live in `scripts/*.py`; service key `hermodFirmware`, results flow back to Kvasir through `hermod/executor-result` (`executor: "brokkr"`).
+- `brokkr_platformio_probe`: locates PlatformIO in the order explicit `pioPath` → plugin config `platformIoPath` → `PLATFORMIO_PATH` → repository `.venv` → `~/.platformio/penv` → PATH; when an explicit path does not exist it returns `PIO_MISSING` directly without fallback.
+- `brokkr_firmware_build`: after validating `projectDir`/`platformio.ini`/`[env:*]` and the timeout, runs `pio run` as an argv list (optionally `-t clean` first), disables progress bars and telemetry, and kills the whole process group on timeout; returns exit code, duration, error lines, output tail and `.pio/build/<env>` firmware artifacts (`firmware.bin/elf/hex`, `program`). Error codes `PIO_MISSING` / `PROJECT_NOT_FOUND` / `CONFIG_MISSING` / `ENVIRONMENT_NOT_FOUND` / `INVALID_BUILD_INPUT` / `FIRMWARE_BUILD_FAILED` / `BUILD_TIMEOUT`.
+- Locally, PlatformIO Core 6.2.0 (Python 3.14.7) was installed into the repository `.venv`; the minimal `native` project `pio run -e native` passed in 13.0 s, with the `program` artifact 33,432 B. Installed state (profile tarball) passed the probe and build again with identical artifacts.
+- The Bundle `cordis.patch.yml` mounts `hermod-brokkr` with dependency `^0.1.0`; `install-beta`'s package list and doctor add PlatformIO probing (missing is only a warning, with platform-specific fix commands); CI uses a three-platform matrix, and real builds that depend on PlatformIO are skipped by default.
+- Tests: Brokkr 15, Bundle 15; Kvasir adds deterministic countermeasures for `PIO_MISSING`/`FIRMWARE_BUILD_FAILED` and others.
 
-- Magni 新增 `magni_tolerance_check`（`scripts/tolerance_check.py`）：线性尺寸链最坏情况区间作为验收条件，RSS 区间作参考；输出逐尺寸公差占比与余量。失败码 `TOLERANCE_STACK_EXCEEDS_REQUIREMENT` / `INVALID_TOLERANCE`，置信度 high，无需 CAD。
-- Thor 新增 `thor_dc_analysis`（`scripts/dc_analysis.py`）：每个电源轨按串联电阻与并联负载做集总直流分析，检查压降、逐负载电压窗口与电流预算；错误码 `RAIL_OVERCURRENT` / `LOAD_UNDERVOLTAGE` / `LOAD_OVERVOLTAGE` / `RAIL_COLLAPSE` / `INVALID_POWER_DC`，明确标注不覆盖瞬态/AC/SPICE。
-- Heimdall 证据规则新增 `requiredWhenPresent`：契约提供 `mechanicalTolerance` / `powerDc` 时检查失败即阻断（`executor_failed` + `Critical` 热点），未提供则跳过；`EVIDENCE_CHECKS` 增加 `tolerance` 与 `dc`，worker 映射到对应服务方法。workspace 把 `dc` 证据挂到「供电与能源」域（无该域时回退产品根），`tolerance` 随 STEP 产物与机械卡展示。
-- 真实 DSH：公差超差阻断（worst case [4.1,5.1] vs 需求 [4.5,4.9]），修正后通过并推进 `Proposed`；DC 通过（5 V、0.3 A、15 mΩ → 4.985 V），将 `maxCurrent` 降到 0.2 A 后 `RAIL_OVERCURRENT` 阻断并生成 `Critical` 热点。画布 STEP 证据卡显示两项检查，供电域证据卡显示 `thor_dc_analysis` FAIL，无控制台错误。
-- 同时修复：编译后 `dcAnalysis` 分支的 Promise 未 `await` 导致 `invalid evidence envelope`（改为显式 if/else）。
-- 测试：Heimdall 165、Thor 33、Magni 16，七仓库合计 299；无持久化 Schema 迁移（契约字段与证据词汇为增量）。
+**M21-E — Knowledge flywheel metrics (completed)**
 
-**M19-J — Windows 实机回归与 npm 发布准备（准备完成；未运行 / 未发布）**
+- Kvasir's `decision-resolved` traces now write `recommendedOptionId` and `recommendationTier` when the decision node carries a recommendation; the rest of the trace structure is unchanged.
+- Mimir adds the pure function `computeRecommendationStats` and the tool `mimir_recommendation_stats`: it only counts decision traces that record both the recommendation and the actual choice, returning total adoption/divergence and rates, adoption rate by tier (S/A) and by target (stage/field/code), `divergent` (multiple choices for the same target), `ageDays`/`stale` (30 days by default, `now` injectable) and a list of recent divergences. Version `hermod-recommendation-stats@0.1.0`, read-only and deterministic.
+- The Heimdall diagnostics bundle adds `extras.recommendationStats`: the same metric is inlined when Mimir is available and `null` when missing, without affecting the diagnostics export.
+- Real DSH: the sourcing gate generated a `manual_supply` recommendation for `components` (S tier); after answering per the recommendation, Kvasir persisted a record containing `refs.recommendedOptionId`/`recommendationTier`; in installed state Mimir computed 1/1 adoption (`adoptionRate=1`), and `canvas.diagnostics`'s extras contained the same metric.
+- Tests: Kvasir 12, Mimir 22, Heimdall 165.
 
-- 新增跨平台 `scripts/toolchain-smoke.mjs`：探测 Node / Python / `kicad-cli` / CadQuery，调用 Thor `export_step.py`、`export_bom.py` 与 Magni `step_geometry.py` 做真实 KiCad/CadQuery 冒烟，最后运行 `doctor --json`；结果可写 JSON 制品。macOS 实机通过：KiCad 10.0.8、CadQuery 2.8.0、STEP 8894 B、BOM 2 行、BRep 加载通过、doctor 无 FAIL。
-- 新增 `dsh-hermod/.github/workflows/windows-real-toolchain.yml`：仅 `workflow_dispatch`，检出七个仓库，在 `windows-latest` 安装 Chocolatey KiCad、Python 3.12 + CadQuery 2.8 与 DSH CLI，运行全部仓库套件与同一冒烟脚本。本轮**未提交、未推送、未触发**，Windows 实机结果仍待授权后产生。
-- 七个包（Bundle + 六插件）补充 Apache-2.0 `LICENSE` 与 `package.json` `license` 字段；`npm pack` 自动包含 `LICENSE`。
-- npm 发布前检查：7 个包名在 npmjs 均可用（HTTP 404）；`npm publish --dry-run --access public` 七个仓库全部通过（`latest`、public），依赖顺序 `thor → magni → mimir → kvasir → canvas → heimdall → bundle`。检查中发现并修复打包卫生问题：Thor tarball 曾带入 11 个本地 `scripts/__pycache__/*.pyc`（Thor/Magni 的 `files[]` 改为精确包含 `scripts/*.py`，因为 `files` 白名单下的目录不受 `.npmignore` 过滤），冒烟脚本改为在临时副本上读取示例板，避免 `kicad-cli` 生成 `.kicad_prl` 进入 Bundle 制品。本机未登录 npm，**未实际发布**。
-- 测试：Bundle 15、Heimdall 163、Canvas 40，七仓库合计 295；`npm run validate` 无错误。
+**M21-C/D — Mechanical tolerance and power DC analysis (completed)**
 
-**M20-D — 跨画布选型回放（已完成）**
+- Magni adds `magni_tolerance_check` (`scripts/tolerance_check.py`): the worst-case interval of a linear dimension chain is the acceptance criterion, and the RSS interval is for reference; it outputs each dimension's tolerance share and margin. Failure codes `TOLERANCE_STACK_EXCEEDS_REQUIREMENT` / `INVALID_TOLERANCE`, high confidence, no CAD required.
+- Thor adds `thor_dc_analysis` (`scripts/dc_analysis.py`): lumped DC analysis per power rail with series resistance and parallel loads, checking voltage drop, per-load voltage windows and current budget; error codes `RAIL_OVERCURRENT` / `LOAD_UNDERVOLTAGE` / `LOAD_OVERVOLTAGE` / `RAIL_COLLAPSE` / `INVALID_POWER_DC`, explicitly noted as not covering transients/AC/SPICE.
+- Heimdall's evidence rules add `requiredWhenPresent`: when the contract provides `mechanicalTolerance` / `powerDc`, a failed check blocks (`executor_failed` + `Critical` hotspot), and when absent it is skipped; `EVIDENCE_CHECKS` adds `tolerance` and `dc`, with workers mapped to the corresponding service methods. The workspace attaches `dc` evidence to the "Power and energy" domain (falling back to the product root when that domain is absent), and `tolerance` is shown with the STEP artifact and mechanical cards.
+- Real DSH: the out-of-tolerance stack blocked (worst case [4.1,5.1] vs requirement [4.5,4.9]), and passed after correction, advancing to `Proposed`; DC passed (5 V, 0.3 A, 15 mΩ → 4.985 V), and lowering `maxCurrent` to 0.2 A blocked with `RAIL_OVERCURRENT` and generated a `Critical` hotspot. The canvas STEP evidence card showed both checks, the power-domain evidence card showed `thor_dc_analysis` FAIL, with no console errors.
+- Also fixed: after compilation the `dcAnalysis` branch's Promise was not `await`ed, causing `invalid evidence envelope` (changed to an explicit if/else).
+- Tests: Heimdall 165, Thor 33, Magni 16, seven repositories total 299; no persistence Schema migration (contract fields and evidence vocabulary are incremental).
 
-- Heimdall 新增只读 `selection.reviews.replay.plan`：按 `标题 + 选型类型` 对齐源/目标画布，逐卡返回 `copy` / `skip` 及原因——目标主选型锁定、选型类型不一致、源选型属性/端口快照不满足目标 `selectionConstraints`、已与源画布一致、目标缺卡。计划只读，不写 revision。
-- 新增 `selection.reviews.replay.apply`：在目标画布 CAS 下一次性复制所有可回放卡片的主选型（保留源锁定状态、刷新 `boundAt` 与来源说明）与替代料，并追加 `choice:'sync'` 的 `selectionReviews` 留痕（`decisionId=sync:<sourceCanvasId>:<sourceCardId>`）；全部跳过时不写 revision，不复制源历史。
-- 画布「复核对比」新增「预览回放」：展示逐卡计划与跳过原因，支持「回放到此卡」与「回放全部」，应用后自动刷新对比。
-- 真实 DSH：目标主控单元 RP2040 → 源 ESP32-S3（revision 4→5、替代料 RP2040、`sync` 留痕、workspace 可见）；再次预览「已与源画布一致」且不写 revision；锁定与 `package=QFN-56` 约束分别返回跳过原因；UI 提示「已从对比画布回放 1 张卡片的选型」，无控制台错误。
-- 测试：Heimdall 163、Canvas 40，七仓库合计 295；无持久化 Schema 迁移。
+**M19-J — Windows real-machine regression and npm release preparation (preparation complete; not run / not published)**
 
-**M20-C — 批量撤销与跨画布复核对比（已完成）**
+- New cross-platform `scripts/toolchain-smoke.mjs`: probes Node / Python / `kicad-cli` / CadQuery, calls Thor `export_step.py`, `export_bom.py` and Magni `step_geometry.py` for a real KiCad/CadQuery smoke test, and finally runs `doctor --json`; results can be written as a JSON artifact. Passed on a real macOS machine: KiCad 10.0.8, CadQuery 2.8.0, STEP 8894 B, BOM 2 rows, BRep load passed, doctor with no FAIL.
+- New `dsh-hermod/.github/workflows/windows-real-toolchain.yml`: `workflow_dispatch` only, checks out seven repositories, installs Chocolatey KiCad, Python 3.12 + CadQuery 2.8 and the DSH CLI on `windows-latest`, and runs all repository suites plus the same smoke script. This round it was **not committed, not pushed, not triggered**; Windows real-machine results remain pending authorization.
+- The seven packages (Bundle + six plugins) add the Apache-2.0 `LICENSE` and the `license` field in `package.json`; `npm pack` includes `LICENSE` automatically.
+- Pre-npm-release checks: all 7 package names are available on npmjs (HTTP 404); `npm publish --dry-run --access public` passed in all seven repositories (`latest`, public), with dependency order `thor → magni → mimir → kvasir → canvas → heimdall → bundle`. The checks found and fixed packaging hygiene issues: the Thor tarball had been carrying 11 local `scripts/__pycache__/*.pyc` files (Thor/Magni `files[]` now precisely include `scripts/*.py`, because directories under a `files` whitelist are not filtered by `.npmignore`), and the smoke script now reads the example board on a temporary copy, preventing `kicad-cli` from generating a `.kicad_prl` that enters the Bundle artifact. This machine is not logged in to npm, so nothing was **actually published**.
+- Tests: Bundle 15, Heimdall 163, Canvas 40, seven repositories total 295; `npm run validate` has no errors.
 
-- Heimdall 新增 `selection.review.undo.batch`：显式 `cardIds` 时先统一校验，任一卡片锁定、主选型已变化或原主选型不再是替代料即整批拒绝；未指定时只处理仍可撤销的卡片，并在 `skipped[]` 返回跳过原因。
-- 新增只读 `selection.reviews.compare`：按 `标题 + 选型类型` 对齐多个画布，返回 `selection` / `history` / `missing` 三类差异；不写 revision、不发事件。
-- 画布 Dock 新增「可撤销切换 / 撤销全部切换」，顶部工作区栏新增「复核对比」面板（选择另一画布、展示各画布 MPN 与最近复核）。
-- 真实 DSH：两卡切换后批量撤销 `undone=2`、`skipped=[]`，均恢复 ESP32-S3 并追加 undo；对比返回主控单元 `selection` 与通信接口 `missing` 两处差异，UI 正常，无控制台错误。
-- 测试：Heimdall 160、Canvas 39，七仓库合计 291；无持久化 Schema 迁移。
+**M20-D — Cross-canvas selection replay (completed)**
 
-**M20-B — 复核批量、撤销与历史（已完成）**
+- Heimdall adds the read-only `selection.reviews.replay.plan`: aligns source/target canvases by `title + selection type`, returning per card `copy` / `skip` and the reason — target primary selection locked, selection type mismatch, source selection attributes/port snapshot not satisfying the target's `selectionConstraints`, already consistent with the source canvas, target card missing. The plan is read-only and writes no revision.
+- New `selection.reviews.replay.apply`: under the target canvas's CAS, copies in one pass the primary selections of all replayable cards (preserving source lock state, refreshing `boundAt` and the provenance note) and their alternates, and appends a `selectionReviews` trace with `choice:'sync'` (`decisionId=sync:<sourceCanvasId>:<sourceCardId>`); when everything is skipped it writes no revision and copies no source history.
+- The canvas "Review comparison" adds "Preview replay": it shows the per-card plan and skip reasons, supports "Replay to this card" and "Replay all", and refreshes the comparison automatically after applying.
+- Real DSH: target main control unit RP2040 → source ESP32-S3 (revision 4→5, RP2040 as alternate, `sync` trace, visible in workspace); previewing again showed "already consistent with the source canvas" and wrote no revision; locking and the `package=QFN-56` constraint returned skip reasons respectively; the UI showed "Replayed selections for 1 card from the comparison canvas", with no console errors.
+- Tests: Heimdall 163, Canvas 40, seven repositories total 295; no persistence Schema migration.
 
-- Heimdall 新增 `selection.reviews`（逐卡历史、待处理节点、可撤销切换）、`selection.review.batch`（仅 keep/defer，switch 逐卡处理）与 `selection.review.undo`（仅撤销最近一次仍对应当前主选型的切换，要求已解锁并复用替代料晋升的硬约束复检）。
-- 撤销写入 `choice:'undo'` 与 `undoesDecisionId`；`keep`/`switch`/`undo` 在没有未决复核时清除该卡的暂缓/自由方案 Warning 热点。workspace 节点新增只读 `selectionReviews[]`，画布选型面板展示历史与撤销，Dock 提供「全部保留 / 全部暂缓」。
-- 真实 DSH：两卡待复核批量暂缓后 `pendingCount=0`、2 条 defer、2 个 Warning 热点；切换后 UI 撤销恢复 ESP32-S3、RP2040 回到替代料并追加 undo 记录，无控制台错误。
-- 测试：Heimdall 158、Canvas 37，七仓库合计 287；无持久化 Schema 迁移。
+**M20-C — Batch undo and cross-canvas review comparison (completed)**
 
-**M20-A — 升级后选型复核闭环（已完成）**
+- Heimdall adds `selection.review.undo.batch`: with explicit `cardIds` it validates all first, and rejects the whole batch if any card is locked, its primary selection has changed, or the original primary selection is no longer an alternate; without explicit IDs it only processes still-undoable cards and returns the skip reasons in `skipped[]`.
+- New read-only `selection.reviews.compare`: aligns multiple canvases by `title + selection type` and returns three kinds of differences, `selection` / `history` / `missing`; it writes no revision and emits no events.
+- The canvas Dock adds "Undoable switches / Undo all switches", and the top workspace bar adds a "Review comparison" panel (choose another canvas, showing each canvas's MPN and latest review).
+- Real DSH: after switching two cards, batch undo returned `undone=2`, `skipped=[]`, both restored to ESP32-S3 and appended undo entries; the comparison returned two differences, main control unit `selection` and communication interface `missing`; the UI worked normally, with no console errors.
+- Tests: Heimdall 160, Canvas 39, seven repositories total 291; no persistence Schema migration.
 
-- 升级 apply 后，若卡片已有主选型与替代料，Heimdall 自动生成 `selection-review.<cardId>` 决策节点：`keep`、`switch:<mpn>`（主选型锁定时不提供）、`defer`。
-- 切换复用 `selection.alternate.promote` 的 Mimir 候选重取与卡片硬约束校验；不满足约束时在解答前拒绝，不会留下「已解答但未切换」的决策。
-- 结果写入卡片契约 `selectionReviews[]`；`defer` 或自由方案生成 `selection-review.<cardId>` Warning 热点。workspace 把复核节点挂到所属卡片并作为最高优先级决策动作；模型工具与画布 RPC 共用同一服务路径。
-- 真实 DSH：ESP32-S3→RP2040 切换 revision 13、原主选型回到替代料；另一画布 UI 点击暂缓后 `selectionReviews` 写入 `defer`、Warning 热点 +1，无控制台错误。
-- 测试：Heimdall 155、Canvas 35，七仓库合计 282；无持久化 Schema 迁移（复核使用普通决策节点与自由形态卡片契约，新增历史原因 `selection-reviewed`）。
+**M20-B — Review batch, undo and history (completed)**
 
-**M19-I — Linux 安装态回归与 Node 运行时门槛（已完成；Windows 待实机）**
+- Heimdall adds `selection.reviews` (per-card history, pending nodes, undoable switches), `selection.review.batch` (keep/defer only, switch handled card by card) and `selection.review.undo` (only undoes the latest switch that still matches the current primary selection, requires unlocked state, and reuses the alternate-promotion hard-constraint recheck).
+- Undo writes `choice:'undo'` and `undoesDecisionId`; `keep`/`switch`/`undo` clear the card's deferred/free-choice Warning hotspot when there is no pending review. Workspace nodes add read-only `selectionReviews[]`, the canvas selection panel shows history and undo, and the Dock offers "Keep all / Defer all".
+- Real DSH: after batch-deferring two pending reviews, `pendingCount=0`, 2 defer entries and 2 Warning hotspots; after a switch, UI undo restored ESP32-S3, put RP2040 back into alternates and appended an undo record, with no console errors.
+- Tests: Heimdall 158, Canvas 37, seven repositories total 287; no persistence Schema migration.
 
-- 发现并修复：`dsh@0.2.2-rc.5` 要求 **Node ≥ 24.9.0**，而 doctor/CI/文档仍按 Node 20/22。doctor 最低版本改为 24.9，七个 `package.json` 增加 `engines.node: ">=24.9.0"`，CI 与文档统一到 Node 24。
-- 全新 Ubuntu 24.04 arm64 环境：Node 24.23.0、pnpm 9.15.9、DSH 0.2.2-rc.5、KiCad 10.0.8、CadQuery 2.8.0；七个 tarball 经 `install-beta` 装入全新 profile，`--dump-config` 展开六个 Hermod 插件，`doctor` 为 `ready:true`。
-- 安装态真实 RPC：ERC + DRC 通过；Magni geometry 通过并返回 `cadquery=2.8.0`；制造包 4 Gerber、DFM 拼板 16 片、阻抗 53.5191 Ω、3591 B；交付清单 7 文件/4557 B；模拟报价 20 片 ¥3084.8/4 天；模拟下单 `SIM-…`；工程图 24 节点/51 边/12 个下一动作。
-- 测试：Bundle 新增 Node 24.9 门槛用例，共 272 个测试（Bundle 15）。
-- Windows 实机仍暂缓，由单元测试与 CI 矩阵覆盖。
+**M20-A — Post-upgrade selection review loop (completed)**
 
-**M19-H — Linux 实机回归（已完成；Windows 待实机）**
+- After an upgrade is applied, if the card already has a primary selection and alternates, Heimdall automatically generates a `selection-review.<cardId>` decision node: `keep`, `switch:<mpn>` (not offered when the primary selection is locked), `defer`.
+- Switching reuses `selection.alternate.promote`'s Mimir candidate refetch and card hard-constraint validation; when constraints are not met it is rejected before answering, never leaving an "answered but not switched" decision.
+- The result is written to the card contract's `selectionReviews[]`; `defer` or a free-form choice generates a `selection-review.<cardId>` Warning hotspot. The workspace attaches review nodes to their cards and treats them as the highest-priority decision action; the model tool and canvas RPC share the same service path.
+- Real DSH: ESP32-S3→RP2040 switch at revision 13, with the original primary selection returned to alternates; clicking defer in another canvas UI wrote `defer` to `selectionReviews` and added 1 Warning hotspot, with no console errors.
+- Tests: Heimdall 155, Canvas 35, seven repositories total 282; no persistence Schema migration (reviews use ordinary decision nodes and free-form card contracts, adding the history reason `selection-reviewed`).
 
-- 在 Ubuntu 24.04 arm64 容器中安装 Node 22.23.5、pnpm 9.15.9、Python 3.12.3、KiCad 10.0.8（官方 PPA）与 CadQuery 2.8.0（OCP 7.9.3.1），全部为本机真实安装。
-- Linux 安装态回归发现 `dsh@0.2.2-rc.5` 要求 **Node ≥ 24.9.0**；已把 doctor、CI 与文档的版本下限从 Node 20/22 修正为 24.9，并在七个 `package.json` 增加 `engines.node`。
-- 七个仓库 `install → typecheck → test → build` 全绿：Heimdall 146、Thor 32、Magni 15、Mimir 19、Kvasir 11、Canvas 34、Bundle 14，共 271 个测试；`validate` 通过。
-- 真实工具链冒烟：STEP 导出 8926 B、BOM 1 行、Magni BRep 几何加载 2 个 STEP 并检出 1 处干涉；单件几何通过。`doctor` 对 KiCad/CadQuery/Bundle 三项 PASS。
-- 过程中修复 Magni 测试在 `MAGNI_TEST_PYTHON` 下仍使用未定义 venv 路径的问题。
-- 按用户决定，Windows 实机回归本轮暂缓：Windows 分支由单元测试（doctor 候选、venv 路径、`pnpm.cmd`、`file:` 归一化、`windowsHide`）与 CI 矩阵覆盖，真实 KiCad/CadQuery 实机验证列入下一步。
+**M19-I — Linux installed-state regression and Node runtime floor (completed; Windows on real hardware pending)**
 
-**M19-F — 全平台适配（已完成）**
+- Found and fixed: `dsh@0.2.2-rc.5` requires **Node ≥ 24.9.0**, while doctor/CI/docs still targeted Node 20/22. The doctor minimum is now 24.9, all seven `package.json` files add `engines.node: ">=24.9.0"`, and CI and docs are unified on Node 24.
+- Fresh Ubuntu 24.04 arm64 environment: Node 24.23.0, pnpm 9.15.9, DSH 0.2.2-rc.5, KiCad 10.0.8, CadQuery 2.8.0; the seven tarballs were installed into a fresh profile via `install-beta`, `--dump-config` expanded the six Hermod plugins, and `doctor` was `ready:true`.
+- Installed-state real RPC: ERC + DRC passed; Magni geometry passed and returned `cadquery=2.8.0`; manufacturing package 4 Gerbers, DFM panel 16 pieces, impedance 53.5191 Ω, 3591 B; handoff manifest 7 files/4557 B; simulated quote 20 pieces ¥3084.8/4 days; simulated order `SIM-…`; engineering drawing 24 nodes/51 edges/12 next actions.
+- Tests: the Bundle adds Node 24.9 floor cases, 272 tests in total (Bundle 15).
+- Windows real hardware remains deferred, covered by unit tests and the CI matrix.
 
-- Thor 新增共享 `scripts/toolchain.py`：`KICAD_CLI_PATH` → `PATH` → 平台安装目录（macOS app bundle、Linux `/usr/bin`/`/snap/bin`、Windows `%ProgramFiles%\KiCad`）。
-- Thor/Magni 默认解释器按平台选择（Windows `python`，其余 `python3`），`HERMOD_PYTHON` 覆盖；Bundle patch 不再写死 `python3`。
-- `doctor` 探测跨平台 KiCad 与 venv（POSIX `.venv/bin/python`、Windows `.venv\Scripts\python.exe`），并按平台给出修复命令。
-- `install-beta` 在 Windows 使用 `pnpm.cmd`；CI 工作流改为 ubuntu/macOS/windows 三平台矩阵，制品按平台命名。
-- macOS 实机验证已由 M19-H 扩展到 Linux 容器实机；Windows 仍由 CI 矩阵覆盖，真实实机回归待完成。
+**M19-H — Linux real-machine regression (completed; Windows on real hardware pending)**
 
-**M19-E — 模拟板厂报价与下单（已完成）**
+- Installed Node 22.23.5, pnpm 9.15.9, Python 3.12.3, KiCad 10.0.8 (official PPA) and CadQuery 2.8.0 (OCP 7.9.3.1) in an Ubuntu 24.04 arm64 container, all as real local installations.
+- The Linux installed-state regression found that `dsh@0.2.2-rc.5` requires **Node ≥ 24.9.0**; the version floor in doctor, CI and docs was corrected from Node 20/22 to 24.9, and `engines.node` was added to all seven `package.json` files.
+- All seven repositories passed `install → typecheck → test → build`: Heimdall 146, Thor 32, Magni 15, Mimir 19, Kvasir 11, Canvas 34, Bundle 14, 271 tests in total; `validate` passed.
+- Real toolchain smoke: STEP export 8926 B, BOM 1 row, Magni BRep geometry loaded 2 STEP files and detected 1 interference; single-part geometry passed. `doctor` gave PASS for KiCad/CadQuery/Bundle.
+- Along the way, fixed a Magni test issue where `MAGNI_TEST_PYTHON` was set but an undefined venv path was still used.
+- Per the user's decision, Windows real-machine regression is deferred this round: the Windows branch is covered by unit tests (doctor candidates, venv paths, `pnpm.cmd`, `file:` normalization, `windowsHide`) and the CI matrix, and real KiCad/CadQuery verification on Windows is listed as the next step.
 
-- Heimdall `src/board-house.ts`：可替换的 `BoardHouseAdapter`，默认 `SimulatedBoardHouse` 按板框、层数、数量与 `normal/express/economy` 场景确定性生成价格与交期。
-- `manufacturing.quote` 读取 DFM 板框，写入 `contract.manufacturingQuote`；`manufacturing.order` 要求就绪包 + 交付清单 + 报价，以文件 SHA-256 组合指纹生成 `simulated` 回执并写入 `contract.manufacturingOrderReceipt`。
-- 不联网、不上传、不产生真实订单；接口保留，真实板厂适配器需凭证与显式授权。
-- 画布制造包 Inspector 新增模拟板厂区块（场景/数量/报价/下单/回执）。
+**M19-F — Cross-platform adaptation (completed)**
 
-**M19-D — DFM 与本地交付清单（已完成）**
+- Thor adds the shared `scripts/toolchain.py`: `KICAD_CLI_PATH` → `PATH` → platform install directory (macOS app bundle, Linux `/usr/bin`/`/snap/bin`, Windows `%ProgramFiles%\KiCad`).
+- Thor/Magni default interpreters are chosen by platform (Windows `python`, others `python3`), overridable via `HERMOD_PYTHON`; the Bundle patch no longer hardcodes `python3`.
+- `doctor` probes cross-platform KiCad and venvs (POSIX `.venv/bin/python`, Windows `.venv\Scripts\python.exe`) and gives platform-specific fix commands.
+- `install-beta` uses `pnpm.cmd` on Windows; CI workflows use an ubuntu/macOS/windows three-platform matrix, with artifacts named by platform.
+- macOS real-machine verification was extended to a real Linux container by M19-H; Windows is still covered by the CI matrix, and real-machine regression remains to be done.
 
-- Thor `thor_check_dfm`：Edge.Cuts 闭合/尺寸、拼板排布与工艺边、IPC-2141 微带阻抗；只读本地文件。
-- Heimdall 生成/复查时把 DFM 结果写入制造包记录，DFM 失败阻断就绪。
-- `manufacturing.handoff` 生成 SHA-256 交付清单（板 + Gerber + 钻孔 + 坐标），`transport:'local'`，不上传板厂。
-- 画布制造包 Inspector 展示 DFM 区块与「生成交付清单」。
+**M19-E — Simulated board-house quoting and ordering (completed)**
 
-**M19-C — 制造包与就绪门禁（已完成）**
+- Heimdall `src/board-house.ts`: a replaceable `BoardHouseAdapter`, with the default `SimulatedBoardHouse` deterministically generating price and lead time from the board outline, layer count, quantity and `normal/express/economy` scenario.
+- `manufacturing.quote` reads the DFM board outline and writes `contract.manufacturingQuote`; `manufacturing.order` requires a ready package + handoff manifest + quote, and generates a `simulated` receipt from a combined SHA-256 fingerprint of the files, writing `contract.manufacturingOrderReceipt`.
+- No network access, no uploads, no real orders; the interface is preserved, and a real board-house adapter needs credentials and explicit authorization.
+- The canvas manufacturing package Inspector adds a simulated board-house section (scenario/quantity/quote/order/receipt).
 
-- Thor `thor_export_manufacturing`：KiCad `pcb export gerbers/drill/pos`，返回 Gerber/钻孔/坐标文件清单与尺寸。
-- Heimdall `manufacturing.generate`/`manufacturing.check`：从 `boardPath` 生成并写入 `contract.manufacturing`，按磁盘文件、Edge.Cuts、钻孔、坐标行数判定 READY/BLOCKED。
-- 画布新增「制造包」产物与 Inspector 标签；BOM 缺口与 DRC 失败只作为 warning。
-- 缺源/执行器缺失/导出失败均返回结构化错误且不改 revision。
+**M19-D — DFM and local handoff manifest (completed)**
 
-**M19-B1 — 模拟供应商报价（已完成）**
+- Thor `thor_check_dfm`: Edge.Cuts closure/size, panel layout and process edges, IPC-2141 microstrip impedance; reads local files only.
+- Heimdall writes DFM results into the manufacturing package record when generating/rechecking, and DFM failure blocks readiness.
+- `manufacturing.handoff` generates a SHA-256 handoff manifest (board + Gerbers + drill + position), `transport:'local'`, with no upload to the board house.
+- The canvas manufacturing package Inspector shows the DFM section and "Generate handoff manifest".
 
-- Mimir `quoteComponent` 提供与真实供应商一致的结构化报价；当前为确定性模拟器，五种场景：正常/缺货/涨价/长交期/无报价。
-- Heimdall `quotes.refresh` 把报价写入主选型并由既有 BOM 规则重算库存/MOQ/交期风险；适配器缺失或失败返回 `CANVAS_QUOTES_UNAVAILABLE`。
-- 画布 BOM 明细新增「模拟报价」场景下拉与「刷新报价」，连续刷新会采用返回快照的 revision。
-- 实时立创 API 适配器仍待凭证配置，接口保持不变。
+**M19-C — Manufacturing package and readiness gate (completed)**
 
-**M19-A2 — 固件引脚一致性（已完成）**
+- Thor `thor_export_manufacturing`: KiCad `pcb export gerbers/drill/pos`, returning the Gerber/drill/position file list and dimensions.
+- Heimdall `manufacturing.generate`/`manufacturing.check`: generates from `boardPath` and writes `contract.manufacturing`, deciding READY/BLOCKED from on-disk files, Edge.Cuts, drill and position row counts.
+- The canvas adds a "Manufacturing package" artifact and Inspector tab; BOM gaps and DRC failures are warnings only.
+- Missing source/missing executor/export failure all return structured errors and do not change the revision.
 
-- `hermod.firmware.json` 支持可选 `mcuRef` 与 `pins[]{pin,net,function?}`。
-- `firmware.check` 通过 Thor 原理图导出比对 MCU 引脚网络，返回 `pinCheck`。
-- 错误码：MCU 缺失、引脚缺失、网络不一致、原理图缺失/不可用、重复引脚。
-- 只做确定性比对，不执行构建命令。
+**M19-B1 — Simulated supplier quoting (completed)**
 
-**M19-A — 跨域一致性门禁（已完成）**
+- Mimir `quoteComponent` provides structured quotes consistent with a real supplier; it is currently a deterministic simulator with five scenarios: normal/shortage/price-spike/long-lead/no-offer.
+- Heimdall `quotes.refresh` writes quotes into the primary selection and recomputes stock/MOQ/lead-time risk with the existing BOM rules; a missing or failing adapter returns `CANVAS_QUOTES_UNAVAILABLE`.
+- The canvas BOM details add a "Simulated quote" scenario dropdown and "Refresh quotes"; consecutive refreshes adopt the returned snapshot's revision.
+- The live LCSC API adapter still awaits credential configuration; the interface is unchanged.
 
-- `cross_domain` 阶段检查设计树连接的方向、类型、电压与协议。
-- 契约 `powerBudget` 峰值电流与已绑定电源容量对照。
-- 冲突生成 CCS 决策节点与 `Critical` 热点；新增只读 `hermod_check_cross_domain` 工具。
-- 不推断自然语言；缺少选型快照或端口时记录“未检查”。
+**M19-A2 — Firmware pin consistency (completed)**
 
-**M18-A — 采购闭环（已完成）**
+- `hermod.firmware.json` supports the optional `mcuRef` and `pins[]{pin,net,function?}`.
+- `firmware.check` compares MCU pin nets through Thor's schematic export and returns `pinCheck`.
+- Error codes: MCU missing, pin missing, net mismatch, schematic missing/unavailable, duplicate pin.
+- Only deterministic comparison; no build commands are executed.
 
-- BOM 行聚合替代料，`bom.export` 输出确定性 CSV。
-- `selection.alternate.promote` 重新校验硬约束后晋升替代料，原主选型回退为替代料。
-- 画布 BOM 新增「替代」列与「导出 CSV」，选型面板新增「设为主选型」。
+**M19-A — Cross-domain consistency gate (completed)**
 
-**M17 — 冷启动工程项与组织门户（已完成）**
+- The `cross_domain` stage checks the direction, type, voltage and protocol of design-tree connections.
+- The contract `powerBudget` peak current is compared against the capacity of the bound power supply.
+- Conflicts generate CCS decision nodes and `Critical` hotspots; a read-only `hermod_check_cross_domain` tool is added.
+- No natural-language inference; when selection snapshots or ports are missing it records "not checked".
 
-- M17-A 升级决策执行闭环：✅
-- M17-B 选型硬约束与锁定：✅
-- M17-C 固件产物与清单检查：✅
-- M17-D 冷启动工程项：doctor、候选池覆盖、种子 S/A、诊断包、示例工程、本地指标、画布备份、安装器：✅
-- M17-E 组织门户：本页与 `.github/profile`、`docs/portal`：✅
+**M18-A — Procurement loop (completed)**
 
-## 确定性测试
+- BOM rows aggregate alternates, and `bom.export` outputs deterministic CSV.
+- `selection.alternate.promote` promotes an alternate after revalidating hard constraints, and the original primary selection falls back to alternates.
+- The canvas BOM adds an "Alternate" column and "Export CSV", and the selection panel adds "Set as primary".
 
-| 仓库 | 命令 | 测试数 | 状态 |
+**M17 — Cold-start engineering items and organization portal (completed)**
+
+- M17-A Upgrade decision execution loop: ✅
+- M17-B Selection hard constraints and locking: ✅
+- M17-C Firmware artifacts and manifest check: ✅
+- M17-D Cold-start engineering items: doctor, candidate coverage, S/A seeds, diagnostics bundle, sample project, local metrics, canvas backup, installer: ✅
+- M17-E Organization portal: this page plus `.github/profile`, `docs/portal`: ✅
+
+## Deterministic tests
+
+| Repository | Command | Tests | Status |
 |---|---|---|---|
 | Heimdall | `pnpm test` | 191 | ✅ |
 | Canvas | `pnpm test` | 42 | ✅ |
@@ -223,69 +229,69 @@
 | Kvasir | `pnpm test` | 12 | ✅ |
 | Brokkr | `pnpm test` | 15 | ✅ |
 | Bundle | `pnpm test` | 20 | ✅ |
-| Bundle 发布门禁 | `pnpm validate` | 结构检查 | ✅ |
+| Bundle release gate | `pnpm validate` | Structural checks | ✅ |
 
-## 冷启动能力
+## Cold-start capabilities
 
-| 能力 | 位置 | 状态 |
+| Capability | Location | Status |
 |---|---|---|
-| 本机预检 | `dsh-hermod/scripts/doctor.mjs` | ✅ Node/DSH/KiCad/CadQuery/DSH_HOME/存储/磁盘 |
-| 一键安装 | `dsh-hermod/scripts/install-beta.mjs` | ✅ 合并 profile + pnpm overrides + dry-run |
-| 示例工程 | `dsh-hermod/examples/hello-hermod` + `sample.mjs` | ✅ KiCad/STEP/固件/契约 |
-| 诊断包 | 画布「诊断包」+ `canvas.diagnostics` | ✅ 本地 JSON，含指标与 B 级留痕 |
-| 本地指标 | `$DSH_HOME/hermod-metrics.jsonl` | ✅ JSONL，5 MB 轮转，不上传 |
-| 画布备份 | `$DSH_HOME/hermod-canvases.json.bak` | ✅ 每次持久化前刷新 |
-| 候选池覆盖 | `dsh-hermod-mimir/knowledge/candidates.json` | ✅ 20/20 内置选型类型 |
-| 种子 S/A 知识 | `dsh-hermod-mimir/knowledge/seed.json` | ✅ 11 条（S 2 / A 9） |
-| 采购 BOM 导出 | `canvas.bom.export` + 画布「导出 CSV」 | ✅ 含替代料与约束原因 |
-| 替代料晋升 | `canvas.selection.alternate.promote` | ✅ 重新校验约束，原主选型回退 |
-| 跨域一致性 | `hermod_check_cross_domain` + `cross_domain` 门禁 | ✅ 方向/类型/电压/协议/功率预算 |
-| 固件引脚一致性 | `firmware.check` + `mcuRef`/`pins[]` | ✅ 与 Thor 原理图引脚/网络比对 |
-| 模拟供应商报价 | `canvas.quotes.refresh` + 画布「刷新报价」 | ✅ 五种场景，BOM 风险实时重算 |
-| 制造包 | `thor_export_manufacturing` + `canvas.manufacturing.*` | ✅ Gerber/钻孔/坐标与文件级就绪检查 |
-| DFM / 交付清单 | `thor_check_dfm` + `canvas.manufacturing.handoff` | ✅ 板框/拼板/阻抗，SHA-256 本地清单 |
-| 模拟板厂 | `canvas.manufacturing.quote/order` + 画布「模拟板厂」 | ✅ 确定性报价与模拟回执，不联网 |
+| Local preflight | `dsh-hermod/scripts/doctor.mjs` | ✅ Node/DSH/KiCad/CadQuery/DSH_HOME/storage/disk |
+| One-click install | `dsh-hermod/scripts/install-beta.mjs` | ✅ Merges profile + pnpm overrides + dry-run |
+| Sample project | `dsh-hermod/examples/hello-hermod` + `sample.mjs` | ✅ KiCad/STEP/firmware/contract |
+| Diagnostics bundle | Canvas "Diagnostics bundle" + `canvas.diagnostics` | ✅ Local JSON, including metrics and B-tier traces |
+| Local metrics | `$DSH_HOME/hermod-metrics.jsonl` | ✅ JSONL, 5 MB rotation, no uploads |
+| Canvas backup | `$DSH_HOME/hermod-canvases.json.bak` | ✅ Refreshed before every persist |
+| Candidate pool coverage | `dsh-hermod-mimir/knowledge/candidates.json` | ✅ 20/20 built-in selection types |
+| Seed S/A knowledge | `dsh-hermod-mimir/knowledge/seed.json` | ✅ 11 entries (S 2 / A 9) |
+| Procurement BOM export | `canvas.bom.export` + canvas "Export CSV" | ✅ Includes alternates and constraint reasons |
+| Alternate promotion | `canvas.selection.alternate.promote` | ✅ Revalidates constraints, original primary falls back |
+| Cross-domain consistency | `hermod_check_cross_domain` + `cross_domain` gate | ✅ Direction/type/voltage/protocol/power budget |
+| Firmware pin consistency | `firmware.check` + `mcuRef`/`pins[]` | ✅ Compared with Thor schematic pins/nets |
+| Simulated supplier quotes | `canvas.quotes.refresh` + canvas "Refresh quotes" | ✅ Five scenarios, BOM risk recomputed live |
+| Manufacturing package | `thor_export_manufacturing` + `canvas.manufacturing.*` | ✅ Gerbers/drill/position and file-level readiness checks |
+| DFM / handoff manifest | `thor_check_dfm` + `canvas.manufacturing.handoff` | ✅ Outline/panel/impedance, SHA-256 local manifest |
+| Simulated board house | `canvas.manufacturing.quote/order` + canvas "Simulated board house" | ✅ Deterministic quotes and simulated receipts, no network |
 
-## 真实 DSH 验证
+## Real DSH verification
 
-- M16-D / M17-A/B/C：画布切换、搜索、历史、嵌套卡布局、升级 apply/defer、选型约束、固件检查均已在实际 DSH 进程中验证。
-- M17-D 安装态：使用七个 tarball 安装到全新 DSH_HOME/profile，`--dump-config` 正确展开 `dsh-hermod` 的六个插件层，Web 服务正常启动；`doctor` 识别 profile、31 个画布与 `.bak` 备份。
-- M17-D 诊断包：真实 DSH 中 `canvas.diagnostics` 返回 `hermod-diagnostics@1`（23 个工程图节点、200 条 Kvasir 留痕、指标），读取前后 revision 均为 14；画布「诊断包」按钮下载 JSON 成功，提示「仅保存在本机」，无控制台错误。
-- M17-D 指标/备份：Proposal 门禁后 `gate.run` 写入 `hermod-metrics.jsonl`；`hermod-canvases.json.bak` 在持久化后存在且保留上一版快照。
-- M18-A：真实 DSH 中「主控单元」解锁 → 添加 RP2040 替代料 → 晋升（rev 29→32），主选型变为 RP2040、ESP32 自动回退为替代料；BOM 2 行，CSV 409 B 且含 `ESP32-S3-WROOM-1-N8R8 (Espressif) [主控单元]`；画布「导出 CSV」真实下载成功，无控制台错误。
-- M19-A：真实 DSH 中生成 17 卡模板，`电源分配` 绑定 TPS22918（5.5 V / 2 A）、`主控单元` 绑定 ESP32-S3（3.0–3.6 V），运行 `cross_domain` 门禁：检查 7 条连接、17/18 项通过，`5v-out → power-in` 报 `INTERFACE_VOLTAGE_MISMATCH`，画布保持 `Draft`，生成 1 个 `interfaces.<edgeId>` 决策节点（4 个选项）与 1 个 `Critical` 热点，无控制台错误。
-- M19-A2：真实 DSH 中对 `hermod-connected.kicad_sch` 运行 `firmware.check`——`mcuRef=R1`、`pin 1 → Net-(R1-Pad1)` 时通过（`pinCheck` 1/1 匹配、1 个未声明引脚）；切换为期望 `WRONG_NET` 的 manifest 后返回 `FIRMWARE_PIN_NET_MISMATCH`（0/1 匹配、1 网络不一致），无控制台错误。
-- M19-B1：真实 DSH 中 ESP32-S3（数量 1000）连续刷新模拟报价——缺货库存 500 / 交期 45 天 / ¥22.12（库存不足+交期过长），正常库存 2484 / 交期 6 天 / ¥18.43（风险清空），涨价 ¥55.29，无报价报 `NO_OFFER`；画布 BOM 明细连续切换无 revision 冲突，无控制台错误。
-- M19-C：真实 DSH 中夹具板导出 4 Gerber（含 Edge.Cuts）/1 钻孔/1 坐标行（3353 B），就绪 READY；删除一个 Gerber 后复查 `MANUFACTURING_FILE_MISSING` 且保留 BOM warning；画布「制造包」Inspector 显示 READY/文件清单，无控制台错误。
-- M19-F：真实 DSH（安装态 Bundle patch）中，Thor 的 ERC/DRC 与 Magni 的 CadQuery geometry 均通过共享 `toolchain.py` 正常执行：DRC 通过、geometry 通过并返回 `cadquery=2.8.0`；ERC 对故意含告警的夹具返回结构化 `ERC_ERROR`（执行成功，非脚本崩溃）。macOS `doctor` 自动定位 `/Applications/KiCad/.../kicad-cli` 与 Magni `.venv` 的 CadQuery 2.8。
-- M19-E：真实 DSH 中就绪制造包报价 100 片加急 ¥225.15/片、合计 ¥22569、交期 2 天、拼板 16 片，写入 `contract.manufacturingQuote`；模拟下单返回 `SIM-700A6966`、包指纹 `62509511…` 并写入回执（`simulated`）；经济场景 ¥101.4/片、11 天。空画布报价与未报价下单均返回 `CANVAS_MANUFACTURING_NOT_READY`；画布经济场景报价 5 片 ¥661.6 并下单 `SIM-4485C0D7`，无控制台错误。
-- M23-E：浏览器停留 r6，另一会话 `revise` 到 r7，`canvas.watch` 111 ms 返回变更，页面摘要与提示同步更新，无控制台错误。
-- M23-D：两个 DSH 进程共享 SQLite——B 写入 r5 后 A 同步看到 r5；A 以 r4 写入返回 `CANVAS_REVISION_CONFLICT`，以 r5 重试成功到 r6；A 新建画布对 B 可见。
-- M23-C：JSON 存储 2 个画布迁移到 SQLite（`verified=true`），重复迁移被 `STORE_TARGET_NOT_EMPTY` 拒绝；运行中的共享库 `VACUUM INTO` 备份 1 画布/16,384 B，读回校验通过，备份独立可查询。
-- M23-B：浏览器停留在 r2 时另一会话 `revise` 到 r3，轮询在 7 秒内把页面更新为 r3 并显示「检测到其他会话更新，已同步到 r3。」，无控制台错误。
-- M23-A：安装态 SQLite 后端创建画布并 `revise`（revision 1→2），WAL 数据库存在 1 行（snapshot 496 B）；重启 DSH 后恢复画布、`note` 与 3 条历史，`canvas.diagnostics` 的 `runtime.storePath` 指向 SQLite 文件。
-- M22-C：`node scripts/acceptance.mjs --project /tmp/brokkr-native --build-result m22c-build.json` 对真实 `brokkr_firmware_build` 结果（native、`program` 33,432 B）返回全部 PASS 并输出 SHA-256；示例工程缺构建结果时给出 warning，失败路径由单元测试覆盖。
-- M21-F：安装态 `knowledge.metrics` 返回 `100%` 采纳（S 档 1/1、`sourcing · components`），过期/分歧 0，调用前后 revision 1→1；画布「知识飞轮」面板显示采纳率、分档与目标，刷新与收起正常，无控制台错误。
-- M22-B：真实 DSH 中 `firmwarePath=/tmp/brokkr-native`、`firmwareBuild{environment:'native',pioPath}`，`firmware.build` 返回 BUILD PASS（`program` 33,432 B），debug 门禁 `brokkr`/`firmware` 证据通过、画布推进 `Proposed`，workspace 固件产物 `ready`；改 `missing-env` 后返回 `ENVIRONMENT_NOT_FOUND`、门禁阻断并生成 Critical 热点；安装态 UI 「运行固件构建」显示 BUILD PASS 与产物，无控制台错误。
-- M19-D：真实 DSH 中 20×20 mm 板框闭合、4×4=16 片/64%、53.52 Ω（目标 50±5）通过；交付清单 7 个文件/4319 B/SHA-256；目标改 75 Ω 后 `IMPEDANCE_OUT_OF_TOLERANCE`、节点 BLOCKED、交付清单 `CANVAS_MANUFACTURING_NOT_READY`，无控制台错误。
+- M16-D / M17-A/B/C: canvas switching, search, history, nested card layout, upgrade apply/defer, selection constraints and firmware checks were all verified in real DSH processes.
+- M17-D installed state: installed via seven tarballs into a fresh DSH_HOME/profile, `--dump-config` correctly expanded the six plugin layers of `dsh-hermod`, and the web service started normally; `doctor` identified the profile, 31 canvases and the `.bak` backup.
+- M17-D diagnostics bundle: in real DSH, `canvas.diagnostics` returned `hermod-diagnostics@1` (23 engineering-graph nodes, 200 Kvasir traces, metrics), and the revision was 14 both before and after reading; the canvas "Diagnostics bundle" button downloaded the JSON successfully, showing "Saved locally only", with no console errors.
+- M17-D metrics/backup: after the Proposal gate, `gate.run` wrote `hermod-metrics.jsonl`; `hermod-canvases.json.bak` existed after persisting and kept the previous snapshot.
+- M18-A: in real DSH, unlocking "Main control unit" → adding the RP2040 alternate → promoting (rev 29→32) made the primary selection RP2040 and automatically returned ESP32 to alternates; the BOM had 2 rows, the CSV was 409 B and contained `ESP32-S3-WROOM-1-N8R8 (Espressif) [主控单元]`; the canvas "Export CSV" downloaded successfully, with no console errors.
+- M19-A: in real DSH, generated the 17-card template; `电源分配` was bound to TPS22918 (5.5 V / 2 A) and `主控单元` to ESP32-S3 (3.0–3.6 V); running the `cross_domain` gate checked 7 connections, 17/18 items passed, `5v-out → power-in` reported `INTERFACE_VOLTAGE_MISMATCH`, the canvas stayed `Draft`, and 1 `interfaces.<edgeId>` decision node (4 options) plus 1 `Critical` hotspot were generated, with no console errors.
+- M19-A2: in real DSH, ran `firmware.check` on `hermod-connected.kicad_sch` — with `mcuRef=R1`, `pin 1 → Net-(R1-Pad1)` passed (`pinCheck` 1/1 matched, 1 undeclared pin); after switching to a manifest expecting `WRONG_NET` it returned `FIRMWARE_PIN_NET_MISMATCH` (0/1 matched, 1 net mismatch), with no console errors.
+- M19-B1: in real DSH, repeatedly refreshed simulated quotes for ESP32-S3 (quantity 1000) — shortage: stock 500 / lead time 45 days / ¥22.12 (insufficient stock + lead time too long); normal: stock 2484 / lead time 6 days / ¥18.43 (risks cleared); price spike ¥55.29; no offer reported `NO_OFFER`; the canvas BOM details switched repeatedly with no revision conflict, and no console errors.
+- M19-C: in real DSH, the fixture board exported 4 Gerbers (including Edge.Cuts)/1 drill/1 position row (3353 B), readiness READY; after deleting one Gerber the recheck returned `MANUFACTURING_FILE_MISSING` and kept the BOM warning; the canvas "Manufacturing package" Inspector showed READY/the file list, with no console errors.
+- M19-F: in real DSH (installed-state Bundle patch), Thor's ERC/DRC and Magni's CadQuery geometry all ran normally through the shared `toolchain.py`: DRC passed, geometry passed and returned `cadquery=2.8.0`; ERC returned a structured `ERC_ERROR` for a fixture deliberately containing warnings (the execution succeeded, not a script crash). macOS `doctor` automatically located `/Applications/KiCad/.../kicad-cli` and CadQuery 2.8 in Magni's `.venv`.
+- M19-E: in real DSH, quoting the ready manufacturing package for 100 express pieces gave ¥225.15/piece, ¥22569 total, 2-day lead time and 16 panels, written to `contract.manufacturingQuote`; the simulated order returned `SIM-700A6966` and package fingerprint `62509511…`, written to the receipt (`simulated`); the economy scenario was ¥101.4/piece, 11 days. Quoting an empty canvas and ordering without a quote both returned `CANVAS_MANUFACTURING_NOT_READY`; the canvas quoted 5 economy pieces at ¥661.6 and placed order `SIM-4485C0D7`, with no console errors.
+- M23-E: the browser stayed on r6, another session ran `revise` to r7, `canvas.watch` returned the change in 111 ms, and the page summary and notice updated in sync, with no console errors.
+- M23-D: two DSH processes shared SQLite — after B wrote r5, A saw r5 in sync; A's write with r4 returned `CANVAS_REVISION_CONFLICT`, and a retry with r5 succeeded to r6; a canvas created by A was visible to B.
+- M23-C: migrated 2 canvases from JSON storage to SQLite (`verified=true`), and a repeated migration was rejected with `STORE_TARGET_NOT_EMPTY`; `VACUUM INTO` backup of the running shared database produced 1 canvas/16,384 B, read-back verification passed, and the backup was independently queryable.
+- M23-B: while the browser stayed on r2, another session ran `revise` to r3, and polling updated the page to r3 within 7 seconds, showing "Detected an update from another session, synced to r3.", with no console errors.
+- M23-A: in installed state the SQLite backend created a canvas and ran `revise` (revision 1→2), and the WAL database held 1 row (snapshot 496 B); after restarting DSH the canvas, `note` and 3 history entries were restored, and `canvas.diagnostics`'s `runtime.storePath` pointed to the SQLite file.
+- M22-C: `node scripts/acceptance.mjs --project /tmp/brokkr-native --build-result m22c-build.json` returned all PASS for a real `brokkr_firmware_build` result (native, `program` 33,432 B) and output SHA-256; the sample project gave a warning when the build result was missing, and failure paths are covered by unit tests.
+- M21-F: installed-state `knowledge.metrics` returned `100%` adoption (S tier 1/1, `sourcing · components`), 0 stale/divergent, and the revision stayed 1→1 before and after the call; the canvas "Knowledge flywheel" panel showed the adoption rate, tiers and targets; refresh and collapse worked normally, with no console errors.
+- M22-B: in real DSH with `firmwarePath=/tmp/brokkr-native` and `firmwareBuild{environment:'native',pioPath}`, `firmware.build` returned BUILD PASS (`program` 33,432 B), the debug gate's `brokkr`/`firmware` evidence passed and the canvas advanced to `Proposed`, and the workspace firmware artifact was `ready`; after changing to `missing-env` it returned `ENVIRONMENT_NOT_FOUND`, the gate blocked and generated a Critical hotspot; the installed-state UI's "Run firmware build" showed BUILD PASS and the artifact, with no console errors.
+- M19-D: in real DSH, a 20×20 mm board outline that closes, 4×4=16 pieces/64%, and 53.52 Ω (target 50±5) passed; the handoff manifest had 7 files/4319 B/SHA-256; after changing the target to 75 Ω, `IMPEDANCE_OUT_OF_TOLERANCE`, the node was BLOCKED, and the handoff manifest returned `CANVAS_MANUFACTURING_NOT_READY`, with no console errors.
 
-## 已知限制
+## Known limitations
 
-1. **制造包不上传、订单为模拟**：M19-E 的报价/下单来自确定性模拟器（`SIMULATED_BOARD_HOUSE`），不会访问网络；真实下单/上传需板厂凭证与显式授权。
-2. **候选池与报价均为本地/模拟数据**：候选属性来自本地种子缓存；「刷新报价」与制造包「模拟板厂」均调用确定性模拟器，五种场景价格/库存/交期为哈希生成，不代表真实供应商；绑定与采购前请人工核对。
-3. **固件构建需本机 PlatformIO**：`firmware.build` 与 `debug` 阶段固件证据在清单/引脚检查通过后执行真实 `pio run`；PlatformIO 缺失返回 `PIO_MISSING`，不伪造构建结果；烧录/调试仍不暴露，需真实设备与显式授权。
-4. **升级换料需人工点选**：M20-A 会在 apply 后自动生成选型复核（keep/switch/defer），但不会静默替换主选型；切换由工程师在复核中选择，并重新校验卡片硬约束。
-5. **FEA/热为软约束**：结果带置信度（线性静力 medium、热 low），不能单独作为硬门禁。
-6. **知识飞轮度量只覆盖可归因决策**：`knowledge.metrics` 只统计同时记录 Mimir 推荐与实际选择的 `decision-resolved` 留痕；自由文本或无推荐决策不计入采纳率，也不参与推荐。
-7. **共享存储仍为单进程、单身份**：SQLite 后端支持多客户端自动同步，但 DSH 当前只有 owner principal，尚无成员权限、用户归属与多进程写协调；默认仍为本地 JSON。
-8. **未发布 npm registry**：内测通过本地 tarball + `pnpm.overrides` 安装；正式 registry 解析仍待发布流程确认。
-9. **平台验证**：macOS 与 Linux（Ubuntu 24.04 arm64 容器）均已用真实 KiCad 10.0.8 + CadQuery 2.8 完成全量回归；Windows 已接入 CI 三平台矩阵与跨平台工具链定位，但尚未在真实 Windows 机器上实机回归。
-10. **画布交互**：拖拽使用 HTML5 dataTransfer，暂不支持触屏手势与 pointer 坐标拖拽。
-11. **跨域检查边界**：只使用显式端口与选型快照，不解析自然语言；机械安装孔/连接器禁区尚未接入；一张卡只有一个主选型，无法推断同一电源卡不同输出端口的具体电压。固件引脚按原理图符号引脚编号/名称精确匹配，不支持别名表。
+1. **Manufacturing packages are not uploaded; orders are simulated**: M19-E's quote/order comes from a deterministic simulator (`SIMULATED_BOARD_HOUSE`) and never accesses the network; real ordering/upload requires board-house credentials and explicit authorization.
+2. **The candidate pool and quotes are local/simulated data**: candidate attributes come from the local seed cache; "Refresh quotes" and the manufacturing package's "Simulated board house" both call deterministic simulators, and the five scenarios' prices/stock/lead times are hash-generated and do not represent real suppliers; verify manually before binding and procurement.
+3. **Firmware builds need local PlatformIO**: `firmware.build` and the `debug` stage's firmware evidence run a real `pio run` after manifest/pin checks pass; a missing PlatformIO returns `PIO_MISSING` and never fabricates build results; flashing/debugging is still not exposed and requires real hardware and explicit authorization.
+4. **Upgrade part changes need manual selection**: M20-A automatically generates a selection review (keep/switch/defer) after apply, but never silently replaces the primary selection; switching is chosen by the engineer in the review and revalidates the card's hard constraints.
+5. **FEA/thermal are soft constraints**: results carry confidence levels (linear static medium, thermal low) and cannot serve as a hard gate on their own.
+6. **Knowledge flywheel metrics only cover attributable decisions**: `knowledge.metrics` only counts `decision-resolved` traces that record both the Mimir recommendation and the actual choice; free-text or recommendation-less decisions are not counted in the adoption rate and do not participate in recommendations.
+7. **Shared storage is still single-identity**: the SQLite backend supports multi-client sync and cross-process per-row CAS, but DSH currently only has the owner principal, with no member permissions or user attribution yet; the JSON file backend remains single-process, and the default backend is still local JSON.
+8. **Not published to the npm registry**: the beta installs from local tarballs + `pnpm.overrides`; official registry resolution still awaits confirmation of the release process.
+9. **Platform verification**: macOS and Linux (Ubuntu 24.04 arm64 container) have both completed full regression with real KiCad 10.0.8 + CadQuery 2.8; Windows is wired into the CI three-platform matrix and cross-platform toolchain lookup, but has not yet been regressed on a real Windows machine.
+10. **Canvas interaction**: dragging uses HTML5 dataTransfer; touch gestures and pointer-coordinate dragging are not yet supported.
+11. **Cross-domain check boundaries**: only explicit ports and selection snapshots are used, with no natural-language parsing; mechanical mounting-hole/connector keep-out areas are not yet connected; a card has only one primary selection, so specific voltages for different output ports of the same power card cannot be inferred. Firmware pins are matched exactly by schematic symbol pin number/name, with no alias table.
 
-## 下一阶段（建议）
+## Next phase (suggested)
 
-1. 真正的变更集订阅（WebSocket/SSE）替代长轮询；成员 token/权限待 DSH 多 principal 能力。
-3. M19-B2：立创/Mouser 实时报价与库存同步（需凭证与缓存失效策略；M19-B1 的模拟适配器已固定接口）。
-4. M19-G：真实板厂适配器（凭证、上传授权、真实订单回执）与更多工艺规则（阻抗测试条、拼板 V-cut）；M19-E 的 `BoardHouseAdapter` 接口保持不变。
-5. M19-J：Windows 实机安装回归（真实 KiCad/CadQuery）；注册表发布与签名。
+1. True change-set subscriptions (WebSocket/SSE) replacing long polling; member tokens/permissions await DSH multi-principal support.
+2. M19-B2: live LCSC/Mouser quotes and stock sync (requires credentials and a cache-invalidation strategy; the M19-B1 simulated adapter has fixed the interface).
+3. M19-G: real board-house adapter (credentials, upload authorization, real order receipts) and more process rules (impedance test coupons, panel V-cut); the M19-E `BoardHouseAdapter` interface stays unchanged.
+4. M19-J: Windows real-machine install regression (real KiCad/CadQuery); registry publishing and signing.
