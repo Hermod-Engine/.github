@@ -23,11 +23,34 @@
 <span>预发布 <strong>0.1.0</strong></span>
 </div>
 
-## 演示：一条闭环，六道门禁
+## 当前界面（M26）
+
+<figure class="hermod-demo" markdown>
+  <a href="portal/assets/ui/workspace.png"><img src="portal/assets/ui/workspace.png" alt="Hermod M26 工作区：品牌页头、编号阶段镜头、工程图、导航与 Inspector"></a>
+</figure>
+
+*M26 精密仪器式工作区：GitHub 组织徽标锚定页头，六阶段镜头带编号，卡片、产物、决策与风险共享同一张工程图。*
+
+<div class="hermod-shots" markdown>
+<figure markdown>
+  <a href="portal/assets/ui/selection.png"><img src="portal/assets/ui/selection.png" alt="选型硬约束与候选抽屉"></a>
+  <figcaption>选型硬约束与候选抽屉</figcaption>
+</figure>
+<figure markdown>
+  <a href="portal/assets/ui/drawing.png"><img src="portal/assets/ui/drawing.png" alt="图纸生成与原理图预览"></a>
+  <figcaption>图纸生成与原理图预览</figcaption>
+</figure>
+</div>
+
+[深色模式](portal/assets/ui/dark.png) · [390 px 手机布局](portal/assets/ui/mobile.png)
+
+## 演示：一条闭环，六道门禁（M25 录制）
 
 <figure class="hermod-demo" markdown>
   <img src="portal/assets/hermod-flow.gif" alt="在本机 DSH 中录制的 Hermod 六阶段演示">
 </figure>
+
+*该录屏早于 M26，展示的是上一版界面；上方截图对应当前 UI。*
 
 *在本机 DSH 0.2.2-rc.5 + 真实 KiCad 10.0.8 / CadQuery 2.8 环境中录制：提案 → 选型 → 电子设计 → 机械设计 → 跨域校验 → 调试回流。*
 

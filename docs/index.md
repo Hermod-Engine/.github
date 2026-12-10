@@ -23,11 +23,34 @@ From proposal and component selection through electrical and mechanical design t
 <span>Pre-release <strong>0.1.0</strong></span>
 </div>
 
-## Demo: one closed loop, six gates
+## Current interface (M26)
+
+<figure class="hermod-demo" markdown>
+  <a href="portal/assets/ui/workspace.png"><img src="portal/assets/ui/workspace.png" alt="Hermod M26 workspace: brand header, numbered stage lens, engineering graph, navigator and Inspector"></a>
+</figure>
+
+*The M26 precision-instrument workspace: the GitHub organization mark anchors the header, the six-stage lens is numbered, and every card, artifact, decision and risk shares one graph.*
+
+<div class="hermod-shots" markdown>
+<figure markdown>
+  <a href="portal/assets/ui/selection.png"><img src="portal/assets/ui/selection.png" alt="Selection constraints and candidate drawer"></a>
+  <figcaption>Selection constraints and candidate drawer</figcaption>
+</figure>
+<figure markdown>
+  <a href="portal/assets/ui/drawing.png"><img src="portal/assets/ui/drawing.png" alt="Drawing generation and schematic preview"></a>
+  <figcaption>Drawing generation and schematic preview</figcaption>
+</figure>
+</div>
+
+[Dark mode](portal/assets/ui/dark.png) · [390 px phone layout](portal/assets/ui/mobile.png)
+
+## Demo: one closed loop, six gates (M25 recording)
 
 <figure class="hermod-demo" markdown>
   <img src="portal/assets/hermod-flow.gif" alt="Hermod six-stage demo recorded in a local DSH profile">
 </figure>
+
+*This recording predates M26 and shows the earlier interface; the screenshots above reflect the current UI.*
 
 *Recorded on a local DSH 0.2.2-rc.5 profile with real KiCad 10.0.8 and CadQuery 2.8: proposal → sourcing → electrical → mechanical → cross-domain → debug.*
 

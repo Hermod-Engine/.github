@@ -15,6 +15,7 @@
 - 画布采用 GitHub 组织徽标作为品牌锚点：应用页头、侧栏面板入口与空状态使用同一枚 logo，并以 data URI 内嵌进客户端包（运行时不发网络请求）。
 - 新增 token 层从 `Canvas` / `CanvasText` 派生表面、文字与分隔线，DSH 明暗主题都保持可读，并把唯一一种信号橙留给焦点、激活镜头与阻断。顶部现在是「品牌 + 画布选择/工具 + 编号六阶段镜头 + 遥测摘要」；导航、Inspector 标签、标题栏式图节点、图纸 Dock、搜索与度量抽屉共用同一套字号与 2 px 几何。
 - 图首次打开为桌面 70%（手机 50%），「适配」仍可显示全图；缩略图、平移与缩放行为不变。1440 / 900 / 390 px、深色模式与安装态真实流程（原理图 r2→r3、图纸预览 r3→r4）均无控制台错误。
+- 截图：[工作区](portal/assets/ui/workspace.png) · [选型](portal/assets/ui/selection.png) · [图纸预览](portal/assets/ui/drawing.png) · [深色模式](portal/assets/ui/dark.png) · [手机](portal/assets/ui/mobile.png)。
 - 测试：Canvas 43，八仓库合计 411（未改后端或契约）。
 
 **M25-H — 端到端回归与发布准备（已完成）**

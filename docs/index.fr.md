@@ -23,11 +23,34 @@ De la proposition et la sélection de composants à la conception électronique 
 <span>Pré-version <strong>0.1.0</strong></span>
 </div>
 
-## Démo : une boucle fermée, six portes
+## Interface actuelle (M26)
+
+<figure class="hermod-demo" markdown>
+  <a href="portal/assets/ui/workspace.png"><img src="portal/assets/ui/workspace.png" alt="Espace de travail Hermod M26 : en-tête de marque, lentille numérotée, graphe d'ingénierie, navigateur et Inspector"></a>
+</figure>
+
+*L'espace de travail « instrument de précision » M26 : la marque GitHub ancre l'en-tête, la lentille en six étapes est numérotée, et chaque carte, artefact, décision et risque partage un même graphe.*
+
+<div class="hermod-shots" markdown>
+<figure markdown>
+  <a href="portal/assets/ui/selection.png"><img src="portal/assets/ui/selection.png" alt="Contraintes de sélection et tiroir de candidats"></a>
+  <figcaption>Contraintes de sélection et tiroir de candidats</figcaption>
+</figure>
+<figure markdown>
+  <a href="portal/assets/ui/drawing.png"><img src="portal/assets/ui/drawing.png" alt="Génération de plan et aperçu du schéma"></a>
+  <figcaption>Génération de plan et aperçu du schéma</figcaption>
+</figure>
+</div>
+
+[Thème sombre](portal/assets/ui/dark.png) · [Mise en page téléphone 390 px](portal/assets/ui/mobile.png)
+
+## Démo : une boucle fermée, six portes (enregistrement M25)
 
 <figure class="hermod-demo" markdown>
   <img src="portal/assets/hermod-flow.gif" alt="Démo Hermod en six étapes enregistrée dans un profil DSH local">
 </figure>
+
+*Cet enregistrement précède M26 et montre l'interface précédente ; les captures ci-dessus reflètent l'interface actuelle.*
 
 *Enregistré sur un profil DSH 0.2.2-rc.5 local avec KiCad 10.0.8 et CadQuery 2.8 réels : proposition → sélection → électronique → mécanique → validation inter-domaines → débogage.*
 

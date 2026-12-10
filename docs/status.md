@@ -15,6 +15,7 @@ Documentation is available in **English / 中文 / Français**; the portal, orga
 - The canvas adopts the GitHub organization mark as its brand anchor: the application header, sidebar panel entry and empty state use the same logo, embedded into the client bundle as a data URI (no runtime network request).
 - A new token layer derives surfaces, text and rules from `Canvas` / `CanvasText`, so DSH light and dark themes both stay legible, and reserves one signal orange for focus, active lenses and blockers. The chrome is now brand + canvas picker/tools + a numbered six-stage lens + a telemetry strip; the navigator, Inspector tabs, title-block graph nodes, drawing dock, search dialog and metric drawers share the same type scale and 2 px geometry.
 - The graph opens at a readable 70% on desktop (50% on phones) while 「适配」 still fits the entire graph; the minimap, pan and zoom are unchanged. Responsive checks at 1440 / 900 / 390 px, dark mode, and a real installed flow (schematic generation r2→r3, drawing preview r3→r4) produced no console errors.
+- Screenshots: [workspace](portal/assets/ui/workspace.png) · [selection](portal/assets/ui/selection.png) · [drawing preview](portal/assets/ui/drawing.png) · [dark mode](portal/assets/ui/dark.png) · [phone](portal/assets/ui/mobile.png).
 - Tests: Canvas 43, eight repositories total 411 (no backend or contract changes).
 
 **M25-H — End-to-end regression and release readiness (completed)**

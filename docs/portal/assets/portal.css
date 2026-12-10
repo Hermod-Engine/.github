@@ -73,3 +73,38 @@
 .md-typeset .hermod-steps li strong {
   color: var(--md-default-fg-color);
 }
+
+/* M26 screenshots: one hero plus a restrained two-up detail grid. */
+.md-typeset .hermod-shots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin: 1rem 0;
+}
+
+.md-typeset .hermod-shots figure {
+  margin: 0;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.6rem;
+  overflow: hidden;
+  background: var(--md-default-bg-color);
+}
+
+.md-typeset .hermod-shots img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.md-typeset .hermod-shots figcaption {
+  padding: 0.45rem 0.7rem;
+  font-size: 0.72rem;
+  color: var(--md-default-fg-color--light);
+  border-top: 1px solid var(--md-default-fg-color--lightest);
+}
+
+@media screen and (max-width: 60em) {
+  .md-typeset .hermod-shots {
+    grid-template-columns: 1fr;
+  }
+}
