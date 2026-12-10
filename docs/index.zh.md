@@ -86,7 +86,7 @@ dsh --profile hermod
 
 **已验证**
 
-- 八个仓库 393 个确定性测试全绿（macOS 与 Linux 实机）；`validate-bundle` 通过。
+- 八个仓库 402 个确定性测试全绿（macOS 与 Linux 实机）；`validate-bundle` 通过。
 - 真实 KiCad 10.0.8 与 CadQuery 2.8：ERC/DRC、BOM、网表、STEP 几何、制造包、DFM、图纸与固件构建。
 - SQLite 共享画布支持按行 CAS、跨进程同步与长轮询更新；JSON 文件后端仍为默认。
 - M25-A 把结构化需求编译为确定性设计规格：功能块、选型类型、电源轨、接口、机械包络、固件目标、产物计划与显式缺口。
@@ -94,6 +94,7 @@ dsh --profile hermod
 - M25-C 把同一规格物化为确定性双层 KiCad PCB（脚手架布局与简化布线），用 `kicad-cli pcb drc` 校验并写回 `boardPath`；Inspector 可生成 PCB，workspace 派生其就绪度。
 - M25-D 经 Thor 把该板导出为 STEP，写回绝对 `stepPath`，将 STEP 产物标为 ready，并让现有机械门禁经 `magni_geometry_check` 消费；Inspector 可生成 STEP 并显示路径与字节数。
 - M25-E 让生成的 PCB 适配设计规格的机械包络：确定性网格、4 mm 外壳间隙、居中到原点，`design.board` 记录 placement/行列数，无法容纳时返回 `CANVAS_BOARD_ENVELOPE_TOO_SMALL` 而不是产出放不下的板。
+- M25-F 用 CadQuery 在需求包络内围绕板 STEP 生成真实开放顶外壳（2 mm 壁、底板与四个支撑），把腔体写入 `contract.enclosure` 供现有机械门禁使用；外壳放不下时返回 `CANVAS_ENCLOSURE_ENVELOPE_TOO_SMALL`。
 
 **已知限制**
 

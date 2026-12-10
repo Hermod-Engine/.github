@@ -10,6 +10,14 @@
 
 ## 当前里程碑
 
+**M25-F — 生成外壳（已完成）**
+
+- Magni 新增 `magni_generate_enclosure`（`scripts/generate_enclosure.py`）：导入真实板 STEP，围绕 BRep 包围盒构建矩形开放顶外壳（2 mm 壁、2 mm 底板、4 mm 间隙、四个 4 mm 支撑），腔体穿透顶面切出。外壳必须落在需求包络内，否则返回 `ENCLOSURE_ENVELOPE_TOO_SMALL` 并附所需尺寸，不写文件。
+- Heimdall 新增 `hermod_generate_enclosure` 与 `design.generate` 的 `artifact: "enclosure"`：要求 `contract.stepPath` 与已编译包络，写入 `contract.enclosure{path,interior,outer,envelope,wallThicknessMm,clearanceMm,floorThicknessMm,supportCount,supports,fitsEnvelope,bytes,...}` 与 `contract.design.enclosure`，经 CAS 打回 `Draft`。失败映射为 `CANVAS_ENCLOSURE_GENERATION_FAILED`、`CANVAS_ENCLOSURE_ENVELOPE_TOO_SMALL`、`CANVAS_DESIGN_INCOMPLETE` 或 `CANVAS_DESIGN_UNAVAILABLE`，均不改 revision。
+- 生成的 `interior` 写入 `contract.enclosure`，现有机械门禁（`magni_geometry_check` 容纳检查）无需改动即可消费。workspace 新增固定 `enclosure` 产物与 `generate-enclosure` 下一动作；Inspector 在 STEP 存在后提供「生成外壳」。
+- 安装态验证：120 × 80 × 30 mm 包络内、70.32 × 58.16 × 1.52 mm 板 STEP 生成 45,592 B 外壳与 78.32 × 66.16 × 8.52 mm 腔体；CadQuery 2.8.0 容纳检查通过，revision 2 `Draft`；30 × 20 × 10 mm 包络返回 `CANVAS_ENCLOSURE_ENVELOPE_TOO_SMALL` 与所需 82.32 × 70.16 × 10.52 mm。
+- 测试：Heimdall 230、Thor 42、Magni 18、Canvas 43，八仓库合计 402。
+
 **M25-E — 包络感知 PCB 布局（已完成）**
 
 - Thor `thor_generate_board` 读取 `spec.mechanical.envelope`，按确定性网格布局，保留 4 mm 外壳间隙与 8 mm 板边，选择面积最小的行列组合并把板居中到原点。无包络时原有单行输出逐字节保持不变。
@@ -283,15 +291,15 @@
 
 | 仓库 | 命令 | 测试数 | 状态 |
 |---|---|---|---|
-| Heimdall | `pnpm test` | 223 | ✅ |
+| Heimdall | `pnpm test` | 230 | ✅ |
 | Canvas | `pnpm test` | 43 | ✅ |
 | Thor | `pnpm test` | 42 | ✅ |
-| Magni | `pnpm test` | 16 | ✅ |
+| Magni | `pnpm test` | 18 | ✅ |
 | Mimir | `pnpm test` | 22 | ✅ |
 | Kvasir | `pnpm test` | 12 | ✅ |
 | Brokkr | `pnpm test` | 15 | ✅ |
 | Bundle | `pnpm test` | 20 | ✅ |
-| **合计** | | **393** | ✅ |
+| **合计** | | **402** | ✅ |
 | Bundle 发布门禁 | `pnpm validate` | 结构检查 | ✅ |
 
 ## 冷启动能力
@@ -351,7 +359,7 @@
 9. **平台验证**：macOS 与 Linux（Ubuntu 24.04 arm64 容器）均已用真实 KiCad 10.0.8 + CadQuery 2.8 完成全量回归；Windows 已接入 CI 三平台矩阵与跨平台工具链定位，但尚未在真实 Windows 机器上实机回归。
 10. **画布交互**：拖拽使用 HTML5 dataTransfer，暂不支持触屏手势与 pointer 坐标拖拽。
 11. **跨域检查边界**：只使用显式端口与选型快照，不解析自然语言；机械安装孔/连接器禁区尚未接入；一张卡只有一个主选型，无法推断同一电源卡不同输出端口的具体电压。固件引脚按原理图符号引脚编号/名称精确匹配，不支持别名表。
-12. **生成的原理图、PCB 与 STEP 是确定性脚手架**：M25-B/C/D 能物化 ERC 干净的原理图、DRC 干净的双层板与真实板 STEP，但尚未达到数据手册或量产级：具体 MPN 与引脚映射仍来自选型，布局布线不优化面积/阻抗/热行为（M25-E 已让板适配需求包络，但尚未优化密度）。下一步是生成外壳与固件产物。
+12. **生成的原理图、PCB 与 STEP 是确定性脚手架**：M25-B/C/D 能物化 ERC 干净的原理图、DRC 干净的双层板与真实板 STEP，但尚未达到数据手册或量产级：具体 MPN 与引脚映射仍来自选型，布局布线不优化面积/阻抗/热行为（M25-E 已让板适配需求包络，但尚未优化密度）。M25-F 已围绕板生成确定性开放顶外壳，但仍是脚手架壳体（无上盖、连接器开孔或热设计），下一步是固件产物。
 
 ## 下一阶段（建议）
 

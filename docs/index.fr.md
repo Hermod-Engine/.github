@@ -86,7 +86,7 @@ Chaque testeur utilise un profil local personnel ; canevas, traces de débogage 
 
 **Vérifié**
 
-- Huit dépôts, 393 tests déterministes au vert (exécutions réelles macOS et Linux) ; `validate-bundle` passe.
+- Huit dépôts, 402 tests déterministes au vert (exécutions réelles macOS et Linux) ; `validate-bundle` passe.
 - KiCad 10.0.8 et CadQuery 2.8 réels : ERC/DRC, BOM, netlist, géométrie STEP, package de fabrication, DFM, plans et builds firmware.
 - Canevas partagé SQLite avec CAS par ligne, synchronisation inter-processus et mises à jour par long polling ; le backend JSON reste le défaut.
 - M25-A compile des exigences structurées en spécifications déterministes : blocs, types de sélection, rails d'alimentation, interfaces, enveloppe mécanique, cible firmware, plan d'artefacts et lacunes explicites.
@@ -94,6 +94,7 @@ Chaque testeur utilise un profil local personnel ; canevas, traces de débogage 
 - M25-C matérialise la même spécification en PCB KiCad bicouche déterministe (placement échafaudage et routage simplifié), le valide avec `kicad-cli pcb drc` et réécrit `boardPath` ; l'Inspector génère les PCB et le workspace dérive leur préparation.
 - M25-D exporte cette carte en STEP via Thor, écrit un `stepPath` absolu, marque l'artefact STEP ready et laisse la porte mécanique existante le consommer via `magni_geometry_check` ; l'Inspector génère le STEP et affiche son chemin et son nombre d'octets.
 - M25-E fait respecter au PCB généré l'enveloppe mécanique de la spécification : grille déterministe, 4 mm de dégagement, centrage à l'origine, placement/lignes/colonnes enregistrés dans `design.board`, et `CANVAS_BOARD_ENVELOPE_TOO_SMALL` au lieu d'une carte qui ne rentre pas.
+- M25-F génère un vrai boîtier ouvert autour du STEP de carte avec CadQuery, dans l'enveloppe requise (parois 2 mm, fond et quatre supports), écrit la cavité dans `contract.enclosure` pour la porte mécanique existante, et renvoie `CANVAS_ENCLOSURE_ENVELOPE_TOO_SMALL` si la coque ne tient pas.
 
 **Limites connues**
 

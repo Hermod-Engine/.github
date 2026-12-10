@@ -10,6 +10,14 @@ Documentation is available in **English / 中文 / Français**; the portal, orga
 
 ## Current milestones
 
+**M25-F — Generated enclosure (completed)**
+
+- Magni adds `magni_generate_enclosure` (`scripts/generate_enclosure.py`): it imports the real board STEP, builds a rectangular open-top shell around its BRep bounding box (2 mm walls, 2 mm floor, 4 mm clearance, four 4 mm supports) and cuts the cavity through the top face. The shell must fit the requirement envelope; otherwise it returns `ENCLOSURE_ENVELOPE_TOO_SMALL` with the required dimensions and writes no file.
+- Heimdall adds `hermod_generate_enclosure` and `design.generate` with `artifact: "enclosure"`. It requires `contract.stepPath` and a compiled envelope, writes `contract.enclosure{path,interior,outer,envelope,wallThicknessMm,clearanceMm,floorThicknessMm,supportCount,supports,fitsEnvelope,bytes,...}` plus `contract.design.enclosure`, and reopens `Draft` through CAS. Failures map to `CANVAS_ENCLOSURE_GENERATION_FAILED`, `CANVAS_ENCLOSURE_ENVELOPE_TOO_SMALL`, `CANVAS_DESIGN_INCOMPLETE` or `CANVAS_DESIGN_UNAVAILABLE` without moving the revision.
+- The generated `interior` lands in `contract.enclosure`, so the existing mechanical gate (`magni_geometry_check` containment) consumes it unchanged. The workspace adds a fixed `enclosure` artifact with a `generate-enclosure` next action, and the Inspector exposes 「生成外壳」 until the STEP exists.
+- Installed-state verification: a 70.32 × 58.16 × 1.52 mm board STEP inside a 120 × 80 × 30 mm envelope generated a 45,592 B shell with a 78.32 × 66.16 × 8.52 mm cavity; CadQuery 2.8.0 containment passed at revision 2 `Draft`; a 30 × 20 × 10 mm envelope returned `CANVAS_ENCLOSURE_ENVELOPE_TOO_SMALL` with the required 82.32 × 70.16 × 10.52 mm.
+- Tests: Heimdall 230, Thor 42, Magni 18, Canvas 43, eight repositories total 402.
+
 **M25-E — Envelope-aware PCB layout (completed)**
 
 - Thor `thor_generate_board` now reads `spec.mechanical.envelope` and lays the circuit out on a deterministic grid that fits inside it with 4 mm enclosure clearance and 8 mm board margins, choosing the smallest-area column/row candidate and centering the board at the origin. Without an envelope the previous one-row output is preserved byte-for-byte.
@@ -283,15 +291,15 @@ Documentation is available in **English / 中文 / Français**; the portal, orga
 
 | Repository | Command | Tests | Status |
 |---|---|---|---|
-| Heimdall | `pnpm test` | 223 | ✅ |
+| Heimdall | `pnpm test` | 230 | ✅ |
 | Canvas | `pnpm test` | 43 | ✅ |
 | Thor | `pnpm test` | 42 | ✅ |
-| Magni | `pnpm test` | 16 | ✅ |
+| Magni | `pnpm test` | 18 | ✅ |
 | Mimir | `pnpm test` | 22 | ✅ |
 | Kvasir | `pnpm test` | 12 | ✅ |
 | Brokkr | `pnpm test` | 15 | ✅ |
 | Bundle | `pnpm test` | 20 | ✅ |
-| **Total** | | **393** | ✅ |
+| **Total** | | **402** | ✅ |
 | Bundle release gate | `pnpm validate` | Structural checks | ✅ |
 
 ## Cold-start capabilities
@@ -351,7 +359,7 @@ Documentation is available in **English / 中文 / Français**; the portal, orga
 9. **Platform verification**: macOS and Linux (Ubuntu 24.04 arm64 container) have both completed full regression with real KiCad 10.0.8 + CadQuery 2.8; Windows is wired into the CI three-platform matrix and cross-platform toolchain lookup, but has not yet been regressed on a real Windows machine.
 10. **Canvas interaction**: dragging uses HTML5 dataTransfer; touch gestures and pointer-coordinate dragging are not yet supported.
 11. **Cross-domain check boundaries**: only explicit ports and selection snapshots are used, with no natural-language parsing; mechanical mounting-hole/connector keep-out areas are not yet connected; a card has only one primary selection, so specific voltages for different output ports of the same power card cannot be inferred. Firmware pins are matched exactly by schematic symbol pin number/name, with no alias table.
-12. **Generated schematic, PCB and STEP are deterministic scaffolds**: M25-B/C/D materialize an ERC-clean schematic, a DRC-clean two-layer board and a real board STEP, but they are not datasheet- or production-accurate: concrete MPNs and pin maps still come from component selection, the placement and routing do not optimize area/impedance/thermal behavior (M25-E fits the board to the requirement envelope but does not optimize density). A generated enclosure and firmware artifacts remain next.
+12. **Generated schematic, PCB and STEP are deterministic scaffolds**: M25-B/C/D materialize an ERC-clean schematic, a DRC-clean two-layer board and a real board STEP, but they are not datasheet- or production-accurate: concrete MPNs and pin maps still come from component selection, the placement and routing do not optimize area/impedance/thermal behavior (M25-E fits the board to the requirement envelope but does not optimize density). M25-F generates a deterministic open-top enclosure around the board, but it is a scaffold shell (no lid, connector cut-outs or thermal design) and firmware artifacts remain next.
 
 ## Next phase (suggested)
 

@@ -10,6 +10,14 @@ La documentation est disponible en **anglais / chinois / français** ; le portai
 
 ## Jalons actuels
 
+**M25-F — Boîtier généré (terminé)**
+
+- Magni ajoute `magni_generate_enclosure` (`scripts/generate_enclosure.py`) : il importe le STEP réel de la carte, construit une coque rectangulaire ouverte autour de sa boîte englobante BRep (parois 2 mm, fond 2 mm, dégagement 4 mm, quatre supports 4 mm) et découpe la cavité à travers la face supérieure. La coque doit tenir dans l'enveloppe requise ; sinon il renvoie `ENCLOSURE_ENVELOPE_TOO_SMALL` avec les dimensions requises et n'écrit aucun fichier.
+- Heimdall ajoute `hermod_generate_enclosure` et `design.generate` avec `artifact: "enclosure"`. Il exige `contract.stepPath` et une enveloppe compilée, écrit `contract.enclosure{path,interior,outer,envelope,wallThicknessMm,clearanceMm,floorThicknessMm,supportCount,supports,fitsEnvelope,bytes,...}` et `contract.design.enclosure`, puis rouvre `Draft` via CAS. Les échecs donnent `CANVAS_ENCLOSURE_GENERATION_FAILED`, `CANVAS_ENCLOSURE_ENVELOPE_TOO_SMALL`, `CANVAS_DESIGN_INCOMPLETE` ou `CANVAS_DESIGN_UNAVAILABLE` sans changer la révision.
+- L'`interior` généré est écrit dans `contract.enclosure`, donc la porte mécanique existante (`magni_geometry_check`) le consomme sans modification. Le workspace ajoute un artefact fixe `enclosure` et une action `generate-enclosure` ; l'Inspector expose 「生成外壳」 dès que le STEP existe.
+- Vérification en état installé : un STEP de 70,32 × 58,16 × 1,52 mm dans une enveloppe 120 × 80 × 30 mm a généré une coque de 45 592 B avec une cavité 78,32 × 66,16 × 8,52 mm ; la contenance CadQuery 2.8.0 a passé à la révision 2 `Draft` ; une enveloppe 30 × 20 × 10 mm a renvoyé `CANVAS_ENCLOSURE_ENVELOPE_TOO_SMALL` avec les 82,32 × 70,16 × 10,52 mm requis.
+- Tests : Heimdall 230, Thor 42, Magni 18, Canvas 43, total des huit dépôts 402.
+
 **M25-E — Placement PCB selon l'enveloppe (terminé)**
 
 - Thor `thor_generate_board` lit désormais `spec.mechanical.envelope` et dispose le circuit sur une grille déterministe qui tient dans l'enveloppe avec 4 mm de dégagement et 8 mm de marge de carte, en choisissant la plus petite combinaison lignes/colonnes et en centrant la carte à l'origine. Sans enveloppe, la sortie sur une ligne précédente reste identique octet pour octet.
@@ -283,15 +291,15 @@ La documentation est disponible en **anglais / chinois / français** ; le portai
 
 | Dépôt | Commande | Tests | État |
 |---|---|---|---|
-| Heimdall | `pnpm test` | 223 | ✅ |
+| Heimdall | `pnpm test` | 230 | ✅ |
 | Canvas | `pnpm test` | 43 | ✅ |
 | Thor | `pnpm test` | 42 | ✅ |
-| Magni | `pnpm test` | 16 | ✅ |
+| Magni | `pnpm test` | 18 | ✅ |
 | Mimir | `pnpm test` | 22 | ✅ |
 | Kvasir | `pnpm test` | 12 | ✅ |
 | Brokkr | `pnpm test` | 15 | ✅ |
 | Bundle | `pnpm test` | 20 | ✅ |
-| **Total** | | **393** | ✅ |
+| **Total** | | **402** | ✅ |
 | Porte de publication du Bundle | `pnpm validate` | Contrôles structurels | ✅ |
 
 ## Capacités de démarrage à froid
@@ -351,7 +359,7 @@ La documentation est disponible en **anglais / chinois / français** ; le portai
 9. **Vérification de plateforme** : macOS et Linux (conteneur Ubuntu 24.04 arm64) ont tous deux terminé la régression complète avec de vrais KiCad 10.0.8 + CadQuery 2.8 ; Windows est intégré à la matrice CI à trois plateformes et à la localisation multiplateforme de la chaîne d'outils, mais n'a pas encore été régressé sur une vraie machine Windows.
 10. **Interaction du canevas** : le glisser-déposer utilise HTML5 dataTransfer ; les gestes tactiles et le glisser-déposer par coordonnées de pointeur ne sont pas encore pris en charge.
 11. **Limites de la vérification inter-domaines** : seuls les ports explicites et les instantanés de sélection sont utilisés, sans analyse du langage naturel ; les zones interdites des trous de montage/connecteurs mécaniques ne sont pas encore intégrées ; une carte n'a qu'une seule sélection principale, les tensions spécifiques des différents ports de sortie d'une même carte d'alimentation ne peuvent donc pas être déduites. Les broches firmware sont mises en correspondance exacte par numéro/nom de broche du symbole de schéma, sans table d'alias.
-12. **Le schéma, le PCB et le STEP générés sont des échafaudages déterministes** : M25-B/C/D matérialisent un schéma propre à l'ERC, une carte bicouche propre au DRC et un STEP de carte réel, mais pas encore conformes aux fiches techniques ni à la production : les MPN et brochages concrets viennent toujours de la sélection, le placement et le routage n'optimisent ni la surface, ni l'impédance, ni le thermique (M25-E adapte la carte à l'enveloppe de l'exigence mais n'optimise pas la densité). Un boîtier généré et les artefacts firmware restent à faire.
+12. **Le schéma, le PCB et le STEP générés sont des échafaudages déterministes** : M25-B/C/D matérialisent un schéma propre à l'ERC, une carte bicouche propre au DRC et un STEP de carte réel, mais pas encore conformes aux fiches techniques ni à la production : les MPN et brochages concrets viennent toujours de la sélection, le placement et le routage n'optimisent ni la surface, ni l'impédance, ni le thermique (M25-E adapte la carte à l'enveloppe de l'exigence mais n'optimise pas la densité). M25-F génère un boîtier ouvert déterministe autour de la carte, mais il reste une coque échafaudage (sans couvercle, découpes de connecteurs ni conception thermique) ; les artefacts firmware restent à faire.
 
 ## Prochaine étape (suggestions)
 
