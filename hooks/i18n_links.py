@@ -9,10 +9,17 @@ This hook computes the output URL of every local `.md` target for its locale
 (`page/`, `zh/page/`, `fr/page/`) and rewrites the link relative to the page
 being built. GitHub rendering is unaffected because the source files keep the
 original links.
+
+The post-build step copies `sitemap.xml` into every page directory. MkDocs
+Material's preview loader resolves `sitemap.xml` against each
+`<link rel="alternate">` URL, so translated pages otherwise request
+`/zh/…/sitemap.xml` and log 404s in the browser console.
 """
 
+import os
 import posixpath
 import re
+import shutil
 
 _MD_LINK = re.compile(r"\]\(([^)\s]+?\.md)(#[^)]*)?\)")
 _HTML_ATTR = re.compile(r'(src|href)="([^"]+)"')
@@ -65,3 +72,16 @@ def on_page_markdown(markdown, page, config, files):
 
     markdown = _MD_LINK.sub(replace, markdown)
     return _HTML_ATTR.sub(replace_attr, markdown)
+
+
+def on_post_build(config):
+    site_dir = config["site_dir"]
+    sitemap = os.path.join(site_dir, "sitemap.xml")
+    if not os.path.isfile(sitemap):
+        return
+    for root, _dirs, files in os.walk(site_dir):
+        if root == site_dir or "index.html" not in files:
+            continue
+        target = os.path.join(root, "sitemap.xml")
+        if not os.path.exists(target):
+            shutil.copyfile(sitemap, target)

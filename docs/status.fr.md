@@ -6,7 +6,7 @@
 
 Mis à jour le **2026-12-10**. L'état s'appuie sur les tests déterministes et la vérification DSH réelle, non sur les déclarations du LLM.
 
-La documentation est disponible en **anglais / chinois / français** ; le portail, les normes d'organisation et le README de chaque dépôt suivent la même répartition. Le portail est construit avec MkDocs Material depuis `mkdocs.yml` (pages trilingues à suffixe, `hooks/i18n_links.py`) et déployé par `.github/workflows/pages.yml`. Dix schémas d'architecture détaillés sont intégrés aux README, avec un jeu SVG par langue. Ils sont générés par `.github/scripts/diagrams/generate.py`, et `.github/scripts/check-docs.py` valide la répartition trilingue et les liens relatifs.
+La documentation est disponible en **anglais / chinois / français** ; le portail, les normes d'organisation et le README de chaque dépôt suivent la même répartition. Le portail est construit avec MkDocs Material depuis `mkdocs.yml` (pages trilingues à suffixe, `hooks/i18n_links.py`) et déployé par `.github/workflows/pages.yml` ; une étape post-build copie `sitemap.xml` dans chaque répertoire de page afin que l'aperçu linguistique de Material résolve les sitemaps localisés au lieu de journaliser des 404. Dix schémas d'architecture détaillés sont intégrés aux README, avec un jeu SVG par langue. Ils sont générés par `.github/scripts/diagrams/generate.py`, et `.github/scripts/check-docs.py` valide la répartition trilingue et les liens relatifs.
 
 ## Jalons actuels
 

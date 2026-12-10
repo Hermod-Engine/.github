@@ -6,7 +6,7 @@
 
 更新于 **2026-12-10**。状态以确定性测试与真实 DSH 验证为准，不以 LLM 自述为准。
 
-文档提供 **English / 中文 / Français** 三语版本；门户、组织规范与各仓库 README 采用相同的拆分。门户由 `mkdocs.yml`（三语后缀页面 + `hooks/i18n_links.py`）经 MkDocs Material 构建，并由 `.github/workflows/pages.yml` 发布。各 README 内嵌 10 组详细架构图，每种语言一套 SVG。架构图由 `.github/scripts/diagrams/generate.py` 生成，`.github/scripts/check-docs.py` 校验三语拆分与相对链接。
+文档提供 **English / 中文 / Français** 三语版本；门户、组织规范与各仓库 README 采用相同的拆分。门户由 `mkdocs.yml`（三语后缀页面 + `hooks/i18n_links.py`）经 MkDocs Material 构建，并由 `.github/workflows/pages.yml` 发布；构建后会把 `sitemap.xml` 复制到每个页面目录，使 Material 的语言切换预取能解析本地化 sitemap 而不再记录 404。各 README 内嵌 10 组详细架构图，每种语言一套 SVG。架构图由 `.github/scripts/diagrams/generate.py` 生成，`.github/scripts/check-docs.py` 校验三语拆分与相对链接。
 
 ## 当前里程碑
 
