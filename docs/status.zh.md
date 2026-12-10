@@ -10,11 +10,19 @@
 
 ## 当前里程碑
 
+**M25-B — 原理图物化（已完成）**
+
+- Thor 新增 `thor_generate_schematic`（`scripts/generate_schematic.py`）：把设计规格支持范围内的词汇（电源输入、可选 3.3 V LDO、一个 MCU、I2C 传感器/显示、两个上拉电阻、地标志）映射为带内嵌符号与确定性 UUID 的 `.kicad_sch`，随后运行真实 `kicad-cli sch erc`；error 级违规令信封失败，warning 作为证据，缺少 KiCad 返回 `KICAD_MISSING`。
+- Heimdall 新增 `hermod_generate_design` 与认证 `design.generate` RPC：先用 `buildDesignSpec` 编译契约，在调用 Thor 前拒绝必填缺口，只有 ERC 通过后才写入 `schematicPath` 与 `contract.design` 元数据，并通过 CAS 回到 `Draft`。失败（`CANVAS_DESIGN_INCOMPLETE` / `CANVAS_DESIGN_UNAVAILABLE` / `CANVAS_DESIGN_GENERATION_FAILED`）不改变 revision。
+- 画布产品 Inspector 新增「设计生成」标签：读取只读规格、查看功能块与缺口、生成原理图，并在画布重载后显示路径、工具与警告数。
+- 测试：Heimdall 208、Thor 36、Canvas 43，八仓库合计 372。
+- 安装态验证：真实 DSH profile 生成 20,490 B 原理图（9 个功能块、0 个必填缺口），`kicad-cli sch erc` 报 0 error / 8 library warning，`design.generate` 使 revision 1→2 且保持 `Draft`，`canvas.schematic` 加载 7 元件 / 5 网络 / 23 条导线，DSH 重启后画布恢复。
+
 **M25-A — 需求到设计规格编译器（已完成）**
 
 - Heimdall 新增纯函数 `buildDesignSpec`（`src/design-spec.ts`），把结构化需求编译为功能块、选型类型、电源树、接口、机械包络、固件目标、产物计划与显式缺口。
 - `hermod_generate_design_spec` 模型工具与认证 `design.spec` RPC 只读暴露规格；不伪造 KiCad/STEP/固件文件，不写 canvas revision。相机、电机、LoRa、蜂窝、以太网、工业总线、音频等不支持能力会成为 required gap，而不是被猜测。
-- 测试：Heimdall 201，八仓库合计 361。当前是编译器前端；下一里程碑物化真实产物。
+- 测试：Heimdall 201，八仓库合计 361。这是编译器前端；M25-B 现已物化原理图。
 
 **M24-D — Brokkr 证据的持久化回归修复（已完成）**
 
@@ -251,15 +259,15 @@
 
 | 仓库 | 命令 | 测试数 | 状态 |
 |---|---|---|---|
-| Heimdall | `pnpm test` | 201 | ✅ |
-| Canvas | `pnpm test` | 42 | ✅ |
-| Thor | `pnpm test` | 33 | ✅ |
+| Heimdall | `pnpm test` | 208 | ✅ |
+| Canvas | `pnpm test` | 43 | ✅ |
+| Thor | `pnpm test` | 36 | ✅ |
 | Magni | `pnpm test` | 16 | ✅ |
 | Mimir | `pnpm test` | 22 | ✅ |
 | Kvasir | `pnpm test` | 12 | ✅ |
 | Brokkr | `pnpm test` | 15 | ✅ |
 | Bundle | `pnpm test` | 20 | ✅ |
-| **合计** | | **361** | ✅ |
+| **合计** | | **372** | ✅ |
 | Bundle 发布门禁 | `pnpm validate` | 结构检查 | ✅ |
 
 ## 冷启动能力
@@ -319,7 +327,7 @@
 9. **平台验证**：macOS 与 Linux（Ubuntu 24.04 arm64 容器）均已用真实 KiCad 10.0.8 + CadQuery 2.8 完成全量回归；Windows 已接入 CI 三平台矩阵与跨平台工具链定位，但尚未在真实 Windows 机器上实机回归。
 10. **画布交互**：拖拽使用 HTML5 dataTransfer，暂不支持触屏手势与 pointer 坐标拖拽。
 11. **跨域检查边界**：只使用显式端口与选型快照，不解析自然语言；机械安装孔/连接器禁区尚未接入；一张卡只有一个主选型，无法推断同一电源卡不同输出端口的具体电压。固件引脚按原理图符号引脚编号/名称精确匹配，不支持别名表。
-12. **设计生成仍停留在规格阶段**：M25-A 只输出确定性设计规格与显式缺口，尚未物化 KiCad/STEP/固件产物。M25-B 将补齐产物生成，并复用现有 ERC/DRC、几何与固件门禁。
+12. **生成的原理图是确定性脚手架**：M25-B 能物化 ERC 干净的真实 KiCad 原理图，但尚未达到数据手册级：具体 MPN 与引脚映射仍来自选型，PCB/STEP/固件产物尚未由规格生成。下一步把生成扩展到板卡、外壳与固件产物，并复用现有门禁。
 
 ## 下一阶段（建议）
 

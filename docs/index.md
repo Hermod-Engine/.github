@@ -86,14 +86,15 @@ Each tester uses a personal local profile; canvases, debug traces and metrics st
 
 **Verified**
 
-- Eight repositories, 361 deterministic tests green (macOS + Linux real-machine runs); `validate-bundle` passes.
+- Eight repositories, 372 deterministic tests green (macOS + Linux real-machine runs); `validate-bundle` passes.
 - Real KiCad 10.0.8 and CadQuery 2.8: ERC/DRC, BOM, netlist, STEP geometry, manufacturing package, DFM, drawings and firmware builds.
 - SQLite shared canvas with per-row CAS, cross-process sync and long-poll updates; JSON file backend remains the default.
 - M25-A compiles structured requirements into deterministic design specifications: blocks, selection types, power rails, interfaces, mechanical envelope, firmware target, artifact plan and explicit gaps.
+- M25-B materializes the spec into a real KiCad schematic through Thor, validates it with `kicad-cli sch erc`, and writes `schematicPath` back to the canvas; the product Inspector exposes the design-spec and generation flow.
 
 **Known limitations**
 
-- Design generation is still specification-only: KiCad/STEP/firmware artifacts are not yet materialized from the spec (M25-B).
+- The generated schematic is a deterministic scaffold, not a datasheet-accurate circuit; PCB, STEP and firmware artifacts are not yet generated from the spec, and concrete MPNs/pin maps still come from selection.
 - Manufacturing quotes and orders are deterministic simulations; nothing is uploaded and no real order is placed.
 - Supplier quotes and the candidate pool are local/simulated data; verify manually before procurement.
 - FEA and thermal checks are soft constraints with confidence tiers, never hard gates.

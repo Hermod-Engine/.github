@@ -10,11 +10,19 @@ La documentation est disponible en **anglais / chinois / français** ; le portai
 
 ## Jalons actuels
 
+**M25-B — Matérialisation du schéma (terminé)**
+
+- Thor ajoute `thor_generate_schematic` (`scripts/generate_schematic.py`) : il traduit le vocabulaire pris en charge de la spécification (entrée d'alimentation, LDO 3,3 V facultatif, un MCU, capteurs/écran I2C, deux résistances de tirage, drapeau de masse) en un `.kicad_sch` à symboles intégrés et UUID déterministes, puis exécute un vrai `kicad-cli sch erc` ; les violations de niveau error font échouer l'enveloppe, les avertissements sont des preuves, et l'absence de KiCad renvoie `KICAD_MISSING`.
+- Heimdall ajoute `hermod_generate_design` et le RPC authentifié `design.generate` : il compile le contrat avec `buildDesignSpec`, refuse les lacunes obligatoires avant d'appeler Thor, n'écrit `schematicPath` et les métadonnées `contract.design` qu'après un ERC réussi, puis replace le canevas en `Draft` via CAS. Les échecs (`CANVAS_DESIGN_INCOMPLETE` / `CANVAS_DESIGN_UNAVAILABLE` / `CANVAS_DESIGN_GENERATION_FAILED`) laissent la révision intacte.
+- L'Inspector produit du canevas gagne un onglet 「设计生成」 : charger la spécification en lecture seule, inspecter blocs/lacunes, générer le schéma, puis afficher chemin, outil et nombre d'avertissements après le rechargement.
+- Tests : Heimdall 208, Thor 36, Canvas 43, total des huit dépôts 372.
+- Vérification en état installé : un profil DSH réel a généré un schéma de 20 490 B (9 blocs, 0 lacune obligatoire), `kicad-cli sch erc` a rapporté 0 erreur / 8 avertissements de bibliothèque, `design.generate` a fait passer la révision 1→2 en `Draft`, `canvas.schematic` a chargé 7 composants / 5 réseaux / 23 fils, et le canevas a été restauré après redémarrage de DSH.
+
 **M25-A — Compilateur exigence → spécification de conception (terminé)**
 
 - Heimdall ajoute `buildDesignSpec`, un compilateur pur et déterministe (`src/design-spec.ts`) qui transforme une exigence structurée en blocs fonctionnels, types de sélection, arbre d'alimentation, interfaces, enveloppe mécanique, cible firmware, plan d'artefacts et lacunes explicites.
 - L'outil `hermod_generate_design_spec` et le RPC authentifié `design.spec` exposent la spécification en lecture seule. Il ne fabrique ni fichiers KiCad/STEP/firmware ni révision de canevas. Les fonctions non prises en charge (caméra, moteur, LoRa, cellulaire, Ethernet, bus industriels, audio) deviennent des lacunes obligatoires au lieu d'être devinées.
-- Tests : Heimdall 201, total des huit dépôts 361. Il s'agit du front-end du compilateur ; la matérialisation des artefacts est le prochain jalon.
+- Tests : Heimdall 201, total des huit dépôts 361. C'était le front-end du compilateur ; M25-B matérialise désormais le schéma.
 
 **M24-D — Correctif de régression de persistance pour les preuves Brokkr (terminé)**
 
@@ -251,15 +259,15 @@ La documentation est disponible en **anglais / chinois / français** ; le portai
 
 | Dépôt | Commande | Tests | État |
 |---|---|---|---|
-| Heimdall | `pnpm test` | 201 | ✅ |
-| Canvas | `pnpm test` | 42 | ✅ |
-| Thor | `pnpm test` | 33 | ✅ |
+| Heimdall | `pnpm test` | 208 | ✅ |
+| Canvas | `pnpm test` | 43 | ✅ |
+| Thor | `pnpm test` | 36 | ✅ |
 | Magni | `pnpm test` | 16 | ✅ |
 | Mimir | `pnpm test` | 22 | ✅ |
 | Kvasir | `pnpm test` | 12 | ✅ |
 | Brokkr | `pnpm test` | 15 | ✅ |
 | Bundle | `pnpm test` | 20 | ✅ |
-| **Total** | | **361** | ✅ |
+| **Total** | | **372** | ✅ |
 | Porte de publication du Bundle | `pnpm validate` | Contrôles structurels | ✅ |
 
 ## Capacités de démarrage à froid
@@ -319,7 +327,7 @@ La documentation est disponible en **anglais / chinois / français** ; le portai
 9. **Vérification de plateforme** : macOS et Linux (conteneur Ubuntu 24.04 arm64) ont tous deux terminé la régression complète avec de vrais KiCad 10.0.8 + CadQuery 2.8 ; Windows est intégré à la matrice CI à trois plateformes et à la localisation multiplateforme de la chaîne d'outils, mais n'a pas encore été régressé sur une vraie machine Windows.
 10. **Interaction du canevas** : le glisser-déposer utilise HTML5 dataTransfer ; les gestes tactiles et le glisser-déposer par coordonnées de pointeur ne sont pas encore pris en charge.
 11. **Limites de la vérification inter-domaines** : seuls les ports explicites et les instantanés de sélection sont utilisés, sans analyse du langage naturel ; les zones interdites des trous de montage/connecteurs mécaniques ne sont pas encore intégrées ; une carte n'a qu'une seule sélection principale, les tensions spécifiques des différents ports de sortie d'une même carte d'alimentation ne peuvent donc pas être déduites. Les broches firmware sont mises en correspondance exacte par numéro/nom de broche du symbole de schéma, sans table d'alias.
-12. **La génération de conception reste au stade de la spécification** : M25-A produit une spécification déterministe et des lacunes explicites, mais ne matérialise pas encore les artefacts KiCad/STEP/firmware. M25-B ajoutera la génération d'artefacts et réutilisera les portes ERC/DRC, géométrie et firmware existantes.
+12. **Le schéma généré est un échafaudage déterministe** : M25-B matérialise un schéma KiCad propre à l'ERC, mais pas encore conforme aux fiches techniques : les MPN et brochages concrets viennent toujours de la sélection, et les artefacts PCB/STEP/firmware ne sont pas encore générés depuis la spécification. La prochaine étape étend la génération au circuit imprimé, au boîtier et au firmware, puis réexécute les portes existantes.
 
 ## Prochaine étape (suggestions)
 
