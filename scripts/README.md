@@ -36,9 +36,9 @@ Inkscape or draw.io. Do not commit PNG renders or Chrome profiles.
 ## Check translations and links
 
 `check-docs.py` validates the English-primary trilingual convention (language bars,
-logo, sibling files), the organization portal metadata, diagram references and every
-relative link in authored Markdown/HTML. Run it from a checkout holding all nine
-repositories:
+logo, sibling files), the MkDocs portal configuration and trilingual home pages,
+demo media, the Pages workflow, diagram references and every relative link in
+authored Markdown/HTML. Run it from a checkout holding all nine repositories:
 
 ```bash
 # From .github; the default root is the containing workspace.
@@ -49,3 +49,22 @@ python3 scripts/check-docs.py --root /path/to/Hermod
 ```
 
 Both scripts require Python 3.9+ and only use the standard library.
+
+## Build the portal locally
+
+The organization portal is a MkDocs Material site (`mkdocs.yml`). `mkdocs-static-i18n`
+builds the English pages at the root and the Chinese/French pages under `/zh/` and
+`/fr/`; `hooks/i18n_links.py` rewrites cross-language links and inline media so the
+same Markdown files keep working on GitHub. `docs/portal/assets/` holds the logo,
+the six-stage demo GIF and key frames.
+
+```bash
+# From .github (Python 3.12 recommended).
+python3 -m venv .venv-docs
+.venv-docs/bin/pip install -r requirements-docs.txt
+.venv-docs/bin/mkdocs serve
+```
+
+`.github/workflows/pages.yml` builds the site and deploys it to GitHub Pages on
+every push to `docs/`, `mkdocs.yml`, `hooks/` or the workflow itself. Enable Pages
+in the repository settings with **GitHub Actions** as the source.

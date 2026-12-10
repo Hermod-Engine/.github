@@ -49,9 +49,9 @@ Proposal ──► Selection ──► Electrical design ──► Mechanical de
 
 ## Cold-start beta
 
-Currently in the **M23 internal beta** (everyone runs their own local DSH profile; data stays local).
+Currently in the **M24 internal beta** (everyone runs their own local DSH profile; data stays local).
 
-- [Beta portal](https://github.com/Hermod-Engine/.github/blob/main/docs/portal/index.html) · [Local installation guide](https://github.com/Hermod-Engine/.github/blob/main/docs/onboarding-local.md) · [Cold-start checklist](https://github.com/Hermod-Engine/.github/blob/main/docs/cold-start-checklist.md) · [Status and known limitations](https://github.com/Hermod-Engine/.github/blob/main/docs/status.md)
+- [Beta portal](https://hermod-engine.github.io/.github/) ([source](https://github.com/Hermod-Engine/.github/blob/main/docs/index.md)) · [Local installation guide](https://github.com/Hermod-Engine/.github/blob/main/docs/onboarding-local.md) · [Cold-start checklist](https://github.com/Hermod-Engine/.github/blob/main/docs/cold-start-checklist.md) · [Status and known limitations](https://github.com/Hermod-Engine/.github/blob/main/docs/status.md)
 - Pre-check: `node scripts/doctor.mjs` (Node, DSH, KiCad, CadQuery, DSH_HOME, canvas storage, disk)
 - Sample: `node scripts/sample.mjs` generates a Hello Hermod project that passes electrical/mechanical/firmware checks
 - Diagnostics: the "Diagnostics bundle" at the top of the canvas exports a local JSON; attach it when giving feedback

@@ -21,12 +21,12 @@
 ## 冷启动内测门户
 
 - [组织主页](profile/README.zh.md)（GitHub Organization profile）（[English](profile/README.md) · [Français](profile/README.fr.md)）
-- [可视化门户](docs/portal/index.zh.html)：闭环、仓库地图、冷启动工具包、状态与限制（[English](docs/portal/index.html) · [Français](docs/portal/index.fr.html)）
+- [门户（MkDocs）](docs/index.zh.md)：六阶段演示 GIF、闭环、仓库地图、冷启动工具包、状态与限制（[English](docs/index.md) · [Français](docs/index.fr.md)）；启用 GitHub Pages 后发布在 <https://hermod-engine.github.io/.github/>
 - [本机安装指南](docs/onboarding-local.zh.md)：版本锚点、tarball、`install-beta`、doctor、示例工程（[English](docs/onboarding-local.md) · [Français](docs/onboarding-local.fr.md)）
 - [冷启动检查清单](docs/cold-start-checklist.zh.md)：逐项验收安装 → 画布 → 门禁 → 图纸 → 调试 → 诊断（[English](docs/cold-start-checklist.md) · [Français](docs/cold-start-checklist.fr.md)）
 - [状态与已知限制](docs/status.zh.md)：里程碑、测试数、真实 DSH 验证与边界（[English](docs/status.md) · [Français](docs/status.fr.md)）
 - [内测反馈模板](ISSUE_TEMPLATE/beta-feedback.yml)：要求 doctor JSON、诊断包与复现步骤
-- `.github/workflows/pages.yml`：在仓库启用 GitHub Pages 后，把 `docs/portal` 发布为组织门户站点
+- `.github/workflows/pages.yml`：在仓库启用 GitHub Pages 后，用 `mkdocs.yml` 构建并发布组织门户站点
 
 ## 仓库地图
 

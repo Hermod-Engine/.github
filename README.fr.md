@@ -21,12 +21,12 @@ Ce dépôt conserve les normes d'ingénierie inter-dépôts, les modèles d'Issu
 ## Portail de bêta à démarrage à froid
 
 - [Page d'accueil de l'organisation](profile/README.fr.md) (profil GitHub Organization)
-- [Portail visuel](docs/portal/index.fr.html) : boucle fermée, carte des dépôts, boîte à outils de démarrage à froid, état et limitations
+- [Portail (MkDocs)](docs/index.fr.md) : GIF de démo en six étapes, boucle fermée, carte des dépôts, boîte à outils de démarrage à froid, état et limitations — publié sur <https://hermod-engine.github.io/.github/> une fois GitHub Pages activé
 - [Guide d'installation locale](docs/onboarding-local.fr.md) : ancrages de version, tarballs, `install-beta`, doctor, projet d'exemple
 - [Liste de contrôle de démarrage à froid](docs/cold-start-checklist.fr.md) : validation point par point installation → canevas → portes de validation → plans → débogage → diagnostic
 - [État et limitations connues](docs/status.fr.md) : jalons, nombre de tests, validation DSH réelle et limites
 - [Modèle de retour de bêta](ISSUE_TEMPLATE/beta-feedback.yml) : exige le JSON de doctor, le paquet de diagnostic et les étapes de reproduction
-- `.github/workflows/pages.yml` : après activation de GitHub Pages sur le dépôt, publie `docs/portal` comme site du portail de l'organisation
+- `.github/workflows/pages.yml` : après activation de GitHub Pages sur le dépôt, construit le site MkDocs à partir de `mkdocs.yml` et le publie comme portail de l'organisation
 
 ## Carte des dépôts
 

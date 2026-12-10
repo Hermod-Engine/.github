@@ -91,19 +91,32 @@ for name in ('README.md', 'README.zh.md', 'README.fr.md'):
         require(readme_bar in path.read_text(), f'profile/{name}: missing language bar')
         require('assets/hermod.jpeg' in path.read_text(), f'profile/{name}: missing logo')
 
-portal = docs / 'portal'
-for name, lang in (('index.html', 'en'), ('index.zh.html', 'zh-Hans'), ('index.fr.html', 'fr')):
-    path = portal / name
+site_config = org / 'mkdocs.yml'
+require(site_config.exists(), 'missing mkdocs.yml')
+if site_config.exists():
+    text = site_config.read_text()
+    require('docs_structure: suffix' in text, 'mkdocs.yml: i18n suffix structure missing')
+    require('hooks/i18n_links.py' in text, 'mkdocs.yml: i18n link hook not configured')
+    require('portal/assets/hermod.jpeg' in text, 'mkdocs.yml: logo missing')
+requirements = org / 'requirements-docs.txt'
+require(requirements.exists(), 'missing requirements-docs.txt')
+if requirements.exists():
+    require('mkdocs-static-i18n' in requirements.read_text(), 'requirements-docs.txt: i18n plugin missing')
+for name in ('index.md', 'index.zh.md', 'index.fr.md'):
+    path = docs / name
     require(path.exists(), f'portal: missing {name}')
     if path.exists():
         text = path.read_text()
-        require('assets/hermod.jpeg' in text, f'portal/{name}: logo missing')
-        require('lang-switch' in text, f'portal/{name}: language switcher missing')
-        require(f'<html lang="{lang}"' in text, f'portal/{name}: html lang should be {lang}')
-        require('og:title' in text and 'og:image' in text, f'portal/{name}: Open Graph tags missing')
-        require('M23' in text, f'portal/{name}: milestone label should mention M23')
-        for other in ('index.html', 'index.zh.html', 'index.fr.html'):
-            require(other in text, f'portal/{name}: missing switcher link {other}')
+        require('portal/assets/hermod.jpeg' in text, f'{name}: logo missing')
+        require('portal/assets/hermod-flow.gif' in text, f'{name}: demo GIF missing')
+        for other in ('index.md', 'index.zh.md', 'index.fr.md'):
+            require(other in text, f'{name}: missing language bar link {other}')
+workflow = org / '.github' / 'workflows' / 'pages.yml'
+require(workflow.exists(), 'missing .github/workflows/pages.yml')
+if workflow.exists():
+    text = workflow.read_text()
+    require('mkdocs build' in text, 'pages workflow: mkdocs build step missing')
+    require('requirements-docs.txt' in text, 'pages workflow: requirements install missing')
 
 # Every repository README embeds its language-specific diagram and the file exists.
 DIAGRAMS = {

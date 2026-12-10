@@ -1,0 +1,108 @@
+[English](index.md) · [中文](index.zh.md) · [Français](index.fr.md)
+
+<p align="center">
+  <img src="portal/assets/hermod.jpeg" alt="Hermod logo" width="96" height="96">
+</p>
+
+# Hermod
+
+**Transformer la conception mécatronique en une boucle fermée vérifiable.**
+
+De la proposition et la sélection de composants à la conception électronique et mécanique, puis à la validation inter-domaines et au reflux de débogage — chaque étape est gardée par des portes déterministes. Un LLM qui affirme « c'est fait » ne compte pas : ERC, DRC, la géométrie STEP, le manifeste firmware et le brochage doivent tous fournir des preuves structurées.
+
+[Guide d'installation locale](onboarding-local.fr.md){ .md-button .md-button--primary }
+[Liste de démarrage](cold-start-checklist.fr.md){ .md-button }
+[État et limites](status.fr.md){ .md-button }
+
+<div class="hermod-chips">
+<span>DSH <strong>0.2.2-rc.5</strong></span>
+<span>Node <strong>≥ 24,9</strong></span>
+<span>KiCad <strong>10.0.8</strong></span>
+<span>CadQuery <strong>2.8</strong></span>
+<span>Données <strong>locales uniquement</strong></span>
+<span>Pré-version <strong>0.1.0</strong></span>
+</div>
+
+## Démo : une boucle fermée, six portes
+
+<figure class="hermod-demo" markdown>
+  <img src="portal/assets/hermod-flow.gif" alt="Démo Hermod en six étapes enregistrée dans un profil DSH local">
+</figure>
+
+*Enregistré sur un profil DSH 0.2.2-rc.5 local avec KiCad 10.0.8 et CadQuery 2.8 réels : proposition → sélection → électronique → mécanique → validation inter-domaines → débogage.*
+
+1. **Proposition** — remplir le formulaire d'exigences ; un arbre fonctionnel déterministe de 17 cartes / 10 liens est généré.
+2. **Sélection** — une porte bloquée crée des nœuds de décision CCS ; la réponse réécrit `components` et `powerBudget` dans le contrat.
+3. **Électronique** — `thor_run_erc` et `thor_run_drc` passent sur le projet KiCad d'exemple ; les cartes de preuve exposent les versions des exécuteurs.
+4. **Mécanique** — `magni_geometry_check` valide le confinement BRep ; la vue 3D affiche le maillage STEP réel.
+5. **Inter-domaines** — les vérifications de direction, type, tension, protocole et budget de puissance passent ; chaque porte validée fait passer le canevas en Proposed.
+6. **Débogage** — le manifeste firmware et le brochage passent ; zéro décision ouverte et zéro vérification en échec.
+
+Images clés : [formulaire d'exigences](portal/assets/demo/01-requirement-form.png) · [nœuds de décision](portal/assets/demo/03-sourcing-gate-blocked.png) · [violations du schéma](portal/assets/demo/09-schematic-view.png) · [vue STEP 3D](portal/assets/demo/11-geometry-view.png) · [espace de travail final](portal/assets/demo/07-gate-debug.png).
+
+## Une boucle fermée, six portes
+
+| Étape | Porte | Preuves exigées |
+| --- | --- | --- |
+| 01 Proposition | Porte de proposition | `title`, `useCase`, `constraints` ; arbre fonctionnel déterministe |
+| 02 Sélection | Sélection / BOM | `components`, `powerBudget`, éligibilité aux contraintes, sélection principale verrouillée |
+| 03 Électronique | Thor ERC / DRC | rapports ERC et DRC, BOM, netlist, package de fabrication, pré-contrôle DFM |
+| 04 Mécanique | Géométrie Magni | confinement BRep, interférences, tolérance, confiance FEA / thermique |
+| 05 Inter-domaines | Interface / puissance | cohérence direction, type, tension, protocole et budget de puissance |
+| 06 Débogage | Brokkr / Kvasir | manifeste et brochage firmware, preuves de build, traces de niveau B |
+
+Le canevas est l'unique source de vérité. Chaque écriture porte un CAS de révision ; toute modification renvoie le canevas en `Draft` et relance la porte. Une information manquante ne provoque jamais un échec brutal : Heimdall crée un nœud de décision CCS avec preuves, options, impact aval et une recommandation Mimir optionnelle.
+
+## Démarrage rapide
+
+```sh
+# 1. Pré-contrôle de la machine (Node, DSH, KiCad, CadQuery, PlatformIO, stockage)
+node node_modules/dsh-hermod/scripts/doctor.mjs
+
+# 2. Générer le projet d'exemple
+node node_modules/dsh-hermod/scripts/sample.mjs
+
+# 3. Lancer le profil beta
+dsh --profile hermod
+```
+
+Chaque testeur utilise un profil local personnel ; canevas, traces de débogage et métriques restent sur la machine et ne sont jamais téléversés. Voir le [guide d'installation locale](onboarding-local.fr.md) pour les versions de référence et la [liste de démarrage](cold-start-checklist.fr.md) pour le premier parcours.
+
+## Carte des dépôts de l'organisation
+
+| Dépôt | Rôle |
+| --- | --- |
+| [dsh-hermod](https://github.com/Hermod-Engine/dsh-hermod) | Entrée Bundle : `cordis.patch.yml`, scripts doctor / sample / install-beta / acceptance |
+| [dsh-hermod-heimdall](https://github.com/Hermod-Engine/dsh-hermod-heimdall) | Machine à états, portes de contrat, décisions CCS, service canevas et persistance |
+| [dsh-hermod-thor](https://github.com/Hermod-Engine/dsh-hermod-thor) | Schéma / PCB KiCad, ERC / DRC, BOM, netlist, STEP et plans |
+| [dsh-hermod-magni](https://github.com/Hermod-Engine/dsh-hermod-magni) | Géométrie CadQuery / OCP, interférences, maillages, FEA / thermique et plans |
+| [dsh-hermod-brokkr](https://github.com/Hermod-Engine/dsh-hermod-brokkr) | Sonde PlatformIO, preuves de build `pio run` et artefacts firmware |
+| [dsh-hermod-mimir](https://github.com/Hermod-Engine/dsh-hermod-mimir) | Recommandations S/A, vivier de candidats, portes B → P → A, recherche structurée |
+| [dsh-hermod-kvasir](https://github.com/Hermod-Engine/dsh-hermod-kvasir) | Compresse les événements de débogage en traces de niveau B ; lecture seule, jamais utilisées pour les recommandations |
+| [dsh-hermod-canvas](https://github.com/Hermod-Engine/dsh-hermod-canvas) | Canevas de graphe d'ingénierie, liaison preuves ↔ géométrie, sélection, BOM, workflows de plans |
+| [.github](https://github.com/Hermod-Engine/.github) | Normes d'organisation, modèles CI, ce portail, guides beta et modèle de retour |
+
+## État et limites
+
+**Vérifié**
+
+- Huit dépôts, 353 tests déterministes au vert (exécutions réelles macOS et Linux) ; `validate-bundle` passe.
+- KiCad 10.0.8 et CadQuery 2.8 réels : ERC/DRC, BOM, netlist, géométrie STEP, package de fabrication, DFM, plans et builds firmware.
+- Canevas partagé SQLite avec CAS par ligne, synchronisation inter-processus et mises à jour par long polling ; le backend JSON reste le défaut.
+
+**Limites connues**
+
+- Les devis et commandes de fabrication sont des simulations déterministes ; rien n'est téléversé et aucune commande réelle n'est passée.
+- Les devis fournisseurs et le vivier de candidats sont des données locales / simulées ; à vérifier manuellement avant achat.
+- FEA et thermique sont des contraintes souples avec niveaux de confiance, jamais des portes dures.
+- Windows est couvert par les tests unitaires et la matrice CI, mais n'a pas encore été régressé sur une machine réelle.
+- Les paquets ne sont pas encore publiés sur npm ; la beta s'installe depuis des tarballs locaux.
+
+Voir la [page d'état](status.fr.md) pour l'historique des jalons et les limites complètes.
+
+## Retour
+
+Le premier lancement bloque ? Envoyez-nous les preuves — le paquet de diagnostic reste local et n'est jamais téléversé.
+
+[Retour beta](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml){ .md-button .md-button--primary }
+[Installation locale](onboarding-local.fr.md){ .md-button }

@@ -6,9 +6,33 @@
 
 Mis à jour le **2026-12-10**. L'état s'appuie sur les tests déterministes et la vérification DSH réelle, non sur les déclarations du LLM.
 
-La documentation est disponible en **anglais / chinois / français** ; le portail, les normes d'organisation et le README de chaque dépôt suivent la même répartition. Dix schémas d'architecture détaillés sont intégrés aux README, avec un jeu SVG par langue. Ils sont générés par `.github/scripts/diagrams/generate.py`, et `.github/scripts/check-docs.py` valide la répartition trilingue et les liens relatifs.
+La documentation est disponible en **anglais / chinois / français** ; le portail, les normes d'organisation et le README de chaque dépôt suivent la même répartition. Le portail est construit avec MkDocs Material depuis `mkdocs.yml` (pages trilingues à suffixe, `hooks/i18n_links.py`) et déployé par `.github/workflows/pages.yml`. Dix schémas d'architecture détaillés sont intégrés aux README, avec un jeu SVG par langue. Ils sont générés par `.github/scripts/diagrams/generate.py`, et `.github/scripts/check-docs.py` valide la répartition trilingue et les liens relatifs.
 
 ## Jalons actuels
+
+**M24-D — Correctif de régression de persistance pour les preuves Brokkr (terminé)**
+
+- Le test de redémarrage en état installé a révélé un défaut latent : `parseSnapshot` n'acceptait que les vérifications `thor`/`magni`, donc tout canevas ayant exécuté la porte de débogage (exécuteur `brokkr`) était silencieusement ignoré au rechargement avec un avertissement. Les deux canevas sans porte se chargeaient, mais tous les canevas avec arbre de conception ou rapport de porte de débogage disparaissaient après un redémarrage.
+- `isGateCheck` valide désormais contre le vocabulaire partagé `EXECUTORS` (`thor`/`magni`/`brokkr`) ; les exécuteurs inconnus restent rejetés. Deux tests de régression couvrent l'acceptation de Brokkr et le rejet d'un exécuteur inconnu.
+- Vérifié en état installé : les cinq canevas (dont la démo r19 en six étapes) sont rechargés après un redémarrage de DSH, et le canevas de démo se rouvre en `Proposed` avec 0 décision et 0 vérification en échec. Tests : Heimdall 193, total des huit dépôts 353.
+
+**M24-C — Démo de bout en bout en six étapes et médias du portail (terminé)**
+
+- Exécution complète enregistrée dans un profil `hermod` neuf (DSH 0.2.2-rc.5 installé depuis npm, huit archives locales via `install-beta`) : proposition → sélection → électronique → mécanique → inter-domaines → débogage, avec KiCad 10.0.8 et CadQuery 2.8 réels.
+- La porte de sélection a d'abord bloqué et créé deux nœuds de décision CCS ; les réponses ont réécrit `components` et `powerBudget` dans le contrat. ERC/DRC, géométrie BRep, inter-domaines et firmware ont ensuite tous passé ; le canevas termine en r19 `Proposed`, zéro décision ouverte et zéro vérification en échec.
+- Le parcours a produit un GIF de 14 images légendées (`docs/portal/assets/hermod-flow.gif`, 1,1 Mo) et six PNG clés, intégrés au portail trilingue et aux README du Bundle.
+
+**M24-B — Corrections de l'exemple de démarrage à froid (terminé)**
+
+- `examples/hello-hermod` : ajout du fil inférieur manquant, reliant la broche 2 de R1/R2 ; ERC passe désormais avec KiCad 10.0.8 réel (auparavant erreurs `pin_not_connected`).
+- `contract.template.json` : `enclosure.interior` utilise maintenant la forme `{min,max}` attendue par l'exécuteur au lieu de `{x,y,z}` ; `magni_geometry_check` passe au lieu de renvoyer `INVALID_GEOMETRY`.
+- Les 20 tests du Bundle et `validate-bundle` passent après les corrections.
+
+**M24-A — Portail trilingue MkDocs (terminé)**
+
+- Remplacement du portail HTML écrit à la main par MkDocs Material (`mkdocs.yml`, structure suffixe `mkdocs-static-i18n`, `hooks/i18n_links.py`) et des pages d'accueil trilingues (`docs/index.md` / `.zh.md` / `.fr.md`) ; les anciennes pages `docs/portal/index*.html` sont retirées.
+- Le workflow Pages est déplacé vers le chemin reconnu `.github/workflows/pages.yml` (il se trouvait auparavant dans `workflows/pages.yml` et ne s'exécutait jamais) ; l'ancienne copie à la racine a été supprimée. Il installe `requirements-docs.txt`, construit avec MkDocs et déploie l'artefact.
+- `scripts/check-docs.py` valide désormais la configuration MkDocs, les pages d'accueil trilingues, les médias de démo, le workflow et les liens relatifs. Le site se construit proprement et le changement de langue fonctionne entre pages imbriquées.
 
 **M23-E — Diffusion des changements en temps réel (terminé)**
 

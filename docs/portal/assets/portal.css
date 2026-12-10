@@ -1,0 +1,75 @@
+/* Hermod portal accents on top of MkDocs Material. */
+
+:root {
+  --md-primary-fg-color: #161a20;
+  --md-primary-fg-color--light: #2a313a;
+  --md-primary-fg-color--dark: #0d1116;
+  --md-primary-bg-color: #f5f2ea;
+  --md-accent-fg-color: #a9501f;
+  --md-typeset-a-color: #a9501f;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #0d1116;
+  --md-primary-fg-color--light: #1b222a;
+  --md-primary-fg-color--dark: #070a0d;
+  --md-primary-bg-color: #eef0ec;
+  --md-accent-fg-color: #e08a52;
+  --md-typeset-a-color: #e08a52;
+}
+
+.md-typeset .hermod-demo {
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.6rem;
+  overflow: hidden;
+  margin: 1.2rem 0 0.6rem;
+  box-shadow: 0 12px 32px rgba(15, 20, 26, 0.12);
+}
+
+.md-typeset .hermod-demo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.md-typeset .hermod-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1rem 0;
+}
+
+.md-typeset .hermod-chips span {
+  font-family: var(--md-code-font-family);
+  font-size: 0.68rem;
+  padding: 0.22rem 0.55rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 999px;
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset .hermod-chips strong {
+  color: var(--md-default-fg-color);
+}
+
+.md-typeset .hermod-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 1.6rem;
+  align-items: start;
+  margin-bottom: 1.6rem;
+}
+
+@media screen and (max-width: 60em) {
+  .md-typeset .hermod-hero {
+    grid-template-columns: 1fr;
+  }
+}
+
+.md-typeset .hermod-hero pre {
+  margin: 0;
+}
+
+.md-typeset .hermod-steps li strong {
+  color: var(--md-default-fg-color);
+}

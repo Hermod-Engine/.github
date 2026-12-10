@@ -21,12 +21,12 @@ This repository holds cross-repository engineering norms, Issue/PR templates, CI
 ## Cold-start beta portal
 
 - [Organization home](profile/README.md) (GitHub Organization profile)
-- [Visual portal](docs/portal/index.html): closed loop, repository map, cold-start toolkit, status and limitations
+- [Portal (MkDocs)](docs/index.md): six-stage demo GIF, closed loop, repository map, cold-start toolkit, status and limitations — published at <https://hermod-engine.github.io/.github/> once GitHub Pages is enabled
 - [Local installation guide](docs/onboarding-local.md): version anchors, tarballs, `install-beta`, doctor, sample project
 - [Cold-start checklist](docs/cold-start-checklist.md): item-by-item acceptance of installation → canvas → gates → drawings → debugging → diagnostics
 - [Status and known limitations](docs/status.md): milestones, test counts, real DSH validation and boundaries
 - [Beta feedback template](ISSUE_TEMPLATE/beta-feedback.yml): requires doctor JSON, diagnostics bundle and reproduction steps
-- `.github/workflows/pages.yml`: after enabling GitHub Pages in the repository, publishes `docs/portal` as the organization portal site
+- `.github/workflows/pages.yml`: after enabling GitHub Pages in the repository, builds the MkDocs site from `mkdocs.yml` and publishes it as the organization portal
 
 ## Repository map
 

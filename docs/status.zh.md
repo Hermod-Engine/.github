@@ -6,9 +6,33 @@
 
 更新于 **2026-12-10**。状态以确定性测试与真实 DSH 验证为准，不以 LLM 自述为准。
 
-文档提供 **English / 中文 / Français** 三语版本；门户、组织规范与各仓库 README 采用相同的拆分。各 README 内嵌 10 组详细架构图，每种语言一套 SVG。架构图由 `.github/scripts/diagrams/generate.py` 生成，`.github/scripts/check-docs.py` 校验三语拆分与相对链接。
+文档提供 **English / 中文 / Français** 三语版本；门户、组织规范与各仓库 README 采用相同的拆分。门户由 `mkdocs.yml`（三语后缀页面 + `hooks/i18n_links.py`）经 MkDocs Material 构建，并由 `.github/workflows/pages.yml` 发布。各 README 内嵌 10 组详细架构图，每种语言一套 SVG。架构图由 `.github/scripts/diagrams/generate.py` 生成，`.github/scripts/check-docs.py` 校验三语拆分与相对链接。
 
 ## 当前里程碑
+
+**M24-D — Brokkr 证据的持久化回归修复（已完成）**
+
+- 安装态重启测试暴露出潜伏缺陷：`parseSnapshot` 只接受 `thor`/`magni` 的执行器检查，任何跑过调试门禁（执行器 `brokkr`）的画布在重载时被静默跳过并告警。未跑门禁的两个画布能加载，但所有带设计树或调试门禁报告的画布在重启后消失。
+- `isGateCheck` 改为按共享的 `EXECUTORS` 词汇（`thor`/`magni`/`brokkr`）校验；未知执行器仍被拒绝。新增两个回归测试覆盖 Brokkr 接受与未知执行器拒绝。
+- 安装态验证：DSH 重启后 5 个画布（含 r19 六阶段演示）全部恢复，演示画布以 `Proposed`、0 决策、0 失败检查重新打开。测试：Heimdall 193，八仓库合计 353。
+
+**M24-C — 六阶段端到端演示与门户素材（已完成）**
+
+- 在全新 `hermod` profile（npm 安装 DSH 0.2.2-rc.5，八个 tarball 经 `install-beta` 装入）中录制完整六阶段流程：提案 → 选型 → 电子设计 → 机械设计 → 跨域校验 → 调试回流，使用真实 KiCad 10.0.8 与 CadQuery 2.8。
+- 选型门禁先阻断并生成 2 个 CCS 决策节点；解答后把 `components` 与 `powerBudget` 写回契约。随后 ERC/DRC、BRep 几何、跨域与固件检查全部通过；画布最终 r19 `Proposed`，0 未决决策、0 失败检查。
+- 产出 14 帧带步骤说明的 GIF（`docs/portal/assets/hermod-flow.gif`，1.1 MB）与 6 张关键帧 PNG，嵌入三语门户与 Bundle README。
+
+**M24-B — 冷启动示例修复（已完成）**
+
+- `examples/hello-hermod`：补上缺失的底部导线，R1/R2 的 2 脚连通；真实 KiCad 10.0.8 下 ERC 通过（此前报 `pin_not_connected`）。
+- `contract.template.json`：`enclosure.interior` 改用执行器要求的 `{min,max}` 盒体格式（原 `{x,y,z}`）；`magni_geometry_check` 不再返回 `INVALID_GEOMETRY`。
+- 修复后 Bundle 20 个测试与 `validate-bundle` 均通过。
+
+**M24-A — MkDocs 三语门户（已完成）**
+
+- 用 MkDocs Material 替换手写门户 HTML（`mkdocs.yml`、`mkdocs-static-i18n` 后缀结构、`hooks/i18n_links.py`）与三语首页（`docs/index.md` / `.zh.md` / `.fr.md`）；旧 `docs/portal/index*.html` 已退役。
+- Pages 工作流移到可被 GitHub 识别的 `.github/workflows/pages.yml`（此前位于 `workflows/pages.yml`，从未运行）；根目录旧文件已删除。安装 `requirements-docs.txt`、用 MkDocs 构建并发布制品。
+- `scripts/check-docs.py` 现校验 MkDocs 配置、三语首页、演示素材、工作流与相对链接。站点构建干净，嵌套页面间语言切换正常。
 
 **M23-E — 实时变更推送（已完成）**
 

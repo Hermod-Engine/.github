@@ -1,0 +1,92 @@
+site_name: Hermod
+site_url: https://hermod-engine.github.io/.github/
+site_description: A verifiable mechatronics design loop built on DeepSeek Harness.
+repo_url: https://github.com/Hermod-Engine
+repo_name: Hermod-Engine
+docs_dir: docs
+use_directory_urls: true
+
+theme:
+  name: material
+  language: en
+  logo: portal/assets/hermod.jpeg
+  favicon: portal/assets/hermod.jpeg
+  features:
+    - navigation.tracking
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.suggest
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+extra_css:
+  - portal/assets/portal.css
+
+plugins:
+  - search
+  - i18n:
+      docs_structure: suffix
+      fallback_to_default: true
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: en
+          default: true
+          name: English
+          build: true
+        - locale: zh
+          name: 中文
+          build: true
+          nav_translations:
+            Home: 首页
+            Local installation: 本机安装
+            Cold-start checklist: 冷启动清单
+            Status: 状态与边界
+            ADR — shared canvas: ADR — 共享画布
+        - locale: fr
+          name: Français
+          build: true
+          nav_translations:
+            Home: Accueil
+            Local installation: Installation locale
+            Cold-start checklist: Liste de démarrage
+            Status: État et limites
+            ADR — shared canvas: ADR — canevas partagé
+
+hooks:
+  - hooks/i18n_links.py
+
+nav:
+  - Home: index.md
+  - Local installation: onboarding-local.md
+  - Cold-start checklist: cold-start-checklist.md
+  - Status: status.md
+  - ADR — shared canvas: adr/0001-shared-canvas-sqlite.md
+
+markdown_extensions:
+  - attr_list
+  - md_in_html
+  - tables
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+
+extra:
+  generator: false
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/Hermod-Engine

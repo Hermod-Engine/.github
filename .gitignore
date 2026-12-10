@@ -1,8 +1,12 @@
 # Local toolchains and caches
 node_modules/
 .venv/
+.venv-docs/
 __pycache__/
 *.pyc
+
+# MkDocs build output
+site/
 
 # Editor and OS metadata
 .DS_Store

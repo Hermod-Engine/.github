@@ -49,9 +49,9 @@ Proposition ──► Sélection ──► Conception électronique ──► Co
 
 ## Bêta en démarrage à froid
 
-Actuellement en **version de test interne M23** (chacun avec son propre profil DSH local ; les données restent en local).
+Actuellement en **version de test interne M24** (chacun avec son propre profil DSH local ; les données restent en local).
 
-- [Portail bêta](https://github.com/Hermod-Engine/.github/blob/main/docs/portal/index.fr.html) · [Guide d'installation locale](https://github.com/Hermod-Engine/.github/blob/main/docs/onboarding-local.fr.md) · [Liste de contrôle de démarrage à froid](https://github.com/Hermod-Engine/.github/blob/main/docs/cold-start-checklist.fr.md) · [État et limitations connues](https://github.com/Hermod-Engine/.github/blob/main/docs/status.fr.md)
+- [Portail bêta](https://hermod-engine.github.io/.github/) ([source](https://github.com/Hermod-Engine/.github/blob/main/docs/index.fr.md)) · [Guide d'installation locale](https://github.com/Hermod-Engine/.github/blob/main/docs/onboarding-local.fr.md) · [Liste de contrôle de démarrage à froid](https://github.com/Hermod-Engine/.github/blob/main/docs/cold-start-checklist.fr.md) · [État et limitations connues](https://github.com/Hermod-Engine/.github/blob/main/docs/status.fr.md)
 - Pré-vérification : `node scripts/doctor.mjs` (Node, DSH, KiCad, CadQuery, DSH_HOME, stockage du canevas, disque)
 - Exemple : `node scripts/sample.mjs` génère un projet Hello Hermod qui passe les vérifications électronique/mécanique/micrologiciel
 - Diagnostic : le « Paquet de diagnostic » en haut du canevas exporte un JSON local ; il suffit de le joindre au retour

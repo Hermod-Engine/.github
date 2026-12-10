@@ -6,6 +6,8 @@
 
 Ce guide s'adresse à la bêta en démarrage à froid : **chaque testeur utilise son propre profil DSH**, avec des archives de même version ; les données et les journaux restent uniquement sur la machine locale. Hermod ne téléverse jamais les canevas, les enregistrements de débogage ni les métriques.
 
+Vous voulez d'abord voir l'état cible ? La [page d'accueil du portail](index.fr.md) contient un GIF de démo en six étapes enregistré avec KiCad 10.0.8 et CadQuery 2.8 réels.
+
 ## 0. Références de version
 
 | Composant | Version cible | Remarques |

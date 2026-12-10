@@ -49,9 +49,9 @@
 
 ## 冷启动内测
 
-当前为 **M23 内部测试版**（每个人本机 DSH profile，数据留在本机）。
+当前为 **M24 内部测试版**（每个人本机 DSH profile，数据留在本机）。
 
-- [内测门户](https://github.com/Hermod-Engine/.github/blob/main/docs/portal/index.zh.html) · [本机安装指南](https://github.com/Hermod-Engine/.github/blob/main/docs/onboarding-local.zh.md) · [冷启动检查清单](https://github.com/Hermod-Engine/.github/blob/main/docs/cold-start-checklist.zh.md) · [状态与已知限制](https://github.com/Hermod-Engine/.github/blob/main/docs/status.zh.md)
+- [内测门户](https://hermod-engine.github.io/.github/)（[源码](https://github.com/Hermod-Engine/.github/blob/main/docs/index.zh.md)）· [本机安装指南](https://github.com/Hermod-Engine/.github/blob/main/docs/onboarding-local.zh.md) · [冷启动检查清单](https://github.com/Hermod-Engine/.github/blob/main/docs/cold-start-checklist.zh.md) · [状态与已知限制](https://github.com/Hermod-Engine/.github/blob/main/docs/status.zh.md)
 - 预检：`node scripts/doctor.mjs`（Node、DSH、KiCad、CadQuery、DSH_HOME、画布存储、磁盘）
 - 示例：`node scripts/sample.mjs` 生成可跑通电子/机械/固件检查的 Hello Hermod 工程
 - 诊断：画布顶部「诊断包」导出一个本地 JSON，反馈时附上即可
