@@ -10,6 +10,14 @@ Documentation is available in **English / 中文 / Français**; the portal, orga
 
 ## Current milestones
 
+**M25-H — End-to-end regression and release readiness (completed)**
+
+- Installed-state regression on one fresh canvas: the requirement compiled to a design spec, then generated a real schematic, a 4 × 2 PCB, a 42,325 B STEP, a 45,592 B open-top enclosure and a native PlatformIO firmware project through the installed tarballs.
+- All six gates passed in order: proposal, sourcing, electrical (real ERC + DRC), mechanical (real BRep containment against the generated cavity), cross_domain, and debug (real PlatformIO build inside the gate). The canvas reached revision 18 `Proposed` with 6 persisted gate reports, 0 decision nodes and 0 hotspots.
+- Release checks: all eight repositories typecheck; 411 deterministic tests pass; `validate-bundle` reports no errors; `doctor` reports `READY` (Node 25.4, DSH 0.2.2-rc.5, KiCad 10.0.8, CadQuery 2.8.0, PlatformIO 6.2.0); every package passes `npm pack --dry-run` with no stray `client 2.js` or `__pycache__`; package names/versions/licenses/engines/repositories are consistent (0.1.0, Apache-2.0, Node ≥24.9.0).
+- Nothing was committed or published to npm in this milestone.
+- Tests: Heimdall 237, Thor 42, Magni 18, Canvas 43, Brokkr 17, eight repositories total 411.
+
 **M25-G — Generated firmware (completed)**
 
 - Brokkr adds `brokkr_generate_firmware` (`scripts/generate_firmware.py`): it maps the design-spec firmware block into a deterministic PlatformIO project (`platformio.ini`, entry source, `hermod.firmware.json`, README). Native and ESP32/ESP32-S3 C targets build natively/ESP-IDF; other embedded targets use Arduino C++ and report `languageAdjusted`. It does not run PlatformIO; unsupported targets/languages return structured errors.
@@ -367,7 +375,7 @@ Documentation is available in **English / 中文 / Français**; the portal, orga
 9. **Platform verification**: macOS and Linux (Ubuntu 24.04 arm64 container) have both completed full regression with real KiCad 10.0.8 + CadQuery 2.8; Windows is wired into the CI three-platform matrix and cross-platform toolchain lookup, but has not yet been regressed on a real Windows machine.
 10. **Canvas interaction**: dragging uses HTML5 dataTransfer; touch gestures and pointer-coordinate dragging are not yet supported.
 11. **Cross-domain check boundaries**: only explicit ports and selection snapshots are used, with no natural-language parsing; mechanical mounting-hole/connector keep-out areas are not yet connected; a card has only one primary selection, so specific voltages for different output ports of the same power card cannot be inferred. Firmware pins are matched exactly by schematic symbol pin number/name, with no alias table.
-12. **Generated schematic, PCB and STEP are deterministic scaffolds**: M25-B/C/D materialize an ERC-clean schematic, a DRC-clean two-layer board and a real board STEP, but they are not datasheet- or production-accurate: concrete MPNs and pin maps still come from component selection, the placement and routing do not optimize area/impedance/thermal behavior (M25-E fits the board to the requirement envelope but does not optimize density). M25-F generates a deterministic open-top enclosure around the board, but it is a scaffold shell (no lid, connector cut-outs or thermal design) and firmware is now generated and builds offline for native targets, but embedded targets still depend on PlatformIO platform packages and the generated program is a scaffold.
+12. **Generated schematic, PCB and STEP are deterministic scaffolds**: M25-B/C/D materialize an ERC-clean schematic, a DRC-clean two-layer board and a real board STEP, but they are not datasheet- or production-accurate: concrete MPNs and pin maps still come from component selection, the placement and routing do not optimize area/impedance/thermal behavior (M25-E fits the board to the requirement envelope but does not optimize density). M25-F generates a deterministic open-top enclosure around the board, but it is a scaffold shell (no lid, connector cut-outs or thermal design) and firmware is now generated and builds offline for native targets, but embedded targets still depend on PlatformIO platform packages and the generated program is a scaffold. npm publication is intentionally still pending owner authorization.
 
 ## Next phase (suggested)
 

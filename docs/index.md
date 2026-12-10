@@ -96,6 +96,7 @@ Each tester uses a personal local profile; canvases, debug traces and metrics st
 - M25-E makes the generated PCB honor the design-spec mechanical envelope: a deterministic grid with 4 mm clearance, centered at the origin, records placement/rows/columns on `design.board`, and returns `CANVAS_BOARD_ENVELOPE_TOO_SMALL` instead of producing a board that cannot fit.
 - M25-F generates a real open-top enclosure around the board STEP with CadQuery, inside the requirement envelope (2 mm walls, floor and four supports), writes the cavity into `contract.enclosure` for the existing mechanical gate, and returns `CANVAS_ENCLOSURE_ENVELOPE_TOO_SMALL` when the shell cannot fit.
 - M25-G generates a deterministic PlatformIO firmware project from the design spec, validates its manifest, writes `firmwarePath`/`firmwareBuild` back to the canvas, and lets the existing Brokkr gate produce real firmware; native specs build offline (33,432 B program verified).
+- M25-H closes the loop on one installed canvas: requirement → schematic → PCB → STEP → enclosure → firmware, all six gates passing with real ERC/DRC, BRep containment and a PlatformIO build, plus a clean release check (411 tests, `validate-bundle`, `doctor`, eight `npm pack --dry-run` runs).
 
 **Known limitations**
 

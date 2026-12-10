@@ -96,6 +96,7 @@ dsh --profile hermod
 - M25-E 让生成的 PCB 适配设计规格的机械包络：确定性网格、4 mm 外壳间隙、居中到原点，`design.board` 记录 placement/行列数，无法容纳时返回 `CANVAS_BOARD_ENVELOPE_TOO_SMALL` 而不是产出放不下的板。
 - M25-F 用 CadQuery 在需求包络内围绕板 STEP 生成真实开放顶外壳（2 mm 壁、底板与四个支撑），把腔体写入 `contract.enclosure` 供现有机械门禁使用；外壳放不下时返回 `CANVAS_ENCLOSURE_ENVELOPE_TOO_SMALL`。
 - M25-G 从设计规格生成确定性 PlatformIO 固件工程、校验清单，把 `firmwarePath`/`firmwareBuild` 写回画布，并让现有 Brokkr 门禁产出真实固件；native 规格可离线构建（实测 33,432 B program）。
+- M25-H 在安装态单画布闭环：需求 → 原理图 → PCB → STEP → 外壳 → 固件，六阶段门禁以真实 ERC/DRC、BRep 容纳与 PlatformIO 构建全部通过；发布检查同样通过（411 个测试、`validate-bundle`、`doctor`、八个 `npm pack --dry-run`）。
 
 **已知限制**
 

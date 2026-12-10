@@ -10,6 +10,14 @@
 
 ## 当前里程碑
 
+**M25-H — 端到端回归与发布准备（已完成）**
+
+- 安装态单画布回归：需求编译为设计规格，随后经安装包生成真实原理图、4 × 2 PCB、42,325 B STEP、45,592 B 开放顶外壳与 native PlatformIO 固件工程。
+- 六阶段门禁依次通过：提案、选型、电子（真实 ERC + DRC）、机械（按生成腔体做真实 BRep 容纳）、跨域、调试（门禁内真实 PlatformIO 构建）。画布到达 revision 18 `Proposed`，持久化 6 份门禁报告、0 决策、0 热点。
+- 发布检查：八仓库 typecheck 通过；411 个确定性测试全绿；`validate-bundle` 无错误；`doctor` 为 `READY`（Node 25.4、DSH 0.2.2-rc.5、KiCad 10.0.8、CadQuery 2.8.0、PlatformIO 6.2.0）；八个包 `npm pack --dry-run` 均无 `client 2.js` 或 `__pycache__` 等杂项；包名/版本/许可/engines/repository 一致（0.1.0、Apache-2.0、Node ≥24.9.0）。
+- 本里程碑未提交、未发布 npm。
+- 测试：Heimdall 237、Thor 42、Magni 18、Canvas 43、Brokkr 17，八仓库合计 411。
+
 **M25-G — 生成固件（已完成）**
 
 - Brokkr 新增 `brokkr_generate_firmware`（`scripts/generate_firmware.py`）：把设计规格固件块映射为确定性 PlatformIO 工程（`platformio.ini`、入口源文件、`hermod.firmware.json`、README）。native 与 ESP32/ESP32-S3 的 C 目标分别使用 native/ESP-IDF；其他嵌入式目标使用 Arduino C++ 并报告 `languageAdjusted`。脚本不运行 PlatformIO；不支持的目标/语言返回结构化错误。
@@ -367,7 +375,7 @@
 9. **平台验证**：macOS 与 Linux（Ubuntu 24.04 arm64 容器）均已用真实 KiCad 10.0.8 + CadQuery 2.8 完成全量回归；Windows 已接入 CI 三平台矩阵与跨平台工具链定位，但尚未在真实 Windows 机器上实机回归。
 10. **画布交互**：拖拽使用 HTML5 dataTransfer，暂不支持触屏手势与 pointer 坐标拖拽。
 11. **跨域检查边界**：只使用显式端口与选型快照，不解析自然语言；机械安装孔/连接器禁区尚未接入；一张卡只有一个主选型，无法推断同一电源卡不同输出端口的具体电压。固件引脚按原理图符号引脚编号/名称精确匹配，不支持别名表。
-12. **生成的原理图、PCB 与 STEP 是确定性脚手架**：M25-B/C/D 能物化 ERC 干净的原理图、DRC 干净的双层板与真实板 STEP，但尚未达到数据手册或量产级：具体 MPN 与引脚映射仍来自选型，布局布线不优化面积/阻抗/热行为（M25-E 已让板适配需求包络，但尚未优化密度）。M25-F 已围绕板生成确定性开放顶外壳，但仍是脚手架壳体（无上盖、连接器开孔或热设计），固件已能生成并对 native 目标离线构建，但嵌入式目标仍依赖 PlatformIO 平台包，且生成的程序是脚手架。
+12. **生成的原理图、PCB 与 STEP 是确定性脚手架**：M25-B/C/D 能物化 ERC 干净的原理图、DRC 干净的双层板与真实板 STEP，但尚未达到数据手册或量产级：具体 MPN 与引脚映射仍来自选型，布局布线不优化面积/阻抗/热行为（M25-E 已让板适配需求包络，但尚未优化密度）。M25-F 已围绕板生成确定性开放顶外壳，但仍是脚手架壳体（无上盖、连接器开孔或热设计），固件已能生成并对 native 目标离线构建，但嵌入式目标仍依赖 PlatformIO 平台包，且生成的程序是脚手架。npm 发布仍按约定等待负责人授权。
 
 ## 下一阶段（建议）
 

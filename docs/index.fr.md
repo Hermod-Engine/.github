@@ -96,6 +96,7 @@ Chaque testeur utilise un profil local personnel ; canevas, traces de débogage 
 - M25-E fait respecter au PCB généré l'enveloppe mécanique de la spécification : grille déterministe, 4 mm de dégagement, centrage à l'origine, placement/lignes/colonnes enregistrés dans `design.board`, et `CANVAS_BOARD_ENVELOPE_TOO_SMALL` au lieu d'une carte qui ne rentre pas.
 - M25-F génère un vrai boîtier ouvert autour du STEP de carte avec CadQuery, dans l'enveloppe requise (parois 2 mm, fond et quatre supports), écrit la cavité dans `contract.enclosure` pour la porte mécanique existante, et renvoie `CANVAS_ENCLOSURE_ENVELOPE_TOO_SMALL` si la coque ne tient pas.
 - M25-G génère un projet PlatformIO déterministe depuis la spécification, valide son manifeste, réécrit `firmwarePath`/`firmwareBuild` dans le canevas et laisse la porte Brokkr produire le micrologiciel réel ; les spécifications native se construisent hors ligne (program de 33 432 B vérifié).
+- M25-H ferme la boucle sur un canevas installé : exigence → schéma → PCB → STEP → boîtier → micrologiciel, les six portes passant avec ERC/DRC réels, contenance BRep et build PlatformIO, plus une vérification de publication propre (411 tests, `validate-bundle`, `doctor`, huit `npm pack --dry-run`).
 
 **Limites connues**
 
