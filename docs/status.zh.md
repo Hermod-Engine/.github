@@ -10,6 +10,14 @@
 
 ## 当前里程碑
 
+**M25-G — 生成固件（已完成）**
+
+- Brokkr 新增 `brokkr_generate_firmware`（`scripts/generate_firmware.py`）：把设计规格固件块映射为确定性 PlatformIO 工程（`platformio.ini`、入口源文件、`hermod.firmware.json`、README）。native 与 ESP32/ESP32-S3 的 C 目标分别使用 native/ESP-IDF；其他嵌入式目标使用 Arduino C++ 并报告 `languageAdjusted`。脚本不运行 PlatformIO；不支持的目标/语言返回结构化错误。
+- Heimdall 新增 `hermod_generate_firmware` 与 `design.generate` 的 `artifact: "firmware"`：要求完整规格，在 `$DSH_HOME/hermod-designs/<canvas>/firmware` 生成，立即运行现有 `firmware.check`，只有通过的报告才写入 `firmwarePath`、`firmwareCheck`、`firmwareBuild{projectDir,environment}`、`design.firmware` 并清空 `firmwareBuildResult`，经 CAS 打回 `Draft`。失败映射为 `CANVAS_FIRMWARE_UNAVAILABLE` / `CANVAS_FIRMWARE_GENERATION_FAILED`，均不改 revision。设计规格新增 `native` / `host build` / `simulator` 目标识别。
+- workspace 固件产物依据清单检查变为 `ready`；设计物化后、生成固件前出现 `generate-firmware` 下一动作，生成后现有 Brokkr 构建动作即可使用。Inspector 设计标签新增「生成固件」，显示工程路径、目标/环境、入口与清单结果。
+- 安装态验证：native 需求生成 579 B 工程（4 个文件），清单检查通过，真实 `pio run` 474 ms 产出 `.pio/build/native/program` 33,432 B，workspace 固件产物 `ready`，画布 revision 2 `Draft`。
+- 测试：Heimdall 237、Thor 42、Magni 18、Canvas 43、Brokkr 17，八仓库合计 411。
+
 **M25-F — 生成外壳（已完成）**
 
 - Magni 新增 `magni_generate_enclosure`（`scripts/generate_enclosure.py`）：导入真实板 STEP，围绕 BRep 包围盒构建矩形开放顶外壳（2 mm 壁、2 mm 底板、4 mm 间隙、四个 4 mm 支撑），腔体穿透顶面切出。外壳必须落在需求包络内，否则返回 `ENCLOSURE_ENVELOPE_TOO_SMALL` 并附所需尺寸，不写文件。
@@ -291,15 +299,15 @@
 
 | 仓库 | 命令 | 测试数 | 状态 |
 |---|---|---|---|
-| Heimdall | `pnpm test` | 230 | ✅ |
+| Heimdall | `pnpm test` | 237 | ✅ |
 | Canvas | `pnpm test` | 43 | ✅ |
 | Thor | `pnpm test` | 42 | ✅ |
 | Magni | `pnpm test` | 18 | ✅ |
 | Mimir | `pnpm test` | 22 | ✅ |
 | Kvasir | `pnpm test` | 12 | ✅ |
-| Brokkr | `pnpm test` | 15 | ✅ |
+| Brokkr | `pnpm test` | 17 | ✅ |
 | Bundle | `pnpm test` | 20 | ✅ |
-| **合计** | | **402** | ✅ |
+| **合计** | | **411** | ✅ |
 | Bundle 发布门禁 | `pnpm validate` | 结构检查 | ✅ |
 
 ## 冷启动能力
@@ -359,7 +367,7 @@
 9. **平台验证**：macOS 与 Linux（Ubuntu 24.04 arm64 容器）均已用真实 KiCad 10.0.8 + CadQuery 2.8 完成全量回归；Windows 已接入 CI 三平台矩阵与跨平台工具链定位，但尚未在真实 Windows 机器上实机回归。
 10. **画布交互**：拖拽使用 HTML5 dataTransfer，暂不支持触屏手势与 pointer 坐标拖拽。
 11. **跨域检查边界**：只使用显式端口与选型快照，不解析自然语言；机械安装孔/连接器禁区尚未接入；一张卡只有一个主选型，无法推断同一电源卡不同输出端口的具体电压。固件引脚按原理图符号引脚编号/名称精确匹配，不支持别名表。
-12. **生成的原理图、PCB 与 STEP 是确定性脚手架**：M25-B/C/D 能物化 ERC 干净的原理图、DRC 干净的双层板与真实板 STEP，但尚未达到数据手册或量产级：具体 MPN 与引脚映射仍来自选型，布局布线不优化面积/阻抗/热行为（M25-E 已让板适配需求包络，但尚未优化密度）。M25-F 已围绕板生成确定性开放顶外壳，但仍是脚手架壳体（无上盖、连接器开孔或热设计），下一步是固件产物。
+12. **生成的原理图、PCB 与 STEP 是确定性脚手架**：M25-B/C/D 能物化 ERC 干净的原理图、DRC 干净的双层板与真实板 STEP，但尚未达到数据手册或量产级：具体 MPN 与引脚映射仍来自选型，布局布线不优化面积/阻抗/热行为（M25-E 已让板适配需求包络，但尚未优化密度）。M25-F 已围绕板生成确定性开放顶外壳，但仍是脚手架壳体（无上盖、连接器开孔或热设计），固件已能生成并对 native 目标离线构建，但嵌入式目标仍依赖 PlatformIO 平台包，且生成的程序是脚手架。
 
 ## 下一阶段（建议）
 

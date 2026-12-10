@@ -10,6 +10,14 @@ La documentation est disponible en **anglais / chinois / français** ; le portai
 
 ## Jalons actuels
 
+**M25-G — Micrologiciel généré (terminé)**
+
+- Brokkr ajoute `brokkr_generate_firmware` (`scripts/generate_firmware.py`) : il transforme le bloc micrologiciel de la spécification en projet PlatformIO déterministe (`platformio.ini`, source d'entrée, `hermod.firmware.json`, README). Les cibles C native et ESP32/ESP32-S3 utilisent native/ESP-IDF ; les autres cibles embarquées passent en Arduino C++ avec `languageAdjusted`. Il n'exécute pas PlatformIO ; les cibles/langages non pris en charge renvoient des erreurs structurées.
+- Heimdall ajoute `hermod_generate_firmware` et `design.generate` avec `artifact: "firmware"`. Il exige une spécification complète, génère sous `$DSH_HOME/hermod-designs/<canvas>/firmware`, exécute immédiatement `firmware.check`, et seul un rapport réussi écrit `firmwarePath`, `firmwareCheck`, `firmwareBuild{projectDir,environment}`, `design.firmware` et un `firmwareBuildResult` effacé, en rouvrant `Draft` via CAS. Les échecs donnent `CANVAS_FIRMWARE_UNAVAILABLE` / `CANVAS_FIRMWARE_GENERATION_FAILED` sans changer la révision. La spécification reconnaît désormais les cibles `native` / `host build` / `simulator`.
+- L'artefact firmware du workspace devient `ready` depuis la vérification du manifeste ; avant génération, une action `generate-firmware` apparaît dès qu'un design existe, puis l'action de build Brokkr existante est prête. L'onglet design de l'Inspector ajoute 「生成固件」 et affiche le chemin, la cible/l'environnement, l'entrée et le résultat du manifeste.
+- Vérification en état installé : une exigence native a généré un projet de 579 B (4 fichiers), la vérification du manifeste a passé, un vrai `pio run` a produit `.pio/build/native/program` 33 432 B en 474 ms, l'artefact firmware du workspace était `ready`, et le canevas est revenu à `Draft` en révision 2.
+- Tests : Heimdall 237, Thor 42, Magni 18, Canvas 43, Brokkr 17, total des huit dépôts 411.
+
 **M25-F — Boîtier généré (terminé)**
 
 - Magni ajoute `magni_generate_enclosure` (`scripts/generate_enclosure.py`) : il importe le STEP réel de la carte, construit une coque rectangulaire ouverte autour de sa boîte englobante BRep (parois 2 mm, fond 2 mm, dégagement 4 mm, quatre supports 4 mm) et découpe la cavité à travers la face supérieure. La coque doit tenir dans l'enveloppe requise ; sinon il renvoie `ENCLOSURE_ENVELOPE_TOO_SMALL` avec les dimensions requises et n'écrit aucun fichier.
@@ -291,15 +299,15 @@ La documentation est disponible en **anglais / chinois / français** ; le portai
 
 | Dépôt | Commande | Tests | État |
 |---|---|---|---|
-| Heimdall | `pnpm test` | 230 | ✅ |
+| Heimdall | `pnpm test` | 237 | ✅ |
 | Canvas | `pnpm test` | 43 | ✅ |
 | Thor | `pnpm test` | 42 | ✅ |
 | Magni | `pnpm test` | 18 | ✅ |
 | Mimir | `pnpm test` | 22 | ✅ |
 | Kvasir | `pnpm test` | 12 | ✅ |
-| Brokkr | `pnpm test` | 15 | ✅ |
+| Brokkr | `pnpm test` | 17 | ✅ |
 | Bundle | `pnpm test` | 20 | ✅ |
-| **Total** | | **402** | ✅ |
+| **Total** | | **411** | ✅ |
 | Porte de publication du Bundle | `pnpm validate` | Contrôles structurels | ✅ |
 
 ## Capacités de démarrage à froid
@@ -359,7 +367,7 @@ La documentation est disponible en **anglais / chinois / français** ; le portai
 9. **Vérification de plateforme** : macOS et Linux (conteneur Ubuntu 24.04 arm64) ont tous deux terminé la régression complète avec de vrais KiCad 10.0.8 + CadQuery 2.8 ; Windows est intégré à la matrice CI à trois plateformes et à la localisation multiplateforme de la chaîne d'outils, mais n'a pas encore été régressé sur une vraie machine Windows.
 10. **Interaction du canevas** : le glisser-déposer utilise HTML5 dataTransfer ; les gestes tactiles et le glisser-déposer par coordonnées de pointeur ne sont pas encore pris en charge.
 11. **Limites de la vérification inter-domaines** : seuls les ports explicites et les instantanés de sélection sont utilisés, sans analyse du langage naturel ; les zones interdites des trous de montage/connecteurs mécaniques ne sont pas encore intégrées ; une carte n'a qu'une seule sélection principale, les tensions spécifiques des différents ports de sortie d'une même carte d'alimentation ne peuvent donc pas être déduites. Les broches firmware sont mises en correspondance exacte par numéro/nom de broche du symbole de schéma, sans table d'alias.
-12. **Le schéma, le PCB et le STEP générés sont des échafaudages déterministes** : M25-B/C/D matérialisent un schéma propre à l'ERC, une carte bicouche propre au DRC et un STEP de carte réel, mais pas encore conformes aux fiches techniques ni à la production : les MPN et brochages concrets viennent toujours de la sélection, le placement et le routage n'optimisent ni la surface, ni l'impédance, ni le thermique (M25-E adapte la carte à l'enveloppe de l'exigence mais n'optimise pas la densité). M25-F génère un boîtier ouvert déterministe autour de la carte, mais il reste une coque échafaudage (sans couvercle, découpes de connecteurs ni conception thermique) ; les artefacts firmware restent à faire.
+12. **Le schéma, le PCB et le STEP générés sont des échafaudages déterministes** : M25-B/C/D matérialisent un schéma propre à l'ERC, une carte bicouche propre au DRC et un STEP de carte réel, mais pas encore conformes aux fiches techniques ni à la production : les MPN et brochages concrets viennent toujours de la sélection, le placement et le routage n'optimisent ni la surface, ni l'impédance, ni le thermique (M25-E adapte la carte à l'enveloppe de l'exigence mais n'optimise pas la densité). M25-F génère un boîtier ouvert déterministe autour de la carte, mais il reste une coque échafaudage (sans couvercle, découpes de connecteurs ni conception thermique) ; le micrologiciel est désormais généré et se construit hors ligne pour les cibles native, mais les cibles embarquées dépendent encore des paquets de plateforme PlatformIO et le programme généré est un échafaudage.
 
 ## Prochaine étape (suggestions)
 
