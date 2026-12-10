@@ -10,6 +10,12 @@ La documentation est disponible en **anglais / chinois / français** ; le portai
 
 ## Jalons actuels
 
+**M25-A — Compilateur exigence → spécification de conception (terminé)**
+
+- Heimdall ajoute `buildDesignSpec`, un compilateur pur et déterministe (`src/design-spec.ts`) qui transforme une exigence structurée en blocs fonctionnels, types de sélection, arbre d'alimentation, interfaces, enveloppe mécanique, cible firmware, plan d'artefacts et lacunes explicites.
+- L'outil `hermod_generate_design_spec` et le RPC authentifié `design.spec` exposent la spécification en lecture seule. Il ne fabrique ni fichiers KiCad/STEP/firmware ni révision de canevas. Les fonctions non prises en charge (caméra, moteur, LoRa, cellulaire, Ethernet, bus industriels, audio) deviennent des lacunes obligatoires au lieu d'être devinées.
+- Tests : Heimdall 201, total des huit dépôts 361. Il s'agit du front-end du compilateur ; la matérialisation des artefacts est le prochain jalon.
+
 **M24-D — Correctif de régression de persistance pour les preuves Brokkr (terminé)**
 
 - Le test de redémarrage en état installé a révélé un défaut latent : `parseSnapshot` n'acceptait que les vérifications `thor`/`magni`, donc tout canevas ayant exécuté la porte de débogage (exécuteur `brokkr`) était silencieusement ignoré au rechargement avec un avertissement. Les deux canevas sans porte se chargeaient, mais tous les canevas avec arbre de conception ou rapport de porte de débogage disparaissaient après un redémarrage.
@@ -245,7 +251,7 @@ La documentation est disponible en **anglais / chinois / français** ; le portai
 
 | Dépôt | Commande | Tests | État |
 |---|---|---|---|
-| Heimdall | `pnpm test` | 191 | ✅ |
+| Heimdall | `pnpm test` | 201 | ✅ |
 | Canvas | `pnpm test` | 42 | ✅ |
 | Thor | `pnpm test` | 33 | ✅ |
 | Magni | `pnpm test` | 16 | ✅ |
@@ -253,6 +259,7 @@ La documentation est disponible en **anglais / chinois / français** ; le portai
 | Kvasir | `pnpm test` | 12 | ✅ |
 | Brokkr | `pnpm test` | 15 | ✅ |
 | Bundle | `pnpm test` | 20 | ✅ |
+| **Total** | | **361** | ✅ |
 | Porte de publication du Bundle | `pnpm validate` | Contrôles structurels | ✅ |
 
 ## Capacités de démarrage à froid
@@ -312,6 +319,7 @@ La documentation est disponible en **anglais / chinois / français** ; le portai
 9. **Vérification de plateforme** : macOS et Linux (conteneur Ubuntu 24.04 arm64) ont tous deux terminé la régression complète avec de vrais KiCad 10.0.8 + CadQuery 2.8 ; Windows est intégré à la matrice CI à trois plateformes et à la localisation multiplateforme de la chaîne d'outils, mais n'a pas encore été régressé sur une vraie machine Windows.
 10. **Interaction du canevas** : le glisser-déposer utilise HTML5 dataTransfer ; les gestes tactiles et le glisser-déposer par coordonnées de pointeur ne sont pas encore pris en charge.
 11. **Limites de la vérification inter-domaines** : seuls les ports explicites et les instantanés de sélection sont utilisés, sans analyse du langage naturel ; les zones interdites des trous de montage/connecteurs mécaniques ne sont pas encore intégrées ; une carte n'a qu'une seule sélection principale, les tensions spécifiques des différents ports de sortie d'une même carte d'alimentation ne peuvent donc pas être déduites. Les broches firmware sont mises en correspondance exacte par numéro/nom de broche du symbole de schéma, sans table d'alias.
+12. **La génération de conception reste au stade de la spécification** : M25-A produit une spécification déterministe et des lacunes explicites, mais ne matérialise pas encore les artefacts KiCad/STEP/firmware. M25-B ajoutera la génération d'artefacts et réutilisera les portes ERC/DRC, géométrie et firmware existantes.
 
 ## Prochaine étape (suggestions)
 

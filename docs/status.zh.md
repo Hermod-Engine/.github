@@ -10,6 +10,12 @@
 
 ## 当前里程碑
 
+**M25-A — 需求到设计规格编译器（已完成）**
+
+- Heimdall 新增纯函数 `buildDesignSpec`（`src/design-spec.ts`），把结构化需求编译为功能块、选型类型、电源树、接口、机械包络、固件目标、产物计划与显式缺口。
+- `hermod_generate_design_spec` 模型工具与认证 `design.spec` RPC 只读暴露规格；不伪造 KiCad/STEP/固件文件，不写 canvas revision。相机、电机、LoRa、蜂窝、以太网、工业总线、音频等不支持能力会成为 required gap，而不是被猜测。
+- 测试：Heimdall 201，八仓库合计 361。当前是编译器前端；下一里程碑物化真实产物。
+
 **M24-D — Brokkr 证据的持久化回归修复（已完成）**
 
 - 安装态重启测试暴露出潜伏缺陷：`parseSnapshot` 只接受 `thor`/`magni` 的执行器检查，任何跑过调试门禁（执行器 `brokkr`）的画布在重载时被静默跳过并告警。未跑门禁的两个画布能加载，但所有带设计树或调试门禁报告的画布在重启后消失。
@@ -245,7 +251,7 @@
 
 | 仓库 | 命令 | 测试数 | 状态 |
 |---|---|---|---|
-| Heimdall | `pnpm test` | 191 | ✅ |
+| Heimdall | `pnpm test` | 201 | ✅ |
 | Canvas | `pnpm test` | 42 | ✅ |
 | Thor | `pnpm test` | 33 | ✅ |
 | Magni | `pnpm test` | 16 | ✅ |
@@ -253,6 +259,7 @@
 | Kvasir | `pnpm test` | 12 | ✅ |
 | Brokkr | `pnpm test` | 15 | ✅ |
 | Bundle | `pnpm test` | 20 | ✅ |
+| **合计** | | **361** | ✅ |
 | Bundle 发布门禁 | `pnpm validate` | 结构检查 | ✅ |
 
 ## 冷启动能力
@@ -312,6 +319,7 @@
 9. **平台验证**：macOS 与 Linux（Ubuntu 24.04 arm64 容器）均已用真实 KiCad 10.0.8 + CadQuery 2.8 完成全量回归；Windows 已接入 CI 三平台矩阵与跨平台工具链定位，但尚未在真实 Windows 机器上实机回归。
 10. **画布交互**：拖拽使用 HTML5 dataTransfer，暂不支持触屏手势与 pointer 坐标拖拽。
 11. **跨域检查边界**：只使用显式端口与选型快照，不解析自然语言；机械安装孔/连接器禁区尚未接入；一张卡只有一个主选型，无法推断同一电源卡不同输出端口的具体电压。固件引脚按原理图符号引脚编号/名称精确匹配，不支持别名表。
+12. **设计生成仍停留在规格阶段**：M25-A 只输出确定性设计规格与显式缺口，尚未物化 KiCad/STEP/固件产物。M25-B 将补齐产物生成，并复用现有 ERC/DRC、几何与固件门禁。
 
 ## 下一阶段（建议）
 

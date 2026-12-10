@@ -10,6 +10,12 @@ Documentation is available in **English / 中文 / Français**; the portal, orga
 
 ## Current milestones
 
+**M25-A — Requirement-to-design specification (completed)**
+
+- Heimdall adds a pure, deterministic `buildDesignSpec` compiler (`src/design-spec.ts`) that turns a structured requirement into functional blocks, selection types, a power tree, interfaces, a mechanical envelope, a firmware target, an artifact plan and explicit gaps.
+- `hermod_generate_design_spec` (model tool) and the authenticated `design.spec` RPC expose the specification read-only. It does not fabricate KiCad/STEP/firmware files and never writes a canvas revision. Unsupported features (camera, motor, LoRa, cellular, Ethernet, industrial buses, audio) become required gaps instead of guesses.
+- Tests: Heimdall 201, eight repositories total 361. This is the compiler front-end; artifact materialization is the next milestone.
+
 **M24-D — Persistence regression fix for Brokkr evidence (completed)**
 
 - Installed-state restart testing exposed a latent bug: `parseSnapshot` only accepted `thor`/`magni` gate checks, so any canvas that had run the debug gate (executor `brokkr`) was silently skipped on reload with a warning. The two gate-less canvases loaded, but every canvas with a design tree or a debug gate report disappeared after a restart.
@@ -245,7 +251,7 @@ Documentation is available in **English / 中文 / Français**; the portal, orga
 
 | Repository | Command | Tests | Status |
 |---|---|---|---|
-| Heimdall | `pnpm test` | 191 | ✅ |
+| Heimdall | `pnpm test` | 201 | ✅ |
 | Canvas | `pnpm test` | 42 | ✅ |
 | Thor | `pnpm test` | 33 | ✅ |
 | Magni | `pnpm test` | 16 | ✅ |
@@ -253,6 +259,7 @@ Documentation is available in **English / 中文 / Français**; the portal, orga
 | Kvasir | `pnpm test` | 12 | ✅ |
 | Brokkr | `pnpm test` | 15 | ✅ |
 | Bundle | `pnpm test` | 20 | ✅ |
+| **Total** | | **361** | ✅ |
 | Bundle release gate | `pnpm validate` | Structural checks | ✅ |
 
 ## Cold-start capabilities
@@ -312,6 +319,7 @@ Documentation is available in **English / 中文 / Français**; the portal, orga
 9. **Platform verification**: macOS and Linux (Ubuntu 24.04 arm64 container) have both completed full regression with real KiCad 10.0.8 + CadQuery 2.8; Windows is wired into the CI three-platform matrix and cross-platform toolchain lookup, but has not yet been regressed on a real Windows machine.
 10. **Canvas interaction**: dragging uses HTML5 dataTransfer; touch gestures and pointer-coordinate dragging are not yet supported.
 11. **Cross-domain check boundaries**: only explicit ports and selection snapshots are used, with no natural-language parsing; mechanical mounting-hole/connector keep-out areas are not yet connected; a card has only one primary selection, so specific voltages for different output ports of the same power card cannot be inferred. Firmware pins are matched exactly by schematic symbol pin number/name, with no alias table.
+12. **Design generation is still specification-only**: M25-A emits a deterministic design specification and explicit gaps, but it does not yet materialize KiCad/STEP/firmware artifacts. M25-B will add artifact generation and re-run the existing ERC/DRC, geometry and firmware gates.
 
 ## Next phase (suggested)
 

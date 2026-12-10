@@ -86,12 +86,14 @@ Chaque testeur utilise un profil local personnel ; canevas, traces de débogage 
 
 **Vérifié**
 
-- Huit dépôts, 353 tests déterministes au vert (exécutions réelles macOS et Linux) ; `validate-bundle` passe.
+- Huit dépôts, 361 tests déterministes au vert (exécutions réelles macOS et Linux) ; `validate-bundle` passe.
 - KiCad 10.0.8 et CadQuery 2.8 réels : ERC/DRC, BOM, netlist, géométrie STEP, package de fabrication, DFM, plans et builds firmware.
 - Canevas partagé SQLite avec CAS par ligne, synchronisation inter-processus et mises à jour par long polling ; le backend JSON reste le défaut.
+- M25-A compile des exigences structurées en spécifications déterministes : blocs, types de sélection, rails d'alimentation, interfaces, enveloppe mécanique, cible firmware, plan d'artefacts et lacunes explicites.
 
 **Limites connues**
 
+- La génération de conception reste au stade de la spécification : les artefacts KiCad/STEP/firmware ne sont pas encore matérialisés (M25-B).
 - Les devis et commandes de fabrication sont des simulations déterministes ; rien n'est téléversé et aucune commande réelle n'est passée.
 - Les devis fournisseurs et le vivier de candidats sont des données locales / simulées ; à vérifier manuellement avant achat.
 - FEA et thermique sont des contraintes souples avec niveaux de confiance, jamais des portes dures.
