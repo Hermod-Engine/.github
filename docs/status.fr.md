@@ -10,6 +10,14 @@ La documentation est disponible en **anglais / chinois / français** ; le portai
 
 ## Jalons actuels
 
+**M25-D — Matérialisation du STEP (terminé)**
+
+- Heimdall ajoute `hermod_generate_step` et `design.generate` avec `artifact: "step"`. Il exige `contract.boardPath`, appelle Thor `exportStep`, écrit un `stepPath` absolu et `contract.design.step{path,generatedAt,tool,library_version,bytes}`, puis rouvre `Draft` via CAS. Une carte absente (`CANVAS_DESIGN_INCOMPLETE`), Thor absent (`CANVAS_DESIGN_UNAVAILABLE`) ou un échec d'export (`CANVAS_STEP_GENERATION_FAILED`) laisse la révision intacte.
+- Thor `thor_export_step` renvoie désormais un `resolvedOutputPath` absolu et `bytes`. La porte mécanique existante consomme le modèle via Magni `magni_geometry_check` ; le workspace marque l'artefact STEP `ready` à partir de `design.step`.
+- L'Inspector du canevas ajoute « 生成 STEP », désactivé tant que le contrat ne porte pas `boardPath`, et affiche le chemin STEP, l'outil et le nombre d'octets après génération.
+- Vérification en état installé : un STEP de 42 634 B, de boîte englobante BRep 230,54 × 72,16 × 1,52 mm, a passé le contrôle de contenance CadQuery 2.8.0 dans un boîtier de test l'englobant à la révision 4 en `Draft`. Face à l'enveloppe 120 × 80 × 30 mm de l'exigence, la carte échafaudage rapporte `OUT_OF_ENCLOSURE`.
+- Tests : Heimdall 222, Thor 39, Canvas 43, total des huit dépôts 389.
+
 **M25-C — Matérialisation du PCB (terminé)**
 
 - Thor ajoute `thor_generate_board` (`scripts/generate_board.py`) : il traduit le même vocabulaire de spécification en `.kicad_pcb` bicouche déterministe — placement sur une ligne, pastilles traversantes, pistes verticales F.Cu, bus B.Cu par réseau, vias et rectangle Edge.Cuts — puis exécute un `kicad-cli pcb drc` réel ; les violations de niveau error ou les éléments non connectés font échouer l'enveloppe, les avertissements restent des preuves, et KiCad absent renvoie `KICAD_MISSING`.
@@ -267,7 +275,7 @@ La documentation est disponible en **anglais / chinois / français** ; le portai
 
 | Dépôt | Commande | Tests | État |
 |---|---|---|---|
-| Heimdall | `pnpm test` | 215 | ✅ |
+| Heimdall | `pnpm test` | 222 | ✅ |
 | Canvas | `pnpm test` | 43 | ✅ |
 | Thor | `pnpm test` | 39 | ✅ |
 | Magni | `pnpm test` | 16 | ✅ |
@@ -275,7 +283,7 @@ La documentation est disponible en **anglais / chinois / français** ; le portai
 | Kvasir | `pnpm test` | 12 | ✅ |
 | Brokkr | `pnpm test` | 15 | ✅ |
 | Bundle | `pnpm test` | 20 | ✅ |
-| **Total** | | **382** | ✅ |
+| **Total** | | **389** | ✅ |
 | Porte de publication du Bundle | `pnpm validate` | Contrôles structurels | ✅ |
 
 ## Capacités de démarrage à froid
@@ -335,7 +343,7 @@ La documentation est disponible en **anglais / chinois / français** ; le portai
 9. **Vérification de plateforme** : macOS et Linux (conteneur Ubuntu 24.04 arm64) ont tous deux terminé la régression complète avec de vrais KiCad 10.0.8 + CadQuery 2.8 ; Windows est intégré à la matrice CI à trois plateformes et à la localisation multiplateforme de la chaîne d'outils, mais n'a pas encore été régressé sur une vraie machine Windows.
 10. **Interaction du canevas** : le glisser-déposer utilise HTML5 dataTransfer ; les gestes tactiles et le glisser-déposer par coordonnées de pointeur ne sont pas encore pris en charge.
 11. **Limites de la vérification inter-domaines** : seuls les ports explicites et les instantanés de sélection sont utilisés, sans analyse du langage naturel ; les zones interdites des trous de montage/connecteurs mécaniques ne sont pas encore intégrées ; une carte n'a qu'une seule sélection principale, les tensions spécifiques des différents ports de sortie d'une même carte d'alimentation ne peuvent donc pas être déduites. Les broches firmware sont mises en correspondance exacte par numéro/nom de broche du symbole de schéma, sans table d'alias.
-12. **Le schéma et le PCB générés sont des échafaudages déterministes** : M25-B/C matérialisent un schéma propre à l'ERC et une carte bicouche propre au DRC, mais pas encore conformes aux fiches techniques ni à la production : les MPN et brochages concrets viennent toujours de la sélection, le placement et le routage n'optimisent ni la surface, ni l'impédance, ni le thermique, et les artefacts STEP/firmware ne sont pas encore générés depuis la spécification. La prochaine étape étend la génération au boîtier et au firmware, puis réexécute les portes existantes.
+12. **Le schéma, le PCB et le STEP générés sont des échafaudages déterministes** : M25-B/C/D matérialisent un schéma propre à l'ERC, une carte bicouche propre au DRC et un STEP de carte réel, mais pas encore conformes aux fiches techniques ni à la production : les MPN et brochages concrets viennent toujours de la sélection, le placement et le routage n'optimisent ni la surface, ni l'impédance, ni le thermique, et la carte sur une ligne dépasse l'enveloppe d'exemple 120 × 80 × 30 mm (`OUT_OF_ENCLOSURE`). Le placement tenant compte de l'enveloppe, un boîtier généré et les artefacts firmware restent à faire.
 
 ## Prochaine étape (suggestions)
 

@@ -10,6 +10,14 @@
 
 ## 当前里程碑
 
+**M25-D — STEP 物化（已完成）**
+
+- Heimdall 新增 `hermod_generate_step` 与带 `artifact: "step"` 的 `design.generate`：要求契约 `boardPath`，调用 Thor `exportStep`，写入绝对 `stepPath` 与 `contract.design.step{path,generatedAt,tool,library_version,bytes}`，经 CAS 打回 `Draft`。缺少板文件（`CANVAS_DESIGN_INCOMPLETE`）、Thor 缺失（`CANVAS_DESIGN_UNAVAILABLE`）或导出失败（`CANVAS_STEP_GENERATION_FAILED`）均不改变 revision。
+- Thor `thor_export_step` 现在返回绝对 `resolvedOutputPath` 与 `bytes`。现有机械门禁经 Magni `magni_geometry_check` 消费该模型；workspace 依据 `design.step` 把 STEP 产物标为 `ready`。
+- 画布 Inspector 新增「生成 STEP」，在契约携带 `boardPath` 前禁用，生成后显示 STEP 路径、工具与字节数。
+- 安装态验证：42,634 B STEP 的 BRep 包围盒为 230.54 × 72.16 × 1.52 mm，在容纳它的测试外壳中通过 CadQuery 2.8.0 容纳检查，revision 4 且保持 `Draft`。按需求 120 × 80 × 30 mm 包络检查时，脚手架板报告 `OUT_OF_ENCLOSURE`。
+- 测试：Heimdall 222、Thor 39、Canvas 43，八仓库合计 389。
+
 **M25-C — PCB 物化（已完成）**
 
 - Thor 新增 `thor_generate_board`（`scripts/generate_board.py`）：把同一份设计规格词汇映射为确定性的双层 `.kicad_pcb`——单行布局、通孔焊盘、F.Cu 竖直走线、按网络分配的 B.Cu 总线、过孔与 Edge.Cuts 矩形板框——再运行真实 `kicad-cli pcb drc`；error 级违规或未连接项使信封失败，warning 仅作为证据，缺少 KiCad 返回 `KICAD_MISSING`。
@@ -267,7 +275,7 @@
 
 | 仓库 | 命令 | 测试数 | 状态 |
 |---|---|---|---|
-| Heimdall | `pnpm test` | 215 | ✅ |
+| Heimdall | `pnpm test` | 222 | ✅ |
 | Canvas | `pnpm test` | 43 | ✅ |
 | Thor | `pnpm test` | 39 | ✅ |
 | Magni | `pnpm test` | 16 | ✅ |
@@ -275,7 +283,7 @@
 | Kvasir | `pnpm test` | 12 | ✅ |
 | Brokkr | `pnpm test` | 15 | ✅ |
 | Bundle | `pnpm test` | 20 | ✅ |
-| **合计** | | **382** | ✅ |
+| **合计** | | **389** | ✅ |
 | Bundle 发布门禁 | `pnpm validate` | 结构检查 | ✅ |
 
 ## 冷启动能力
@@ -335,7 +343,7 @@
 9. **平台验证**：macOS 与 Linux（Ubuntu 24.04 arm64 容器）均已用真实 KiCad 10.0.8 + CadQuery 2.8 完成全量回归；Windows 已接入 CI 三平台矩阵与跨平台工具链定位，但尚未在真实 Windows 机器上实机回归。
 10. **画布交互**：拖拽使用 HTML5 dataTransfer，暂不支持触屏手势与 pointer 坐标拖拽。
 11. **跨域检查边界**：只使用显式端口与选型快照，不解析自然语言；机械安装孔/连接器禁区尚未接入；一张卡只有一个主选型，无法推断同一电源卡不同输出端口的具体电压。固件引脚按原理图符号引脚编号/名称精确匹配，不支持别名表。
-12. **生成的原理图与 PCB 是确定性脚手架**：M25-B/C 能物化 ERC 干净的真实 KiCad 原理图与 DRC 干净的双层板，但尚未达到数据手册或量产级：具体 MPN 与引脚映射仍来自选型，布局布线不优化面积/阻抗/热行为，STEP/固件产物尚未由规格生成。下一步把生成扩展到外壳与固件产物，并复用现有门禁。
+12. **生成的原理图、PCB 与 STEP 是确定性脚手架**：M25-B/C/D 能物化 ERC 干净的原理图、DRC 干净的双层板与真实板 STEP，但尚未达到数据手册或量产级：具体 MPN 与引脚映射仍来自选型，布局布线不优化面积/阻抗/热行为，单行板超出示例 120 × 80 × 30 mm 包络（`OUT_OF_ENCLOSURE`）。下一步是包络感知布局、生成外壳与固件产物。
 
 ## 下一阶段（建议）
 
