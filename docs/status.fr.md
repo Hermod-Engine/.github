@@ -10,6 +10,14 @@ La documentation est disponible en **anglais / chinois / français** ; le portai
 
 ## Jalons actuels
 
+**M25-E — Placement PCB selon l'enveloppe (terminé)**
+
+- Thor `thor_generate_board` lit désormais `spec.mechanical.envelope` et dispose le circuit sur une grille déterministe qui tient dans l'enveloppe avec 4 mm de dégagement et 8 mm de marge de carte, en choisissant la plus petite combinaison lignes/colonnes et en centrant la carte à l'origine. Sans enveloppe, la sortie sur une ligne précédente reste identique octet pour octet.
+- `design.board` enregistre `placement`, `columns`, `rows`, `fitsEnvelope` et l'`envelope` normalisée ; l'Inspector affiche `PASS · grid` pour l'adaptation à l'enveloppe.
+- Une enveloppe trop petite renvoie `BOARD_ENVELOPE_TOO_SMALL` côté Thor et `CANVAS_BOARD_ENVELOPE_TOO_SMALL` côté Heimdall avec la largeur/profondeur requises, sans écrire de fichier ni modifier la révision.
+- Vérification en état installé : l'exigence 120 × 80 × 30 mm génère une grille 4 × 2 sur une carte de 70,32 × 58,16 mm avec 0 erreur DRC / 0 non connecté ; la boîte englobante STEP est de 70,32 × 58,16 × 1,52 mm et la porte mécanique passe la contenance CadQuery 2.8.0 face à l'enveloppe de l'exigence, faisant passer le canevas à `Proposed`.
+- Tests : Heimdall 223, Thor 42, Canvas 43, total des huit dépôts 393.
+
 **M25-D — Matérialisation du STEP (terminé)**
 
 - Heimdall ajoute `hermod_generate_step` et `design.generate` avec `artifact: "step"`. Il exige `contract.boardPath`, appelle Thor `exportStep`, écrit un `stepPath` absolu et `contract.design.step{path,generatedAt,tool,library_version,bytes}`, puis rouvre `Draft` via CAS. Une carte absente (`CANVAS_DESIGN_INCOMPLETE`), Thor absent (`CANVAS_DESIGN_UNAVAILABLE`) ou un échec d'export (`CANVAS_STEP_GENERATION_FAILED`) laisse la révision intacte.
@@ -275,15 +283,15 @@ La documentation est disponible en **anglais / chinois / français** ; le portai
 
 | Dépôt | Commande | Tests | État |
 |---|---|---|---|
-| Heimdall | `pnpm test` | 222 | ✅ |
+| Heimdall | `pnpm test` | 223 | ✅ |
 | Canvas | `pnpm test` | 43 | ✅ |
-| Thor | `pnpm test` | 39 | ✅ |
+| Thor | `pnpm test` | 42 | ✅ |
 | Magni | `pnpm test` | 16 | ✅ |
 | Mimir | `pnpm test` | 22 | ✅ |
 | Kvasir | `pnpm test` | 12 | ✅ |
 | Brokkr | `pnpm test` | 15 | ✅ |
 | Bundle | `pnpm test` | 20 | ✅ |
-| **Total** | | **389** | ✅ |
+| **Total** | | **393** | ✅ |
 | Porte de publication du Bundle | `pnpm validate` | Contrôles structurels | ✅ |
 
 ## Capacités de démarrage à froid
@@ -343,7 +351,7 @@ La documentation est disponible en **anglais / chinois / français** ; le portai
 9. **Vérification de plateforme** : macOS et Linux (conteneur Ubuntu 24.04 arm64) ont tous deux terminé la régression complète avec de vrais KiCad 10.0.8 + CadQuery 2.8 ; Windows est intégré à la matrice CI à trois plateformes et à la localisation multiplateforme de la chaîne d'outils, mais n'a pas encore été régressé sur une vraie machine Windows.
 10. **Interaction du canevas** : le glisser-déposer utilise HTML5 dataTransfer ; les gestes tactiles et le glisser-déposer par coordonnées de pointeur ne sont pas encore pris en charge.
 11. **Limites de la vérification inter-domaines** : seuls les ports explicites et les instantanés de sélection sont utilisés, sans analyse du langage naturel ; les zones interdites des trous de montage/connecteurs mécaniques ne sont pas encore intégrées ; une carte n'a qu'une seule sélection principale, les tensions spécifiques des différents ports de sortie d'une même carte d'alimentation ne peuvent donc pas être déduites. Les broches firmware sont mises en correspondance exacte par numéro/nom de broche du symbole de schéma, sans table d'alias.
-12. **Le schéma, le PCB et le STEP générés sont des échafaudages déterministes** : M25-B/C/D matérialisent un schéma propre à l'ERC, une carte bicouche propre au DRC et un STEP de carte réel, mais pas encore conformes aux fiches techniques ni à la production : les MPN et brochages concrets viennent toujours de la sélection, le placement et le routage n'optimisent ni la surface, ni l'impédance, ni le thermique, et la carte sur une ligne dépasse l'enveloppe d'exemple 120 × 80 × 30 mm (`OUT_OF_ENCLOSURE`). Le placement tenant compte de l'enveloppe, un boîtier généré et les artefacts firmware restent à faire.
+12. **Le schéma, le PCB et le STEP générés sont des échafaudages déterministes** : M25-B/C/D matérialisent un schéma propre à l'ERC, une carte bicouche propre au DRC et un STEP de carte réel, mais pas encore conformes aux fiches techniques ni à la production : les MPN et brochages concrets viennent toujours de la sélection, le placement et le routage n'optimisent ni la surface, ni l'impédance, ni le thermique (M25-E adapte la carte à l'enveloppe de l'exigence mais n'optimise pas la densité). Un boîtier généré et les artefacts firmware restent à faire.
 
 ## Prochaine étape (suggestions)
 

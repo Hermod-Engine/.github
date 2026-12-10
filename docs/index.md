@@ -86,13 +86,14 @@ Each tester uses a personal local profile; canvases, debug traces and metrics st
 
 **Verified**
 
-- Eight repositories, 389 deterministic tests green (macOS + Linux real-machine runs); `validate-bundle` passes.
+- Eight repositories, 393 deterministic tests green (macOS + Linux real-machine runs); `validate-bundle` passes.
 - Real KiCad 10.0.8 and CadQuery 2.8: ERC/DRC, BOM, netlist, STEP geometry, manufacturing package, DFM, drawings and firmware builds.
 - SQLite shared canvas with per-row CAS, cross-process sync and long-poll updates; JSON file backend remains the default.
 - M25-A compiles structured requirements into deterministic design specifications: blocks, selection types, power rails, interfaces, mechanical envelope, firmware target, artifact plan and explicit gaps.
 - M25-B materializes the spec into a real KiCad schematic through Thor, validates it with `kicad-cli sch erc`, and writes `schematicPath` back to the canvas; the product Inspector exposes the design-spec and generation flow.
 - M25-C materializes the same spec into a deterministic two-layer KiCad PCB with scaffold placement and simplified routing, validates it with `kicad-cli pcb drc`, and writes `boardPath` back; the Inspector generates PCBs and the workspace derives their readiness.
 - M25-D exports that board to STEP through Thor, writes an absolute `stepPath`, marks the STEP artifact ready and lets the existing mechanical gate consume it via `magni_geometry_check`; the Inspector generates STEP and shows its path and byte count.
+- M25-E makes the generated PCB honor the design-spec mechanical envelope: a deterministic grid with 4 mm clearance, centered at the origin, records placement/rows/columns on `design.board`, and returns `CANVAS_BOARD_ENVELOPE_TOO_SMALL` instead of producing a board that cannot fit.
 
 **Known limitations**
 

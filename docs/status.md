@@ -10,6 +10,14 @@ Documentation is available in **English / 中文 / Français**; the portal, orga
 
 ## Current milestones
 
+**M25-E — Envelope-aware PCB layout (completed)**
+
+- Thor `thor_generate_board` now reads `spec.mechanical.envelope` and lays the circuit out on a deterministic grid that fits inside it with 4 mm enclosure clearance and 8 mm board margins, choosing the smallest-area column/row candidate and centering the board at the origin. Without an envelope the previous one-row output is preserved byte-for-byte.
+- `design.board` records `placement`, `columns`, `rows`, `fitsEnvelope` and the normalized `envelope`; the canvas Inspector shows `PASS · grid` for envelope adaptation.
+- An envelope that cannot hold the design returns `BOARD_ENVELOPE_TOO_SMALL` from Thor and `CANVAS_BOARD_ENVELOPE_TOO_SMALL` from Heimdall with the required width/depth, without writing a board file or moving the revision.
+- Installed-state verification: the 120 × 80 × 30 mm requirement generates a 4 × 2 grid on a 70.32 × 58.16 mm board with 0 DRC errors / 0 unconnected; the STEP bounding box is 70.32 × 58.16 × 1.52 mm and the mechanical gate passes CadQuery 2.8.0 containment against the requirement envelope, moving the canvas to `Proposed`.
+- Tests: Heimdall 223, Thor 42, Canvas 43, eight repositories total 393.
+
 **M25-D — STEP materialization (completed)**
 
 - Heimdall adds `hermod_generate_step` and `design.generate` with `artifact: "step"`. It requires `contract.boardPath`, calls Thor `exportStep`, writes an absolute `stepPath` plus `contract.design.step{path,generatedAt,tool,library_version,bytes}`, and reopens `Draft` through CAS. A missing board (`CANVAS_DESIGN_INCOMPLETE`), missing Thor (`CANVAS_DESIGN_UNAVAILABLE`) or export failure (`CANVAS_STEP_GENERATION_FAILED`) leaves the revision untouched.
@@ -275,15 +283,15 @@ Documentation is available in **English / 中文 / Français**; the portal, orga
 
 | Repository | Command | Tests | Status |
 |---|---|---|---|
-| Heimdall | `pnpm test` | 222 | ✅ |
+| Heimdall | `pnpm test` | 223 | ✅ |
 | Canvas | `pnpm test` | 43 | ✅ |
-| Thor | `pnpm test` | 39 | ✅ |
+| Thor | `pnpm test` | 42 | ✅ |
 | Magni | `pnpm test` | 16 | ✅ |
 | Mimir | `pnpm test` | 22 | ✅ |
 | Kvasir | `pnpm test` | 12 | ✅ |
 | Brokkr | `pnpm test` | 15 | ✅ |
 | Bundle | `pnpm test` | 20 | ✅ |
-| **Total** | | **389** | ✅ |
+| **Total** | | **393** | ✅ |
 | Bundle release gate | `pnpm validate` | Structural checks | ✅ |
 
 ## Cold-start capabilities
@@ -343,7 +351,7 @@ Documentation is available in **English / 中文 / Français**; the portal, orga
 9. **Platform verification**: macOS and Linux (Ubuntu 24.04 arm64 container) have both completed full regression with real KiCad 10.0.8 + CadQuery 2.8; Windows is wired into the CI three-platform matrix and cross-platform toolchain lookup, but has not yet been regressed on a real Windows machine.
 10. **Canvas interaction**: dragging uses HTML5 dataTransfer; touch gestures and pointer-coordinate dragging are not yet supported.
 11. **Cross-domain check boundaries**: only explicit ports and selection snapshots are used, with no natural-language parsing; mechanical mounting-hole/connector keep-out areas are not yet connected; a card has only one primary selection, so specific voltages for different output ports of the same power card cannot be inferred. Firmware pins are matched exactly by schematic symbol pin number/name, with no alias table.
-12. **Generated schematic, PCB and STEP are deterministic scaffolds**: M25-B/C/D materialize an ERC-clean schematic, a DRC-clean two-layer board and a real board STEP, but they are not datasheet- or production-accurate: concrete MPNs and pin maps still come from component selection, the placement and routing do not optimize area/impedance/thermal behavior, and the one-row board exceeds the sample 120 × 80 × 30 mm envelope (`OUT_OF_ENCLOSURE`). Envelope-aware placement, a generated enclosure and firmware artifacts remain next.
+12. **Generated schematic, PCB and STEP are deterministic scaffolds**: M25-B/C/D materialize an ERC-clean schematic, a DRC-clean two-layer board and a real board STEP, but they are not datasheet- or production-accurate: concrete MPNs and pin maps still come from component selection, the placement and routing do not optimize area/impedance/thermal behavior (M25-E fits the board to the requirement envelope but does not optimize density). A generated enclosure and firmware artifacts remain next.
 
 ## Next phase (suggested)
 
