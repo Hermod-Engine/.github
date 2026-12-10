@@ -10,6 +10,13 @@ La documentation est disponible en **anglais / chinois / français** ; le portai
 
 ## Jalons actuels
 
+**M26 — Interface de poste de précision (terminée)**
+
+- Le canevas adopte la marque de l'organisation GitHub comme ancrage : l'en-tête applicatif, l'entrée du panneau latéral et l'état vide utilisent le même logo, intégré au bundle client en data URI (aucune requête réseau au runtime).
+- Une nouvelle couche de jetons dérive surfaces, texte et filets de `Canvas` / `CanvasText`, ce qui garde les thèmes clair et sombre de DSH lisibles, et réserve un unique orange signal au focus, aux lentilles actives et aux blocages. La coque devient marque + sélecteur de canevas/outils + lentille numérotée en six étapes + bandeau de télémétrie ; le navigateur, les onglets de l'Inspector, les nœuds en cartouche, le dock de plans, la recherche et les tiroirs de métriques partagent la même échelle typographique et une géométrie de 2 px.
+- Le graphe s'ouvre à 70 % lisible sur ordinateur (50 % sur téléphone), tandis que 「适配」 cadre toujours le graphe entier ; la mini-carte, le pan et le zoom restent inchangés. Les contrôles en 1440 / 900 / 390 px, en thème sombre, et un flux réel installé (génération de schéma r2→r3, aperçu de plan r3→r4) n'ont produit aucune erreur console.
+- Tests : Canvas 43, huit dépôts total 411 (aucun changement de backend ni de contrat).
+
 **M25-H — Régression de bout en bout et préparation de publication (terminé)**
 
 - Régression en état installé sur un canevas vierge : l'exigence est compilée en spécification, puis les paquets installés génèrent un schéma réel, un PCB 4 × 2, un STEP de 42 325 B, un boîtier ouvert de 45 592 B et un projet micrologiciel PlatformIO native.

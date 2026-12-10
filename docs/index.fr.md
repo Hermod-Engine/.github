@@ -97,6 +97,7 @@ Chaque testeur utilise un profil local personnel ; canevas, traces de débogage 
 - M25-F génère un vrai boîtier ouvert autour du STEP de carte avec CadQuery, dans l'enveloppe requise (parois 2 mm, fond et quatre supports), écrit la cavité dans `contract.enclosure` pour la porte mécanique existante, et renvoie `CANVAS_ENCLOSURE_ENVELOPE_TOO_SMALL` si la coque ne tient pas.
 - M25-G génère un projet PlatformIO déterministe depuis la spécification, valide son manifeste, réécrit `firmwarePath`/`firmwareBuild` dans le canevas et laisse la porte Brokkr produire le micrologiciel réel ; les spécifications native se construisent hors ligne (program de 33 432 B vérifié).
 - M25-H ferme la boucle sur un canevas installé : exigence → schéma → PCB → STEP → boîtier → micrologiciel, les six portes passant avec ERC/DRC réels, contenance BRep et build PlatformIO, plus une vérification de publication propre (411 tests, `validate-bundle`, `doctor`, huit `npm pack --dry-run`).
+- M26 refond toute l'interface du canevas autour de la marque GitHub et d'un système d'instrument de précision : jetons partagés clair/sombre, lentille numérotée en six étapes, bandeau de télémétrie, nœuds en cartouche, recherche et tiroirs de métriques compacts, avec des mises en page vérifiées en 1440 / 900 / 390 px.
 
 **Limites connues**
 
