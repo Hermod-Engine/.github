@@ -1,4 +1,4 @@
-[English](index.md) · [中文](index.zh.md) · [Français](index.fr.md)
+[English](index.md) · [中文](index.zh.md) · [Français](index.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
 <p align="center">
   <img src="portal/assets/hermod.jpeg" alt="Hermod logo" width="96" height="96">
@@ -44,24 +44,15 @@ De la proposition et la sélection de composants à la conception électronique 
 
 [Thème sombre](portal/assets/ui/dark.png) · [Mise en page téléphone 390 px](portal/assets/ui/mobile.png)
 
-## Démo : une boucle fermée, six portes (enregistrement M25)
+## Visite de l'interface (M26)
 
 <figure class="hermod-demo" markdown>
-  <img src="portal/assets/hermod-flow.gif" alt="Démo Hermod en six étapes enregistrée dans un profil DSH local">
+  <img src="portal/assets/hermod-flow.gif" alt="Visite de l'interface Hermod M26 : espace de travail, sélection, génération de design, aperçu de plan, recherche et thème sombre">
 </figure>
 
-*Cet enregistrement précède M26 et montre l'interface précédente ; les captures ci-dessus reflètent l'interface actuelle.*
+*Une visite capturée en six étapes de l'interface actuelle : espace de travail et actions suivantes → contraintes et candidats de sélection → spécification de design → aperçu de plan → recherche ⌘K → thème sombre. Elle montre l'interaction, pas une exécution de portes.*
 
-*Enregistré sur un profil DSH 0.2.2-rc.5 local avec KiCad 10.0.8 et CadQuery 2.8 réels : proposition → sélection → électronique → mécanique → validation inter-domaines → débogage.*
-
-1. **Proposition** — remplir le formulaire d'exigences ; un arbre fonctionnel déterministe de 17 cartes / 10 liens est généré.
-2. **Sélection** — une porte bloquée crée des nœuds de décision CCS ; la réponse réécrit `components` et `powerBudget` dans le contrat.
-3. **Électronique** — `thor_run_erc` et `thor_run_drc` passent sur le projet KiCad d'exemple ; les cartes de preuve exposent les versions des exécuteurs.
-4. **Mécanique** — `magni_geometry_check` valide le confinement BRep ; la vue 3D affiche le maillage STEP réel.
-5. **Inter-domaines** — les vérifications de direction, type, tension, protocole et budget de puissance passent ; chaque porte validée fait passer le canevas en Proposed.
-6. **Débogage** — le manifeste firmware et le brochage passent ; zéro décision ouverte et zéro vérification en échec.
-
-Images clés : [formulaire d'exigences](portal/assets/demo/01-requirement-form.png) · [nœuds de décision](portal/assets/demo/03-sourcing-gate-blocked.png) · [violations du schéma](portal/assets/demo/09-schematic-view.png) · [vue STEP 3D](portal/assets/demo/11-geometry-view.png) · [espace de travail final](portal/assets/demo/07-gate-debug.png).
+L'ancien enregistrement des six portes reste disponible comme [enregistrement M25](portal/assets/hermod-flow-m25.gif).
 
 ## Une boucle fermée, six portes
 

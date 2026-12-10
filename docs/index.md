@@ -1,4 +1,4 @@
-[English](index.md) · [中文](index.zh.md) · [Français](index.fr.md)
+[English](index.md) · [中文](index.zh.md) · [Français](index.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
 <p align="center">
   <img src="portal/assets/hermod.jpeg" alt="Hermod logo" width="96" height="96">
@@ -44,24 +44,15 @@ From proposal and component selection through electrical and mechanical design t
 
 [Dark mode](portal/assets/ui/dark.png) · [390 px phone layout](portal/assets/ui/mobile.png)
 
-## Demo: one closed loop, six gates (M25 recording)
+## Interface tour (M26)
 
 <figure class="hermod-demo" markdown>
-  <img src="portal/assets/hermod-flow.gif" alt="Hermod six-stage demo recorded in a local DSH profile">
+  <img src="portal/assets/hermod-flow.gif" alt="Hermod M26 interface tour: workspace, selection, design generation, drawing preview, search and dark mode">
 </figure>
 
-*This recording predates M26 and shows the earlier interface; the screenshots above reflect the current UI.*
+*A six-step captioned tour of the current interface: workspace and next actions → selection constraints and candidates → design specification → drawing preview → ⌘K search → dark mode. It demonstrates interaction, not a gate run.*
 
-*Recorded on a local DSH 0.2.2-rc.5 profile with real KiCad 10.0.8 and CadQuery 2.8: proposal → sourcing → electrical → mechanical → cross-domain → debug.*
-
-1. **Proposal** — fill the requirement form; a deterministic 17-card / 10-edge functional tree is generated.
-2. **Sourcing** — a blocked gate raises CCS decision nodes; answering writes `components` and `powerBudget` back into the contract.
-3. **Electrical** — `thor_run_erc` and `thor_run_drc` pass on the sample KiCad project; evidence cards expose executor and library versions.
-4. **Mechanical** — `magni_geometry_check` passes BRep containment; the 3D deck renders the real STEP mesh.
-5. **Cross-domain** — interface direction/type/voltage/protocol and power-budget checks pass; every passing gate auto-proposes the canvas.
-6. **Debug** — the firmware manifest and pin check pass; zero unresolved decisions and zero failed checks remain.
-
-Key frames: [requirement form](portal/assets/demo/01-requirement-form.png) · [decision nodes](portal/assets/demo/03-sourcing-gate-blocked.png) · [schematic violations](portal/assets/demo/09-schematic-view.png) · [3D STEP view](portal/assets/demo/11-geometry-view.png) · [final workspace](portal/assets/demo/07-gate-debug.png).
+The earlier six-stage gate recording is still available as an [M25 recording](portal/assets/hermod-flow-m25.gif).
 
 ## One closed loop, six gates
 

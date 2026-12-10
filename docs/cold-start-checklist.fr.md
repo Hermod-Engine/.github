@@ -1,6 +1,6 @@
 # Liste de contrôle de démarrage à froid Hermod
 
-[English](cold-start-checklist.md) · [中文](cold-start-checklist.zh.md) · [Français](cold-start-checklist.fr.md)
+[English](cold-start-checklist.md) · [中文](cold-start-checklist.zh.md) · [Français](cold-start-checklist.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
 > Préversion : Hermod 0.1.0 n'est pas encore publié sur npm ; la bêta s'installe à partir d'archives locales.
 

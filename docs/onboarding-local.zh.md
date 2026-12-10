@@ -1,12 +1,12 @@
 # Hermod 本机内测安装指南
 
-[English](onboarding-local.md) · [中文](onboarding-local.zh.md) · [Français](onboarding-local.fr.md)
+[English](onboarding-local.md) · [中文](onboarding-local.zh.md) · [Français](onboarding-local.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
 > 预发布：Hermod 0.1.0 尚未发布到 npm；内测通过本地 tarball 安装。
 
 本指南面向冷启动内测：**每位测试者使用自己的 DSH profile**，同一版本 tarball，数据与日志只保存在本机。Hermod 不会上传画布、调试记录或指标。
 
-想先看目标状态？[门户首页](index.zh.md)提供在真实 KiCad 10.0.8 与 CadQuery 2.8 环境录制的六阶段演示 GIF。
+想先看目标状态？[门户首页](index.zh.md)提供当前 M26 界面导览 GIF，并链接到在真实 KiCad 10.0.8 与 CadQuery 2.8 环境录制的旧六阶段录屏。
 
 ## 0. 版本锚点
 

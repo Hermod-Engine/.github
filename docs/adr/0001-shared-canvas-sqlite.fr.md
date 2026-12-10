@@ -1,6 +1,6 @@
 # ADR 0001 : Le canevas partagé utilise une base de données SQLite côté serveur
 
-[English](0001-shared-canvas-sqlite.md) · [中文](0001-shared-canvas-sqlite.zh.md) · [Français](0001-shared-canvas-sqlite.fr.md)
+[English](0001-shared-canvas-sqlite.md) · [中文](0001-shared-canvas-sqlite.zh.md) · [Français](0001-shared-canvas-sqlite.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
 > Préversion : Hermod 0.1.0 n'est pas encore publié sur npm ; la bêta s'installe à partir d'archives locales.
 

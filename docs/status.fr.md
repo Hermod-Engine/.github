@@ -1,6 +1,6 @@
 # État de Hermod
 
-[English](status.md) · [中文](status.zh.md) · [Français](status.fr.md)
+[English](status.md) · [中文](status.zh.md) · [Français](status.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
 > Préversion : Hermod 0.1.0 n'est pas encore publié sur npm ; la bêta s'installe à partir d'archives locales.
 
@@ -15,7 +15,7 @@ La documentation est disponible en **anglais / chinois / français** ; le portai
 - Le canevas adopte la marque de l'organisation GitHub comme ancrage : l'en-tête applicatif, l'entrée du panneau latéral et l'état vide utilisent le même logo, intégré au bundle client en data URI (aucune requête réseau au runtime).
 - Une nouvelle couche de jetons dérive surfaces, texte et filets de `Canvas` / `CanvasText`, ce qui garde les thèmes clair et sombre de DSH lisibles, et réserve un unique orange signal au focus, aux lentilles actives et aux blocages. La coque devient marque + sélecteur de canevas/outils + lentille numérotée en six étapes + bandeau de télémétrie ; le navigateur, les onglets de l'Inspector, les nœuds en cartouche, le dock de plans, la recherche et les tiroirs de métriques partagent la même échelle typographique et une géométrie de 2 px.
 - Le graphe s'ouvre à 70 % lisible sur ordinateur (50 % sur téléphone), tandis que 「适配」 cadre toujours le graphe entier ; la mini-carte, le pan et le zoom restent inchangés. Les contrôles en 1440 / 900 / 390 px, en thème sombre, et un flux réel installé (génération de schéma r2→r3, aperçu de plan r3→r4) n'ont produit aucune erreur console.
-- Captures : [espace de travail](portal/assets/ui/workspace.png) · [sélection](portal/assets/ui/selection.png) · [aperçu de plan](portal/assets/ui/drawing.png) · [thème sombre](portal/assets/ui/dark.png) · [téléphone](portal/assets/ui/mobile.png).
+- Captures : [espace de travail](portal/assets/ui/workspace.png) · [sélection](portal/assets/ui/selection.png) · [aperçu de plan](portal/assets/ui/drawing.png) · [thème sombre](portal/assets/ui/dark.png) · [téléphone](portal/assets/ui/mobile.png). Le GIF du portail est réenregistré depuis l'interface M26 (six étapes légendées, 474 Ko) ; l'ancienne exécution des six portes est conservée sous [hermod-flow-m25.gif](portal/assets/hermod-flow-m25.gif).
 - Tests : Canvas 43, huit dépôts total 411 (aucun changement de backend ni de contrat).
 
 **M25-H — Régression de bout en bout et préparation de publication (terminé)**
@@ -90,7 +90,7 @@ La documentation est disponible en **anglais / chinois / français** ; le portai
 
 - Exécution complète enregistrée dans un profil `hermod` neuf (DSH 0.2.2-rc.5 installé depuis npm, huit archives locales via `install-beta`) : proposition → sélection → électronique → mécanique → inter-domaines → débogage, avec KiCad 10.0.8 et CadQuery 2.8 réels.
 - La porte de sélection a d'abord bloqué et créé deux nœuds de décision CCS ; les réponses ont réécrit `components` et `powerBudget` dans le contrat. ERC/DRC, géométrie BRep, inter-domaines et firmware ont ensuite tous passé ; le canevas termine en r19 `Proposed`, zéro décision ouverte et zéro vérification en échec.
-- Le parcours a produit un GIF de 14 images légendées (`docs/portal/assets/hermod-flow.gif`, 1,1 Mo) et six PNG clés, intégrés au portail trilingue et aux README du Bundle.
+- Le parcours a produit un GIF de 14 images légendées et six PNG clés, intégrés au portail trilingue et aux README du Bundle. L'enregistrement est conservé sous `docs/portal/assets/hermod-flow-m25.gif` (1,1 Mo) après le remplacement du visuel du portail par la visite M26.
 
 **M24-B — Corrections de l'exemple de démarrage à froid (terminé)**
 

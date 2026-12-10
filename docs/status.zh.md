@@ -1,6 +1,6 @@
 # Hermod 状态页
 
-[English](status.md) · [中文](status.zh.md) · [Français](status.fr.md)
+[English](status.md) · [中文](status.zh.md) · [Français](status.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
 > 预发布：Hermod 0.1.0 尚未发布到 npm；内测通过本地 tarball 安装。
 
@@ -15,7 +15,7 @@
 - 画布采用 GitHub 组织徽标作为品牌锚点：应用页头、侧栏面板入口与空状态使用同一枚 logo，并以 data URI 内嵌进客户端包（运行时不发网络请求）。
 - 新增 token 层从 `Canvas` / `CanvasText` 派生表面、文字与分隔线，DSH 明暗主题都保持可读，并把唯一一种信号橙留给焦点、激活镜头与阻断。顶部现在是「品牌 + 画布选择/工具 + 编号六阶段镜头 + 遥测摘要」；导航、Inspector 标签、标题栏式图节点、图纸 Dock、搜索与度量抽屉共用同一套字号与 2 px 几何。
 - 图首次打开为桌面 70%（手机 50%），「适配」仍可显示全图；缩略图、平移与缩放行为不变。1440 / 900 / 390 px、深色模式与安装态真实流程（原理图 r2→r3、图纸预览 r3→r4）均无控制台错误。
-- 截图：[工作区](portal/assets/ui/workspace.png) · [选型](portal/assets/ui/selection.png) · [图纸预览](portal/assets/ui/drawing.png) · [深色模式](portal/assets/ui/dark.png) · [手机](portal/assets/ui/mobile.png)。
+- 截图：[工作区](portal/assets/ui/workspace.png) · [选型](portal/assets/ui/selection.png) · [图纸预览](portal/assets/ui/drawing.png) · [深色模式](portal/assets/ui/dark.png) · [手机](portal/assets/ui/mobile.png)。门户 GIF 已按 M26 界面重录（六帧带说明，474 KB）；旧的六阶段门禁录屏保留为 [hermod-flow-m25.gif](portal/assets/hermod-flow-m25.gif)。
 - 测试：Canvas 43，八仓库合计 411（未改后端或契约）。
 
 **M25-H — 端到端回归与发布准备（已完成）**
@@ -90,7 +90,7 @@
 
 - 在全新 `hermod` profile（npm 安装 DSH 0.2.2-rc.5，八个 tarball 经 `install-beta` 装入）中录制完整六阶段流程：提案 → 选型 → 电子设计 → 机械设计 → 跨域校验 → 调试回流，使用真实 KiCad 10.0.8 与 CadQuery 2.8。
 - 选型门禁先阻断并生成 2 个 CCS 决策节点；解答后把 `components` 与 `powerBudget` 写回契约。随后 ERC/DRC、BRep 几何、跨域与固件检查全部通过；画布最终 r19 `Proposed`，0 未决决策、0 失败检查。
-- 产出 14 帧带步骤说明的 GIF（`docs/portal/assets/hermod-flow.gif`，1.1 MB）与 6 张关键帧 PNG，嵌入三语门户与 Bundle README。
+- 产出 14 帧带步骤说明的 GIF 与 6 张关键帧 PNG，嵌入三语门户与 Bundle README。该录屏在 M26 界面导览替换门户首图后保留为 `docs/portal/assets/hermod-flow-m25.gif`（1.1 MB）。
 
 **M24-B — 冷启动示例修复（已完成）**
 

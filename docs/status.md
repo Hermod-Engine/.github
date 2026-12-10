@@ -1,6 +1,6 @@
 # Hermod Status
 
-[English](status.md) · [中文](status.zh.md) · [Français](status.fr.md)
+[English](status.md) · [中文](status.zh.md) · [Français](status.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
 > Pre-release: Hermod 0.1.0 is not yet published to npm; the beta installs from local tarballs.
 
@@ -15,7 +15,7 @@ Documentation is available in **English / 中文 / Français**; the portal, orga
 - The canvas adopts the GitHub organization mark as its brand anchor: the application header, sidebar panel entry and empty state use the same logo, embedded into the client bundle as a data URI (no runtime network request).
 - A new token layer derives surfaces, text and rules from `Canvas` / `CanvasText`, so DSH light and dark themes both stay legible, and reserves one signal orange for focus, active lenses and blockers. The chrome is now brand + canvas picker/tools + a numbered six-stage lens + a telemetry strip; the navigator, Inspector tabs, title-block graph nodes, drawing dock, search dialog and metric drawers share the same type scale and 2 px geometry.
 - The graph opens at a readable 70% on desktop (50% on phones) while 「适配」 still fits the entire graph; the minimap, pan and zoom are unchanged. Responsive checks at 1440 / 900 / 390 px, dark mode, and a real installed flow (schematic generation r2→r3, drawing preview r3→r4) produced no console errors.
-- Screenshots: [workspace](portal/assets/ui/workspace.png) · [selection](portal/assets/ui/selection.png) · [drawing preview](portal/assets/ui/drawing.png) · [dark mode](portal/assets/ui/dark.png) · [phone](portal/assets/ui/mobile.png).
+- Screenshots: [workspace](portal/assets/ui/workspace.png) · [selection](portal/assets/ui/selection.png) · [drawing preview](portal/assets/ui/drawing.png) · [dark mode](portal/assets/ui/dark.png) · [phone](portal/assets/ui/mobile.png). The portal GIF is re-recorded from the M26 interface (six captioned steps, 474 KB); the earlier six-stage gate run is preserved as [hermod-flow-m25.gif](portal/assets/hermod-flow-m25.gif).
 - Tests: Canvas 43, eight repositories total 411 (no backend or contract changes).
 
 **M25-H — End-to-end regression and release readiness (completed)**
@@ -90,7 +90,7 @@ Documentation is available in **English / 中文 / Français**; the portal, orga
 
 - Recorded a full six-stage run in a fresh `hermod` profile (DSH 0.2.2-rc.5 installed from npm, eight local tarballs via `install-beta`): proposal → sourcing → electrical → mechanical → cross-domain → debug, with real KiCad 10.0.8 and CadQuery 2.8.
 - The sourcing gate first blocked and raised two CCS decision nodes; answering them wrote `components` and `powerBudget` back into the contract. ERC/DRC, BRep geometry, cross-domain and firmware checks then all passed; the canvas ended at r19 `Proposed` with zero unresolved decisions and zero failed checks.
-- The run produced a 14-frame captioned GIF (`docs/portal/assets/hermod-flow.gif`, 1.1 MB) plus six key-frame PNGs, embedded in the trilingual portal and the Bundle READMEs.
+- The run produced a 14-frame captioned GIF plus six key-frame PNGs, embedded in the trilingual portal and the Bundle READMEs. The recording is preserved as `docs/portal/assets/hermod-flow-m25.gif` (1.1 MB) after the M26 interface tour replaced the portal hero.
 
 **M24-B — Cold-start example fixes (completed)**
 

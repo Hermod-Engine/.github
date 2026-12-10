@@ -1,6 +1,6 @@
 # ADR 0001: Shared canvas uses a SQLite server-side database
 
-[English](0001-shared-canvas-sqlite.md) · [中文](0001-shared-canvas-sqlite.zh.md) · [Français](0001-shared-canvas-sqlite.fr.md)
+[English](0001-shared-canvas-sqlite.md) · [中文](0001-shared-canvas-sqlite.zh.md) · [Français](0001-shared-canvas-sqlite.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
 > Pre-release: Hermod 0.1.0 is not yet published to npm; the beta installs from local tarballs.
 

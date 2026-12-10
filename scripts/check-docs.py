@@ -164,7 +164,7 @@ for repo in ['.github', *REPOS]:
     for path in (ROOT / repo).rglob('*'):
         if path.suffix not in ('.md', '.html'):
             continue
-        if any(part in ('node_modules', '.venv', 'dist', 'build', '__pycache__') for part in path.parts):
+        if any(part in ('node_modules', '.venv', 'dist', 'build', 'site', '__pycache__') for part in path.parts):
             continue
         checked += 1
         text = path.read_text(errors='replace')

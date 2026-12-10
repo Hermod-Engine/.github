@@ -2,7 +2,7 @@
 
 # Normes d'organisation Hermod
 
-[English](README.md) · [中文](README.zh.md) · [Français](README.fr.md)
+[English](README.md) · [中文](README.zh.md) · [Français](README.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
 > Préversion : Hermod 0.1.0 n'est pas encore publié sur npm ; la bêta s'installe à partir d'archives locales.
 
@@ -21,7 +21,7 @@ Ce dépôt conserve les normes d'ingénierie inter-dépôts, les modèles d'Issu
 ## Portail de bêta à démarrage à froid
 
 - [Page d'accueil de l'organisation](profile/README.fr.md) (profil GitHub Organization)
-- [Portail (MkDocs)](docs/index.fr.md) : GIF de démo en six étapes, boucle fermée, carte des dépôts, boîte à outils de démarrage à froid, état et limitations — publié sur <https://hermod-engine.github.io/.github/> une fois GitHub Pages activé
+- [Portail (MkDocs)](docs/index.fr.md) : visite de l'interface M26 et ancien enregistrement en six étapes, boucle fermée, carte des dépôts, boîte à outils de démarrage à froid, état et limitations — publié sur <https://hermod-engine.github.io/.github/>
 - [Guide d'installation locale](docs/onboarding-local.fr.md) : ancrages de version, tarballs, `install-beta`, doctor, projet d'exemple
 - [Liste de contrôle de démarrage à froid](docs/cold-start-checklist.fr.md) : validation point par point installation → canevas → portes de validation → plans → débogage → diagnostic
 - [État et limitations connues](docs/status.fr.md) : jalons, nombre de tests, validation DSH réelle et limites

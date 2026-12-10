@@ -2,7 +2,7 @@
 
 # Hermod 组织级规范
 
-[English](README.md) · [中文](README.zh.md) · [Français](README.fr.md)
+[English](README.md) · [中文](README.zh.md) · [Français](README.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
 > 预发布：Hermod 0.1.0 尚未发布到 npm；内测通过本地 tarball 安装。
 
@@ -21,12 +21,12 @@
 ## 冷启动内测门户
 
 - [组织主页](profile/README.zh.md)（GitHub Organization profile）（[English](profile/README.md) · [Français](profile/README.fr.md)）
-- [门户（MkDocs）](docs/index.zh.md)：六阶段演示 GIF、闭环、仓库地图、冷启动工具包、状态与限制（[English](docs/index.md) · [Français](docs/index.fr.md)）；启用 GitHub Pages 后发布在 <https://hermod-engine.github.io/.github/>
+- [门户（MkDocs）](docs/index.zh.md)：M26 界面导览 GIF 与旧六阶段录屏、闭环、仓库地图、冷启动工具包、状态与限制（[English](docs/index.md) · [Français](docs/index.fr.md)）；已发布在 <https://hermod-engine.github.io/.github/>
 - [本机安装指南](docs/onboarding-local.zh.md)：版本锚点、tarball、`install-beta`、doctor、示例工程（[English](docs/onboarding-local.md) · [Français](docs/onboarding-local.fr.md)）
 - [冷启动检查清单](docs/cold-start-checklist.zh.md)：逐项验收安装 → 画布 → 门禁 → 图纸 → 调试 → 诊断（[English](docs/cold-start-checklist.md) · [Français](docs/cold-start-checklist.fr.md)）
 - [状态与已知限制](docs/status.zh.md)：里程碑、测试数、真实 DSH 验证与边界（[English](docs/status.md) · [Français](docs/status.fr.md)）
 - [内测反馈模板](ISSUE_TEMPLATE/beta-feedback.yml)：要求 doctor JSON、诊断包与复现步骤
-- `.github/workflows/pages.yml`：在仓库启用 GitHub Pages 后，用 `mkdocs.yml` 构建并发布组织门户站点
+- `.github/workflows/pages.yml`：用 `mkdocs.yml` 构建并发布组织门户站点（<https://hermod-engine.github.io/.github/>）
 
 ## 仓库地图
 

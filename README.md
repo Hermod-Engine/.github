@@ -2,7 +2,7 @@
 
 # Hermod Organization Norms
 
-[English](README.md) · [中文](README.zh.md) · [Français](README.fr.md)
+[English](README.md) · [中文](README.zh.md) · [Français](README.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
 > Pre-release: Hermod 0.1.0 is not yet published to npm; the beta installs from local tarballs.
 
@@ -21,12 +21,12 @@ This repository holds cross-repository engineering norms, Issue/PR templates, CI
 ## Cold-start beta portal
 
 - [Organization home](profile/README.md) (GitHub Organization profile)
-- [Portal (MkDocs)](docs/index.md): six-stage demo GIF, closed loop, repository map, cold-start toolkit, status and limitations — published at <https://hermod-engine.github.io/.github/> once GitHub Pages is enabled
+- [Portal (MkDocs)](docs/index.md): M26 interface-tour GIF with the earlier six-stage recording, closed loop, repository map, cold-start toolkit, status and limitations — published at <https://hermod-engine.github.io/.github/>
 - [Local installation guide](docs/onboarding-local.md): version anchors, tarballs, `install-beta`, doctor, sample project
 - [Cold-start checklist](docs/cold-start-checklist.md): item-by-item acceptance of installation → canvas → gates → drawings → debugging → diagnostics
 - [Status and known limitations](docs/status.md): milestones, test counts, real DSH validation and boundaries
 - [Beta feedback template](ISSUE_TEMPLATE/beta-feedback.yml): requires doctor JSON, diagnostics bundle and reproduction steps
-- `.github/workflows/pages.yml`: after enabling GitHub Pages in the repository, builds the MkDocs site from `mkdocs.yml` and publishes it as the organization portal
+- `.github/workflows/pages.yml`: builds the MkDocs site from `mkdocs.yml` and publishes it as the organization portal at <https://hermod-engine.github.io/.github/>
 
 ## Repository map
 

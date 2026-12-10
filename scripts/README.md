@@ -56,7 +56,7 @@ The organization portal is a MkDocs Material site (`mkdocs.yml`). `mkdocs-static
 builds the English pages at the root and the Chinese/French pages under `/zh/` and
 `/fr/`; `hooks/i18n_links.py` rewrites cross-language links and inline media so the
 same Markdown files keep working on GitHub. `docs/portal/assets/` holds the logo,
-the six-stage demo GIF and key frames.
+the M26 interface-tour GIF, the preserved M25 six-stage recording, the current UI screenshots and the earlier key frames.
 
 ```bash
 # From .github (Python 3.12 recommended).

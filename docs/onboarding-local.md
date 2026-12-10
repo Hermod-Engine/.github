@@ -1,12 +1,12 @@
 # Hermod Local Beta Installation Guide
 
-[English](onboarding-local.md) · [中文](onboarding-local.zh.md) · [Français](onboarding-local.fr.md)
+[English](onboarding-local.md) · [中文](onboarding-local.zh.md) · [Français](onboarding-local.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
 > Pre-release: Hermod 0.1.0 is not yet published to npm; the beta installs from local tarballs.
 
 This guide is for the cold-start beta: **each tester uses their own DSH profile**, with same-version tarballs; data and logs are stored only on the local machine. Hermod never uploads canvases, debug records or metrics.
 
-Want to see the target state first? The [portal home](index.md) has a six-stage demo GIF recorded with real KiCad 10.0.8 and CadQuery 2.8.
+Want to see the target state first? The [portal home](index.md) has a current M26 interface-tour GIF plus a link to the earlier six-stage recording made with real KiCad 10.0.8 and CadQuery 2.8.
 
 ## 0. Version anchors
 

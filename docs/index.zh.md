@@ -1,4 +1,4 @@
-[English](index.md) · [中文](index.zh.md) · [Français](index.fr.md)
+[English](index.md) · [中文](index.zh.md) · [Français](index.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
 <p align="center">
   <img src="portal/assets/hermod.jpeg" alt="Hermod logo" width="96" height="96">
@@ -44,24 +44,15 @@
 
 [深色模式](portal/assets/ui/dark.png) · [390 px 手机布局](portal/assets/ui/mobile.png)
 
-## 演示：一条闭环，六道门禁（M25 录制）
+## 界面导览（M26）
 
 <figure class="hermod-demo" markdown>
-  <img src="portal/assets/hermod-flow.gif" alt="在本机 DSH 中录制的 Hermod 六阶段演示">
+  <img src="portal/assets/hermod-flow.gif" alt="Hermod M26 界面导览：工作区、选型、设计生成、图纸预览、搜索与深色模式">
 </figure>
 
-*该录屏早于 M26，展示的是上一版界面；上方截图对应当前 UI。*
+*六帧带说明的当前界面导览：工作区与下一动作 → 选型硬约束与候选 → 设计规格 → 图纸预览 → ⌘K 搜索 → 深色模式。展示交互，不是一次门禁运行。*
 
-*在本机 DSH 0.2.2-rc.5 + 真实 KiCad 10.0.8 / CadQuery 2.8 环境中录制：提案 → 选型 → 电子设计 → 机械设计 → 跨域校验 → 调试回流。*
-
-1. **提案** — 填写需求表单，生成确定性 17 卡 / 10 边的功能树。
-2. **选型** — 门禁阻断时生成 CCS 决策节点；解答后把 `components` 与 `powerBudget` 写回契约。
-3. **电子设计** — `thor_run_erc` 与 `thor_run_drc` 在示例 KiCad 工程上通过，证据卡展示执行器与库版本。
-4. **机械设计** — `magni_geometry_check` 通过 BRep 容纳检查，3D 抽屉渲染真实 STEP 网格。
-5. **跨域校验** — 接口方向/类型/电压/协议与功率预算检查通过；每次通过都会自动推进为 Proposed。
-6. **调试回流** — 固件清单与引脚检查通过；画布最终 0 未决决策、0 失败检查。
-
-关键帧：[需求表单](portal/assets/demo/01-requirement-form.png) · [决策节点](portal/assets/demo/03-sourcing-gate-blocked.png) · [原理图违规定位](portal/assets/demo/09-schematic-view.png) · [3D STEP 视图](portal/assets/demo/11-geometry-view.png) · [最终工作区](portal/assets/demo/07-gate-debug.png)。
+旧的六阶段门禁录屏仍保留为 [M25 录制](portal/assets/hermod-flow-m25.gif)。
 
 ## 一条闭环，六道门禁
 
