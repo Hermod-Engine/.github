@@ -86,11 +86,12 @@ Each tester uses a personal local profile; canvases, debug traces and metrics st
 
 **Verified**
 
-- Eight repositories, 372 deterministic tests green (macOS + Linux real-machine runs); `validate-bundle` passes.
+- Eight repositories, 382 deterministic tests green (macOS + Linux real-machine runs); `validate-bundle` passes.
 - Real KiCad 10.0.8 and CadQuery 2.8: ERC/DRC, BOM, netlist, STEP geometry, manufacturing package, DFM, drawings and firmware builds.
 - SQLite shared canvas with per-row CAS, cross-process sync and long-poll updates; JSON file backend remains the default.
 - M25-A compiles structured requirements into deterministic design specifications: blocks, selection types, power rails, interfaces, mechanical envelope, firmware target, artifact plan and explicit gaps.
 - M25-B materializes the spec into a real KiCad schematic through Thor, validates it with `kicad-cli sch erc`, and writes `schematicPath` back to the canvas; the product Inspector exposes the design-spec and generation flow.
+- M25-C materializes the same spec into a deterministic two-layer KiCad PCB with scaffold placement and simplified routing, validates it with `kicad-cli pcb drc`, and writes `boardPath` back; the Inspector generates PCBs and the workspace derives their readiness.
 
 **Known limitations**
 

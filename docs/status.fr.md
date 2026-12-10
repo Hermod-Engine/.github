@@ -10,6 +10,14 @@ La documentation est disponible en **anglais / chinois / français** ; le portai
 
 ## Jalons actuels
 
+**M25-C — Matérialisation du PCB (terminé)**
+
+- Thor ajoute `thor_generate_board` (`scripts/generate_board.py`) : il traduit le même vocabulaire de spécification en `.kicad_pcb` bicouche déterministe — placement sur une ligne, pastilles traversantes, pistes verticales F.Cu, bus B.Cu par réseau, vias et rectangle Edge.Cuts — puis exécute un `kicad-cli pcb drc` réel ; les violations de niveau error ou les éléments non connectés font échouer l'enveloppe, les avertissements restent des preuves, et KiCad absent renvoie `KICAD_MISSING`.
+- Heimdall ajoute `hermod_generate_board` et `design.generate` avec `artifact: "board"`. Il n'écrit `boardPath` et les métadonnées `contract.design.board` qu'après un DRC réussi, rouvre `Draft` via CAS et conserve des horodatages distincts pour le schéma et le PCB. Les échecs (`CANVAS_BOARD_GENERATION_FAILED`, spécification incomplète, Thor absent) laissent la révision intacte ; le workspace marque l'artefact PCB `ready` à partir de `design.board.drc.passed`.
+- L'Inspector produit du canevas ajoute « 生成 PCB » à côté de la génération de schéma, avec le chemin de la carte, l'outil, les comptes composants/réseaux et les avertissements DRC. Le placement et le routage sont un échafaudage déterministe, pas une disposition de production.
+- Tests : Heimdall 215, Thor 39, Canvas 43, total des huit dépôts 382.
+- Vérification en état installé : le même profil DSH a généré une carte de 13 456 B avec 7 composants / 5 réseaux / 27 pistes / 22 vias ; le DRC réel a rapporté 0 erreur / 0 non connecté / 7 avertissements de bibliothèque de empreintes, la révision est passée de 2→3 en `Draft`, et le workspace a affiché le schéma et le PCB comme ready.
+
 **M25-B — Matérialisation du schéma (terminé)**
 
 - Thor ajoute `thor_generate_schematic` (`scripts/generate_schematic.py`) : il traduit le vocabulaire pris en charge de la spécification (entrée d'alimentation, LDO 3,3 V facultatif, un MCU, capteurs/écran I2C, deux résistances de tirage, drapeau de masse) en un `.kicad_sch` à symboles intégrés et UUID déterministes, puis exécute un vrai `kicad-cli sch erc` ; les violations de niveau error font échouer l'enveloppe, les avertissements sont des preuves, et l'absence de KiCad renvoie `KICAD_MISSING`.
@@ -259,15 +267,15 @@ La documentation est disponible en **anglais / chinois / français** ; le portai
 
 | Dépôt | Commande | Tests | État |
 |---|---|---|---|
-| Heimdall | `pnpm test` | 208 | ✅ |
+| Heimdall | `pnpm test` | 215 | ✅ |
 | Canvas | `pnpm test` | 43 | ✅ |
-| Thor | `pnpm test` | 36 | ✅ |
+| Thor | `pnpm test` | 39 | ✅ |
 | Magni | `pnpm test` | 16 | ✅ |
 | Mimir | `pnpm test` | 22 | ✅ |
 | Kvasir | `pnpm test` | 12 | ✅ |
 | Brokkr | `pnpm test` | 15 | ✅ |
 | Bundle | `pnpm test` | 20 | ✅ |
-| **Total** | | **372** | ✅ |
+| **Total** | | **382** | ✅ |
 | Porte de publication du Bundle | `pnpm validate` | Contrôles structurels | ✅ |
 
 ## Capacités de démarrage à froid
@@ -327,7 +335,7 @@ La documentation est disponible en **anglais / chinois / français** ; le portai
 9. **Vérification de plateforme** : macOS et Linux (conteneur Ubuntu 24.04 arm64) ont tous deux terminé la régression complète avec de vrais KiCad 10.0.8 + CadQuery 2.8 ; Windows est intégré à la matrice CI à trois plateformes et à la localisation multiplateforme de la chaîne d'outils, mais n'a pas encore été régressé sur une vraie machine Windows.
 10. **Interaction du canevas** : le glisser-déposer utilise HTML5 dataTransfer ; les gestes tactiles et le glisser-déposer par coordonnées de pointeur ne sont pas encore pris en charge.
 11. **Limites de la vérification inter-domaines** : seuls les ports explicites et les instantanés de sélection sont utilisés, sans analyse du langage naturel ; les zones interdites des trous de montage/connecteurs mécaniques ne sont pas encore intégrées ; une carte n'a qu'une seule sélection principale, les tensions spécifiques des différents ports de sortie d'une même carte d'alimentation ne peuvent donc pas être déduites. Les broches firmware sont mises en correspondance exacte par numéro/nom de broche du symbole de schéma, sans table d'alias.
-12. **Le schéma généré est un échafaudage déterministe** : M25-B matérialise un schéma KiCad propre à l'ERC, mais pas encore conforme aux fiches techniques : les MPN et brochages concrets viennent toujours de la sélection, et les artefacts PCB/STEP/firmware ne sont pas encore générés depuis la spécification. La prochaine étape étend la génération au circuit imprimé, au boîtier et au firmware, puis réexécute les portes existantes.
+12. **Le schéma et le PCB générés sont des échafaudages déterministes** : M25-B/C matérialisent un schéma propre à l'ERC et une carte bicouche propre au DRC, mais pas encore conformes aux fiches techniques ni à la production : les MPN et brochages concrets viennent toujours de la sélection, le placement et le routage n'optimisent ni la surface, ni l'impédance, ni le thermique, et les artefacts STEP/firmware ne sont pas encore générés depuis la spécification. La prochaine étape étend la génération au boîtier et au firmware, puis réexécute les portes existantes.
 
 ## Prochaine étape (suggestions)
 

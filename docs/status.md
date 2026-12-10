@@ -10,6 +10,14 @@ Documentation is available in **English / 中文 / Français**; the portal, orga
 
 ## Current milestones
 
+**M25-C — PCB materialization (completed)**
+
+- Thor adds `thor_generate_board` (`scripts/generate_board.py`): it maps the same design-spec vocabulary into a deterministic two-layer `.kicad_pcb` with one-row placement, through-hole pads, F.Cu risers, per-net B.Cu buses, vias and an Edge.Cuts rectangle, then runs real `kicad-cli pcb drc`; error-level violations or unconnected items fail the envelope, warnings are evidence, and missing KiCad returns `KICAD_MISSING`.
+- Heimdall adds `hermod_generate_board` and `design.generate` with `artifact: "board"`. It writes `boardPath` plus `contract.design.board` metadata only after a passing DRC, uses CAS to reopen `Draft`, and keeps schematic and board timestamps separate. Failures (`CANVAS_BOARD_GENERATION_FAILED`, incomplete spec, missing Thor) leave the revision untouched; the workspace marks the PCB artifact `ready` from `design.board.drc.passed`.
+- The canvas product Inspector adds 「生成 PCB」 next to schematic generation, showing the board path, tool, component/net counts and DRC warnings. The layout and routing are a deterministic scaffold, not a production layout.
+- Tests: Heimdall 215, Thor 39, Canvas 43, eight repositories total 382.
+- Installed-state verification: the same DSH profile generated a 13,456 B board with 7 components / 5 nets / 27 tracks / 22 vias; real DRC reported 0 errors / 0 unconnected / 7 footprint-library warnings, revision moved 2→3 in `Draft`, and the workspace showed both schematic and PCB ready.
+
 **M25-B — Schematic materialization (completed)**
 
 - Thor adds `thor_generate_schematic` (`scripts/generate_schematic.py`): it maps the supported design-spec vocabulary (power input, optional 3.3 V LDO, one MCU, I2C sensors/display, two pull-ups, ground flag) into an embedded-symbol `.kicad_sch` with deterministic UUIDs, then runs real `kicad-cli sch erc`; error-level violations fail the envelope, warnings are evidence, and missing KiCad returns `KICAD_MISSING`.
@@ -259,15 +267,15 @@ Documentation is available in **English / 中文 / Français**; the portal, orga
 
 | Repository | Command | Tests | Status |
 |---|---|---|---|
-| Heimdall | `pnpm test` | 208 | ✅ |
+| Heimdall | `pnpm test` | 215 | ✅ |
 | Canvas | `pnpm test` | 43 | ✅ |
-| Thor | `pnpm test` | 36 | ✅ |
+| Thor | `pnpm test` | 39 | ✅ |
 | Magni | `pnpm test` | 16 | ✅ |
 | Mimir | `pnpm test` | 22 | ✅ |
 | Kvasir | `pnpm test` | 12 | ✅ |
 | Brokkr | `pnpm test` | 15 | ✅ |
 | Bundle | `pnpm test` | 20 | ✅ |
-| **Total** | | **372** | ✅ |
+| **Total** | | **382** | ✅ |
 | Bundle release gate | `pnpm validate` | Structural checks | ✅ |
 
 ## Cold-start capabilities
@@ -327,7 +335,7 @@ Documentation is available in **English / 中文 / Français**; the portal, orga
 9. **Platform verification**: macOS and Linux (Ubuntu 24.04 arm64 container) have both completed full regression with real KiCad 10.0.8 + CadQuery 2.8; Windows is wired into the CI three-platform matrix and cross-platform toolchain lookup, but has not yet been regressed on a real Windows machine.
 10. **Canvas interaction**: dragging uses HTML5 dataTransfer; touch gestures and pointer-coordinate dragging are not yet supported.
 11. **Cross-domain check boundaries**: only explicit ports and selection snapshots are used, with no natural-language parsing; mechanical mounting-hole/connector keep-out areas are not yet connected; a card has only one primary selection, so specific voltages for different output ports of the same power card cannot be inferred. Firmware pins are matched exactly by schematic symbol pin number/name, with no alias table.
-12. **Generated schematic is a deterministic scaffold**: M25-B materializes an ERC-clean KiCad schematic, but it is not datasheet-accurate: concrete MPNs and pin maps still come from component selection, and PCB/STEP/firmware artifacts are not yet generated from the spec. The next step is to extend generation to board, enclosure and firmware artifacts and re-run the existing gates.
+12. **Generated schematic and PCB are deterministic scaffolds**: M25-B/C materialize an ERC-clean schematic and a DRC-clean two-layer board, but they are not datasheet- or production-accurate: concrete MPNs and pin maps still come from component selection, the placement and routing do not optimize area/impedance/thermal behavior, and STEP/firmware artifacts are not yet generated from the spec. The next step is to extend generation to enclosure and firmware artifacts and re-run the existing gates.
 
 ## Next phase (suggested)
 

@@ -86,11 +86,12 @@ dsh --profile hermod
 
 **已验证**
 
-- 八个仓库 372 个确定性测试全绿（macOS 与 Linux 实机）；`validate-bundle` 通过。
+- 八个仓库 382 个确定性测试全绿（macOS 与 Linux 实机）；`validate-bundle` 通过。
 - 真实 KiCad 10.0.8 与 CadQuery 2.8：ERC/DRC、BOM、网表、STEP 几何、制造包、DFM、图纸与固件构建。
 - SQLite 共享画布支持按行 CAS、跨进程同步与长轮询更新；JSON 文件后端仍为默认。
 - M25-A 把结构化需求编译为确定性设计规格：功能块、选型类型、电源轨、接口、机械包络、固件目标、产物计划与显式缺口。
 - M25-B 经 Thor 把规格物化为真实 KiCad 原理图，用 `kicad-cli sch erc` 校验并把 `schematicPath` 写回画布；产品 Inspector 提供设计规格与生成流程。
+- M25-C 把同一规格物化为确定性双层 KiCad PCB（脚手架布局与简化布线），用 `kicad-cli pcb drc` 校验并写回 `boardPath`；Inspector 可生成 PCB，workspace 派生其就绪度。
 
 **已知限制**
 
