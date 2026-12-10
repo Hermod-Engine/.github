@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1080" viewBox="0 0 1600 1080" role="img">
+  <defs>
+    <marker id="arrow-gray" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#4B5563"/></marker>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#2F6DB5"/></marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#2E7D32"/></marker>
+    <marker id="arrow-purple" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#7E22CE"/></marker>
+    <marker id="arrow-orange" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#C2410C"/></marker>
+    <marker id="arrow-red" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#C62828"/></marker>
+    <marker id="arrow-amber" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#C77700"/></marker>
+    <marker id="arrow-teal" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#00695C"/></marker>
+    <marker id="arrow-neutral" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#6B7280"/></marker>
+  </defs>
+  <rect width="1600" height="1080" fill="#FFFFFF"/>
+  <text x="800.0" y="34.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="18" font-weight="700" font-style="normal" fill="#1F2937">Hermod：可验证的机械电子设计闭环</text>
+  <text x="800.0" y="58.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#5B6470">六个确定性门禁把提案推进为经过验证的电子、机械与固件设计，并留下本地可审计的证据。</text>
+  <rect x="50.0" y="86.0" width="1500.0" height="140.0" rx="12" fill="#FCFBF7" stroke="#D8D4C8" stroke-width="1.2" stroke-dasharray="6,4" opacity="1"/>
+  <text x="68.0" y="108.0" text-anchor="start" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.5" font-weight="700" font-style="normal" fill="#7A7164" letter-spacing="1.0">画布与决策</text>
+  <rect x="75.0" y="118.0" width="330.0" height="80.0" rx="9" fill="#E0F2F1" stroke="#00695C" stroke-width="1.5" opacity="1"/>
+  <text x="240.0" y="155.9" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#004D40">工程画布</text>
+  <text x="240.0" y="168.1" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#3D625E">图工作区 · 证据↔几何联动</text>
+  <rect x="430.0" y="118.0" width="330.0" height="80.0" rx="9" fill="#E0F2F1" stroke="#00695C" stroke-width="1.5" opacity="1"/>
+  <text x="595.0" y="155.9" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#004D40">CCS 决策节点</text>
+  <text x="595.0" y="168.1" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#3D625E">选项 · 推荐 · 自由输入</text>
+  <rect x="785.0" y="118.0" width="330.0" height="80.0" rx="9" fill="#E0F2F1" stroke="#00695C" stroke-width="1.5" opacity="1"/>
+  <text x="950.0" y="155.9" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#004D40">风险热点</text>
+  <text x="950.0" y="168.1" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#3D625E">Critical · Warning · Info</text>
+  <rect x="1140.0" y="118.0" width="385.0" height="80.0" rx="9" fill="#E0F2F1" stroke="#00695C" stroke-width="1.5" opacity="1"/>
+  <text x="1332.5" y="155.9" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#004D40">设计树与契约</text>
+  <text x="1332.5" y="168.1" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#3D625E">产品 → 域 → 功能卡 → 产物</text>
+  <line x1="800.0" y1="226.0" x2="800.0" y2="250.0" stroke="#00695C" stroke-width="1.6" marker-end="url(#arrow-teal)"/>
+  <rect x="761.3" y="231.0" width="77.4" height="15.0" rx="3" fill="#FFFFFF" stroke="none" stroke-width="0" opacity="0.92"/>
+  <text x="800.0" y="242.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="9.0" font-weight="normal" font-style="normal" fill="#00695C">决策持续塑造设计</text>
+  <rect x="50.0" y="252.0" width="1500.0" height="252.0" rx="12" fill="#FCFBF7" stroke="#D8D4C8" stroke-width="1.2" stroke-dasharray="6,4" opacity="1"/>
+  <text x="68.0" y="274.0" text-anchor="start" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.5" font-weight="700" font-style="normal" fill="#7A7164" letter-spacing="1.0">六阶段设计闭环</text>
+  <rect x="65.0" y="282.0" width="210.0" height="86.0" rx="9" fill="#E8F1FB" stroke="#2F6DB5" stroke-width="1.5" opacity="1"/>
+  <text x="170.0" y="316.8" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#163A63">提案</text>
+  <text x="170.0" y="329.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#3F5D7D">需求 · 用途</text>
+  <text x="170.0" y="341.2" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#3F5D7D">约束</text>
+  <rect x="317.0" y="282.0" width="210.0" height="86.0" rx="9" fill="#E8F1FB" stroke="#2F6DB5" stroke-width="1.5" opacity="1"/>
+  <text x="422.0" y="316.8" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#163A63">选型</text>
+  <text x="422.0" y="329.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#3F5D7D">候选 · 硬约束</text>
+  <text x="422.0" y="341.2" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#3F5D7D">BOM · 报价</text>
+  <rect x="569.0" y="282.0" width="210.0" height="86.0" rx="9" fill="#E8F1FB" stroke="#2F6DB5" stroke-width="1.5" opacity="1"/>
+  <text x="674.0" y="316.8" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#163A63">电子设计</text>
+  <text x="674.0" y="329.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#3F5D7D">原理图 · PCB</text>
+  <text x="674.0" y="341.2" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#3F5D7D">ERC / DRC</text>
+  <rect x="821.0" y="282.0" width="210.0" height="86.0" rx="9" fill="#E8F1FB" stroke="#2F6DB5" stroke-width="1.5" opacity="1"/>
+  <text x="926.0" y="316.8" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#163A63">机械设计</text>
+  <text x="926.0" y="329.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#3F5D7D">STEP · BRep</text>
+  <text x="926.0" y="341.2" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#3F5D7D">干涉 · FEA</text>
+  <rect x="1073.0" y="282.0" width="210.0" height="86.0" rx="9" fill="#E8F1FB" stroke="#2F6DB5" stroke-width="1.5" opacity="1"/>
+  <text x="1178.0" y="316.8" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#163A63">跨域校验</text>
+  <text x="1178.0" y="329.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#3F5D7D">端口 · 电压</text>
+  <text x="1178.0" y="341.2" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#3F5D7D">协议 · 功率预算</text>
+  <rect x="1325.0" y="282.0" width="210.0" height="86.0" rx="9" fill="#E8F1FB" stroke="#2F6DB5" stroke-width="1.5" opacity="1"/>
+  <text x="1430.0" y="316.8" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#163A63">调试回流</text>
+  <text x="1430.0" y="329.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#3F5D7D">症状 · 证据</text>
+  <text x="1430.0" y="341.2" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#3F5D7D">构建 · 升级</text>
+  <line x1="275.0" y1="325.0" x2="315.0" y2="325.0" stroke="#2F6DB5" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <line x1="527.0" y1="325.0" x2="567.0" y2="325.0" stroke="#2F6DB5" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <line x1="779.0" y1="325.0" x2="819.0" y2="325.0" stroke="#2F6DB5" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <line x1="1031.0" y1="325.0" x2="1071.0" y2="325.0" stroke="#2F6DB5" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <line x1="1283.0" y1="325.0" x2="1323.0" y2="325.0" stroke="#2F6DB5" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <rect x="75.0" y="384.0" width="190.0" height="40.0" rx="6" fill="#F5F6F7" stroke="#6B7280" stroke-width="1.2" opacity="1"/>
+  <text x="170.0" y="407.4" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="9.8" font-weight="600" font-style="normal" fill="#374151">契约</text>
+  <line x1="170.0" y1="424.0" x2="170.0" y2="446.0" stroke="#C77700" stroke-width="1.2" marker-end="url(#arrow-amber)"/>
+  <rect x="327.0" y="384.0" width="190.0" height="40.0" rx="6" fill="#F5F6F7" stroke="#6B7280" stroke-width="1.2" opacity="1"/>
+  <text x="422.0" y="407.4" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="9.8" font-weight="600" font-style="normal" fill="#374151">BOM + 报价</text>
+  <line x1="422.0" y1="424.0" x2="422.0" y2="446.0" stroke="#C77700" stroke-width="1.2" marker-end="url(#arrow-amber)"/>
+  <rect x="579.0" y="384.0" width="190.0" height="40.0" rx="6" fill="#F5F6F7" stroke="#6B7280" stroke-width="1.2" opacity="1"/>
+  <text x="674.0" y="407.4" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="9.8" font-weight="600" font-style="normal" fill="#374151">ERC/DRC + 网表</text>
+  <line x1="674.0" y1="424.0" x2="674.0" y2="446.0" stroke="#C77700" stroke-width="1.2" marker-end="url(#arrow-amber)"/>
+  <rect x="831.0" y="384.0" width="190.0" height="40.0" rx="6" fill="#F5F6F7" stroke="#6B7280" stroke-width="1.2" opacity="1"/>
+  <text x="926.0" y="407.4" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="9.8" font-weight="600" font-style="normal" fill="#374151">几何 + FEA</text>
+  <line x1="926.0" y1="424.0" x2="926.0" y2="446.0" stroke="#C77700" stroke-width="1.2" marker-end="url(#arrow-amber)"/>
+  <rect x="1083.0" y="384.0" width="190.0" height="40.0" rx="6" fill="#F5F6F7" stroke="#6B7280" stroke-width="1.2" opacity="1"/>
+  <text x="1178.0" y="407.4" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="9.8" font-weight="600" font-style="normal" fill="#374151">接口报告</text>
+  <line x1="1178.0" y1="424.0" x2="1178.0" y2="446.0" stroke="#C77700" stroke-width="1.2" marker-end="url(#arrow-amber)"/>
+  <rect x="1335.0" y="384.0" width="190.0" height="40.0" rx="6" fill="#F5F6F7" stroke="#6B7280" stroke-width="1.2" opacity="1"/>
+  <text x="1430.0" y="407.4" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="9.8" font-weight="600" font-style="normal" fill="#374151">固件 + 留痕</text>
+  <line x1="1430.0" y1="424.0" x2="1430.0" y2="446.0" stroke="#C77700" stroke-width="1.2" marker-end="url(#arrow-amber)"/>
+  <rect x="65.0" y="448.0" width="1470.0" height="38.0" rx="7" fill="#FFF3E2" stroke="#C77700" stroke-width="1.6" opacity="1"/>
+  <text x="800.0" y="472.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="700" font-style="normal" fill="#6B3B00">HEIMDALL 门禁 · 只有结构化证据才能 PASS</text>
+  <rect x="50.0" y="520.0" width="1500.0" height="162.0" rx="12" fill="#FCFBF7" stroke="#D8D4C8" stroke-width="1.2" stroke-dasharray="6,4" opacity="1"/>
+  <text x="68.0" y="542.0" text-anchor="start" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.5" font-weight="700" font-style="normal" fill="#7A7164" letter-spacing="1.0">编排与门禁</text>
+  <rect x="80.0" y="552.0" width="360.0" height="96.0" rx="9" fill="#FFF3E2" stroke="#C77700" stroke-width="1.5" opacity="1"/>
+  <text x="260.0" y="591.8" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#6B3B00">advance_stage()</text>
+  <text x="260.0" y="604.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#7A5420">契约检查 · 证据调用</text>
+  <text x="260.0" y="616.2" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#7A5420">revision CAS · 修改打回 Draft</text>
+  <rect x="520.0" y="552.0" width="300.0" height="96.0" rx="9" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.5" opacity="1"/>
+  <text x="670.0" y="591.8" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#1B5E20">PASS</text>
+  <text x="670.0" y="604.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#4A6B50">推进阶段</text>
+  <text x="670.0" y="616.2" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#4A6B50">持久化证据</text>
+  <rect x="880.0" y="552.0" width="300.0" height="96.0" rx="9" fill="#FDECEC" stroke="#C62828" stroke-width="1.5" opacity="1"/>
+  <text x="1030.0" y="591.8" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#7F1D1D">FAIL</text>
+  <text x="1030.0" y="604.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#8A4A4A">阻断 · Critical 热点</text>
+  <text x="1030.0" y="616.2" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#8A4A4A">返回错误</text>
+  <rect x="1240.0" y="552.0" width="300.0" height="96.0" rx="9" fill="#FFF8E1" stroke="#B26A00" stroke-width="1.5" opacity="1"/>
+  <text x="1390.0" y="591.8" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#6D4200">CLARIFY</text>
+  <text x="1390.0" y="604.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#7A5A2A">决策节点 · 2–4 个选项</text>
+  <text x="1390.0" y="616.2" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#7A5A2A">推荐 · 自由输入</text>
+  <line x1="440.0" y1="600.0" x2="518.0" y2="600.0" stroke="#C77700" stroke-width="1.6" marker-end="url(#arrow-amber)"/>
+  <path d="M 440.0 612.0 L 462.0 612.0 L 462.0 664.0 L 870.0 664.0 L 870.0 616.0 L 878.0 616.0" fill="none" stroke="#C77700" stroke-width="1.6" marker-end="url(#arrow-amber)"/>
+  <path d="M 440.0 588.0 L 452.0 588.0 L 452.0 532.0 L 1230.0 532.0 L 1230.0 600.0 L 1238.0 600.0" fill="none" stroke="#C77700" stroke-width="1.6" marker-end="url(#arrow-amber)"/>
+  <rect x="50.0" y="706.0" width="1500.0" height="150.0" rx="12" fill="#FCFBF7" stroke="#D8D4C8" stroke-width="1.2" stroke-dasharray="6,4" opacity="1"/>
+  <text x="68.0" y="728.0" text-anchor="start" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.5" font-weight="700" font-style="normal" fill="#7A7164" letter-spacing="1.0">执行器 · Python 重计算</text>
+  <rect x="80.0" y="734.0" width="420.0" height="96.0" rx="9" fill="#FDECE3" stroke="#C2410C" stroke-width="1.5" opacity="1"/>
+  <text x="290.0" y="773.8" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#7C2D12">Thor · 电子</text>
+  <text x="290.0" y="786.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#8A5A44">KiCad CLI · ERC/DRC · BOM · 网表</text>
+  <text x="290.0" y="798.2" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#8A5A44">STEP · 制造包 · DFM · DC</text>
+  <rect x="560.0" y="734.0" width="420.0" height="96.0" rx="9" fill="#FDECE3" stroke="#C2410C" stroke-width="1.5" opacity="1"/>
+  <text x="770.0" y="773.8" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#7C2D12">Magni · 机械</text>
+  <text x="770.0" y="786.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#8A5A44">CadQuery/OCP · BRep · AABB</text>
+  <text x="770.0" y="798.2" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#8A5A44">网格 · FEA · 热 · 工程图</text>
+  <rect x="1040.0" y="734.0" width="460.0" height="96.0" rx="9" fill="#FDECE3" stroke="#C2410C" stroke-width="1.5" opacity="1"/>
+  <text x="1270.0" y="773.8" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#7C2D12">Brokkr · 固件</text>
+  <text x="1270.0" y="786.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#8A5A44">PlatformIO 探针 · pio run</text>
+  <text x="1270.0" y="798.2" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#8A5A44">产物 · 错误行</text>
+  <line x1="220.0" y1="648.0" x2="220.0" y2="704.0" stroke="#C2410C" stroke-width="1.6" marker-end="url(#arrow-orange)"/>
+  <rect x="198.0" y="668.8" width="44.0" height="15.2" rx="3" fill="#FFFFFF" stroke="none" stroke-width="0" opacity="0.92"/>
+  <text x="220.0" y="680.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="9.2" font-weight="normal" font-style="normal" fill="#C2410C">检查请求</text>
+  <line x1="300.0" y1="704.0" x2="300.0" y2="648.0" stroke="#2E7D32" stroke-width="1.6" marker-end="url(#arrow-green)"/>
+  <rect x="274.6" y="678.8" width="50.8" height="15.2" rx="3" fill="#FFFFFF" stroke="none" stroke-width="0" opacity="0.92"/>
+  <text x="300.0" y="690.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="9.2" font-weight="normal" font-style="normal" fill="#2E7D32">JSON 证据</text>
+  <rect x="50.0" y="876.0" width="1500.0" height="148.0" rx="12" fill="#FCFBF7" stroke="#D8D4C8" stroke-width="1.2" stroke-dasharray="6,4" opacity="1"/>
+  <text x="68.0" y="898.0" text-anchor="start" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.5" font-weight="700" font-style="normal" fill="#7A7164" letter-spacing="1.0">知识飞轮 · 仅本地</text>
+  <rect x="80.0" y="906.0" width="440.0" height="90.0" rx="9" fill="#F3E8FA" stroke="#7E22CE" stroke-width="1.5" opacity="1"/>
+  <text x="300.0" y="942.8" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#4C1D95">Kvasir · 回流</text>
+  <text x="300.0" y="955.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#6B5A7A">事件 → 症状 → 根因</text>
+  <text x="300.0" y="967.2" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#6B5A7A">→ 对策（B 级）</text>
+  <rect x="560.0" y="906.0" width="440.0" height="90.0" rx="9" fill="#F3E8FA" stroke="#7E22CE" stroke-width="1.5" opacity="1"/>
+  <text x="780.0" y="942.8" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#4C1D95">Mimir · 知识</text>
+  <text x="780.0" y="955.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#6B5A7A">S/A 推荐 · B→P 阈值</text>
+  <text x="780.0" y="967.2" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#6B5A7A">人工审核 · 采纳度量</text>
+  <rect x="1040.0" y="906.0" width="460.0" height="90.0" rx="9" fill="#E7F5EC" stroke="#2E7D32" stroke-width="1.5" opacity="1"/>
+  <text x="1270.0" y="942.8" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#1B5E20">本地存储</text>
+  <text x="1270.0" y="955.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#4A6B50">$DSH_HOME · 画布 JSON/SQLite</text>
+  <text x="1270.0" y="967.2" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#4A6B50">留痕 JSONL · 指标</text>
+  <line x1="520.0" y1="951.0" x2="558.0" y2="951.0" stroke="#7E22CE" stroke-width="1.6" marker-end="url(#arrow-purple)"/>
+  <rect x="517.7" y="930.4" width="42.6" height="14.6" rx="3" fill="#FFFFFF" stroke="none" stroke-width="0" opacity="0.92"/>
+  <text x="539.0" y="941.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="8.6" font-weight="normal" font-style="normal" fill="#7E22CE">B 级留痕</text>
+  <line x1="430.0" y1="856.0" x2="430.0" y2="904.0" stroke="#7E22CE" stroke-width="1.6" marker-end="url(#arrow-purple)"/>
+  <rect x="404.6" y="873.2" width="50.8" height="14.8" rx="3" fill="#FFFFFF" stroke="none" stroke-width="0" opacity="0.92"/>
+  <text x="430.0" y="884.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="8.8" font-weight="normal" font-style="normal" fill="#7E22CE">执行器结果</text>
+  <path d="M 1000.0 906.0 L 1000.0 868.0 L 1576.0 868.0 L 1576.0 200.0" fill="none" stroke="#7E22CE" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-purple)"/>
+  <text x="1568.0" y="540.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="9.3" font-weight="normal" font-style="normal" fill="#7E22CE" transform="rotate(-90 1568.0 540.0)">S/A 推荐</text>
+  <path d="M 75.0 158.0 L 58.0 158.0 L 58.0 951.0 L 78.0 951.0" fill="none" stroke="#7E22CE" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-purple)"/>
+  <text x="48.0" y="560.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="9.3" font-weight="normal" font-style="normal" fill="#7E22CE" transform="rotate(-90 48.0 560.0)">画布事件</text>
+  <rect x="80.0" y="1039.0" width="16.0" height="12.0" rx="3" fill="#E8F1FB" stroke="#2F6DB5" stroke-width="1.2" opacity="1"/>
+  <text x="102.0" y="1049.0" text-anchor="start" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="9.8" font-weight="normal" font-style="normal" fill="#5B6470">阶段</text>
+  <rect x="146.6" y="1039.0" width="16.0" height="12.0" rx="3" fill="#FFF3E2" stroke="#C77700" stroke-width="1.2" opacity="1"/>
+  <text x="168.6" y="1049.0" text-anchor="start" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="9.8" font-weight="normal" font-style="normal" fill="#5B6470">门禁</text>
+  <rect x="213.2" y="1039.0" width="16.0" height="12.0" rx="3" fill="#FDECE3" stroke="#C2410C" stroke-width="1.2" opacity="1"/>
+  <text x="235.2" y="1049.0" text-anchor="start" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="9.8" font-weight="normal" font-style="normal" fill="#5B6470">执行器</text>
+  <rect x="289.2" y="1039.0" width="16.0" height="12.0" rx="3" fill="#F3E8FA" stroke="#7E22CE" stroke-width="1.2" opacity="1"/>
+  <text x="311.2" y="1049.0" text-anchor="start" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="9.8" font-weight="normal" font-style="normal" fill="#5B6470">知识</text>
+  <rect x="355.8" y="1039.0" width="16.0" height="12.0" rx="3" fill="#E7F5EC" stroke="#2E7D32" stroke-width="1.2" opacity="1"/>
+  <text x="377.8" y="1049.0" text-anchor="start" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="9.8" font-weight="normal" font-style="normal" fill="#5B6470">存储</text>
+  <rect x="422.4" y="1039.0" width="16.0" height="12.0" rx="3" fill="#E0F2F1" stroke="#00695C" stroke-width="1.2" opacity="1"/>
+  <text x="444.4" y="1049.0" text-anchor="start" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="9.8" font-weight="normal" font-style="normal" fill="#5B6470">界面</text>
+  <text x="800.0" y="1068.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" fill="#5B6470">默认不联网 · 确定性输出 · 缺失工具返回结构化错误，绝不伪造证据</text>
+</svg>

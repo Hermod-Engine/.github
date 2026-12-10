@@ -16,6 +16,16 @@
                          Mimir 知识飞轮 ◄── Kvasir 留痕
 ```
 
+## 架构总览
+
+[![Hermod 设计闭环](https://raw.githubusercontent.com/Hermod-Engine/.github/main/docs/diagrams/global-loop.zh.svg)](https://raw.githubusercontent.com/Hermod-Engine/.github/main/docs/diagrams/global-loop.zh.svg)
+
+*六个确定性门禁把提案推进为经过验证的电子、机械与固件设计，并留下本地可审计的证据。*
+
+[![Hermod 运行时架构](https://raw.githubusercontent.com/Hermod-Engine/.github/main/docs/diagrams/runtime-architecture.zh.svg)](https://raw.githubusercontent.com/Hermod-Engine/.github/main/docs/diagrams/runtime-architecture.zh.svg)
+
+*画布、Heimdall、Python 执行器与本地知识飞轮通过认证 JSON-RPC 连接。*
+
 ## 为什么是 Hermod
 
 - **门禁优先**：LLM 说“做完了”不算数；ERC、DRC、STEP 几何、FEA/热、BOM 完整性都由执行器返回结构化证据。

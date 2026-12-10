@@ -16,6 +16,16 @@ Proposal ──► Selection ──► Electrical design ──► Mechanical de
                                 Mimir knowledge flywheel ◄── Kvasir traces
 ```
 
+## Architecture at a glance
+
+[![Hermod closed loop](https://raw.githubusercontent.com/Hermod-Engine/.github/main/docs/diagrams/global-loop.en.svg)](https://raw.githubusercontent.com/Hermod-Engine/.github/main/docs/diagrams/global-loop.en.svg)
+
+*Six deterministic gates turn a proposal into tested electronics, mechanics and firmware, with local auditable evidence.*
+
+[![Hermod runtime architecture](https://raw.githubusercontent.com/Hermod-Engine/.github/main/docs/diagrams/runtime-architecture.en.svg)](https://raw.githubusercontent.com/Hermod-Engine/.github/main/docs/diagrams/runtime-architecture.en.svg)
+
+*Canvas, Heimdall, Python executors and the local knowledge flywheel — connected through authenticated JSON-RPC.*
+
 ## Why Hermod
 
 - **Gate-first**: An LLM saying "done" doesn't count; ERC, DRC, STEP geometry, FEA/thermal and BOM completeness all return structured evidence from the executors.

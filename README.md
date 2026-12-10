@@ -6,7 +6,17 @@
 
 > Pre-release: Hermod 0.1.0 is not yet published to npm; the beta installs from local tarballs.
 
-This repository holds cross-repository engineering norms, Issue/PR templates, CI templates and the cold-start beta portal.
+This repository holds cross-repository engineering norms, Issue/PR templates, CI templates, documentation tooling and the cold-start beta portal.
+
+## Architecture at a glance
+
+[![Hermod closed loop](docs/diagrams/global-loop.en.svg)](docs/diagrams/global-loop.en.svg)
+
+*Six deterministic gates turn a proposal into tested electronics, mechanics and firmware, with local auditable evidence.*
+
+[![Hermod runtime architecture](docs/diagrams/runtime-architecture.en.svg)](docs/diagrams/runtime-architecture.en.svg)
+
+*Canvas, Heimdall, Python executors and the local knowledge flywheel — connected through authenticated JSON-RPC.*
 
 ## Cold-start beta portal
 
@@ -97,6 +107,10 @@ Before the end of each milestone, synchronize:
 - the `README.md` of affected repositories;
 - contract descriptions in the workspace `CLAUDE.md` that are outdated or conflict with platform facts;
 - the downstream checklist for cross-repository contract changes (Thor/Magni/Mimir/Kvasir).
+
+Architecture SVGs are reproducible: `scripts/diagrams/generate.py` regenerates all 30
+diagrams, and `scripts/check-docs.py` validates the trilingual structure and relative
+links from the workspace root. See `scripts/README.md`.
 
 ## Gates and validation
 

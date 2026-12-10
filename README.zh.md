@@ -6,7 +6,17 @@
 
 > 预发布：Hermod 0.1.0 尚未发布到 npm；内测通过本地 tarball 安装。
 
-本仓库保存跨仓库的工程规范、Issue/PR 模板、CI 模板与冷启动内测门户。
+本仓库保存跨仓库的工程规范、Issue/PR 模板、CI 模板、文档工具与冷启动内测门户。
+
+## 架构总览
+
+[![Hermod 设计闭环](docs/diagrams/global-loop.zh.svg)](docs/diagrams/global-loop.zh.svg)
+
+*六个确定性门禁把提案推进为经过验证的电子、机械与固件设计，并留下本地可审计的证据。*
+
+[![Hermod 运行时架构](docs/diagrams/runtime-architecture.zh.svg)](docs/diagrams/runtime-architecture.zh.svg)
+
+*画布、Heimdall、Python 执行器与本地知识飞轮通过认证 JSON-RPC 连接。*
 
 ## 冷启动内测门户
 
@@ -97,6 +107,10 @@ Refs: Milestone 1
 - 受影响仓库的 `README.md`；
 - 工作区 `CLAUDE.md` 中过时或与平台事实冲突的契约描述；
 - 跨仓库契约变更的下游清单（Thor/Magni/Mimir/Kvasir）。
+
+架构图可复现：`scripts/diagrams/generate.py` 重新生成全部 30 张图，
+`scripts/check-docs.py` 在工作区根目录校验三语结构与相对链接。
+用法见 `scripts/README.md`。
 
 ## 门禁与验证
 

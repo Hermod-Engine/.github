@@ -4,9 +4,9 @@
 
 > 预发布：Hermod 0.1.0 尚未发布到 npm；内测通过本地 tarball 安装。
 
-更新于 **2026-12-09**。状态以确定性测试与真实 DSH 验证为准，不以 LLM 自述为准。
+更新于 **2026-12-10**。状态以确定性测试与真实 DSH 验证为准，不以 LLM 自述为准。
 
-文档提供 **English / 中文 / Français** 三语版本；门户、组织规范与各仓库 README 采用相同的拆分。
+文档提供 **English / 中文 / Français** 三语版本；门户、组织规范与各仓库 README 采用相同的拆分。各 README 内嵌 10 组详细架构图，每种语言一套 SVG。架构图由 `.github/scripts/diagrams/generate.py` 生成，`.github/scripts/check-docs.py` 校验三语拆分与相对链接。
 
 ## 当前里程碑
 

@@ -6,7 +6,17 @@
 
 > Préversion : Hermod 0.1.0 n'est pas encore publié sur npm ; la bêta s'installe à partir d'archives locales.
 
-Ce dépôt conserve les normes d'ingénierie inter-dépôts, les modèles d'Issue/PR, les modèles de CI et le portail de bêta à démarrage à froid.
+Ce dépôt conserve les normes d'ingénierie inter-dépôts, les modèles d'Issue/PR, les modèles de CI, l'outillage documentaire et le portail de bêta à démarrage à froid.
+
+## Architecture en un coup d’œil
+
+[![Boucle de conception Hermod](docs/diagrams/global-loop.fr.svg)](docs/diagrams/global-loop.fr.svg)
+
+*Six portes déterministes transforment une proposition en électronique, mécanique et micrologiciel testés, avec des preuves locales auditables.*
+
+[![Architecture d’exécution Hermod](docs/diagrams/runtime-architecture.fr.svg)](docs/diagrams/runtime-architecture.fr.svg)
+
+*Canevas, Heimdall, exécuteurs Python et volant de connaissances local, reliés par JSON-RPC authentifié.*
 
 ## Portail de bêta à démarrage à froid
 
@@ -97,6 +107,10 @@ Avant la fin de chaque jalon, synchroniser :
 - le `README.md` des dépôts concernés ;
 - les descriptions de contrat obsolètes ou en conflit avec les faits de la plateforme dans le `CLAUDE.md` de l'espace de travail ;
 - la liste descendante des changements de contrat inter-dépôts (Thor/Magni/Mimir/Kvasir).
+
+Les SVG d'architecture sont reproductibles : `scripts/diagrams/generate.py` régénère les
+30 diagrammes et `scripts/check-docs.py` valide la structure trilingue et les liens
+relatifs depuis la racine de l'espace de travail. Voir `scripts/README.md`.
 
 ## Portes de validation et vérification
 

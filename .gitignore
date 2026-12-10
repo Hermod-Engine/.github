@@ -1,1 +1,12 @@
+# Local toolchains and caches
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+
+# Editor and OS metadata
 .DS_Store
+.idea/
+
+# Packed artifacts
+*.tgz

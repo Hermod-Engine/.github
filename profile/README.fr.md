@@ -16,6 +16,16 @@ Proposition ──► Sélection ──► Conception électronique ──► Co
                                         Volant de connaissances Mimir ◄── Traces Kvasir
 ```
 
+## Architecture en un coup d’œil
+
+[![Boucle de conception Hermod](https://raw.githubusercontent.com/Hermod-Engine/.github/main/docs/diagrams/global-loop.fr.svg)](https://raw.githubusercontent.com/Hermod-Engine/.github/main/docs/diagrams/global-loop.fr.svg)
+
+*Six portes déterministes transforment une proposition en électronique, mécanique et micrologiciel testés, avec des preuves locales auditables.*
+
+[![Architecture d’exécution Hermod](https://raw.githubusercontent.com/Hermod-Engine/.github/main/docs/diagrams/runtime-architecture.fr.svg)](https://raw.githubusercontent.com/Hermod-Engine/.github/main/docs/diagrams/runtime-architecture.fr.svg)
+
+*Canevas, Heimdall, exécuteurs Python et volant de connaissances local, reliés par JSON-RPC authentifié.*
+
 ## Pourquoi Hermod
 
 - **Porte de validation d'abord** : un LLM qui dit « c'est fait » ne suffit pas ; ERC, DRC, géométrie STEP, FEA/thermique et complétude du BOM renvoient tous des preuves structurées fournies par les exécuteurs.

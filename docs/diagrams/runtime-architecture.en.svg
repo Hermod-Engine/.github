@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1080" viewBox="0 0 1600 1080" role="img">
+  <defs>
+    <marker id="arrow-gray" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#4B5563"/></marker>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#2F6DB5"/></marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#2E7D32"/></marker>
+    <marker id="arrow-purple" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#7E22CE"/></marker>
+    <marker id="arrow-orange" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#C2410C"/></marker>
+    <marker id="arrow-red" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#C62828"/></marker>
+    <marker id="arrow-amber" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#C77700"/></marker>
+    <marker id="arrow-teal" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#00695C"/></marker>
+    <marker id="arrow-neutral" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#6B7280"/></marker>
+  </defs>
+  <rect width="1600" height="1080" fill="#FFFFFF"/>
+  <text x="800.0" y="34.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="18" font-weight="700" font-style="normal" fill="#1F2937">Hermod runtime architecture</text>
+  <text x="800.0" y="58.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#5B6470">Cordis plugins on DSH, authenticated JSON-RPC, Python executors and local-only storage.</text>
+  <rect x="50.0" y="86.0" width="1500.0" height="150.0" rx="12" fill="#FCFBF7" stroke="#D8D4C8" stroke-width="1.2" stroke-dasharray="6,4" opacity="1"/>
+  <text x="68.0" y="108.0" text-anchor="start" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.5" font-weight="700" font-style="normal" fill="#7A7164" letter-spacing="1.0">CLIENT · DSH WEB UI</text>
+  <rect x="75.0" y="116.0" width="520.0" height="96.0" rx="9" fill="#E0F2F1" stroke="#00695C" stroke-width="1.5" opacity="1"/>
+  <text x="335.0" y="155.8" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#004D40">Canvas UI</text>
+  <text x="335.0" y="168.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#3D625E">GraphWorkspace · Inspector · Dock</text>
+  <text x="335.0" y="180.2" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#3D625E">drawing drawers · evidence linking</text>
+  <rect x="625.0" y="116.0" width="360.0" height="96.0" rx="9" fill="#E0F2F1" stroke="#00695C" stroke-width="1.5" opacity="1"/>
+  <text x="805.0" y="155.8" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#004D40">Revision session</text>
+  <text x="805.0" y="168.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#3D625E">Agent chat with pre-filled</text>
+  <text x="805.0" y="180.2" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#3D625E">revision requests</text>
+  <rect x="1015.0" y="116.0" width="510.0" height="96.0" rx="9" fill="#E0F2F1" stroke="#00695C" stroke-width="1.5" opacity="1"/>
+  <text x="1270.0" y="155.8" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#004D40">Realtime sync</text>
+  <text x="1270.0" y="168.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#3D625E">canvas.watch long poll</text>
+  <text x="1270.0" y="180.2" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#3D625E">local wake-up · 1 s external check</text>
+  <rect x="50.0" y="258.0" width="1500.0" height="76.0" rx="12" fill="#FCFBF7" stroke="#D8D4C8" stroke-width="1.2" stroke-dasharray="6,4" opacity="1"/>
+  <text x="68.0" y="280.0" text-anchor="start" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.5" font-weight="700" font-style="normal" fill="#7A7164" letter-spacing="1.0">TRANSPORT</text>
+  <rect x="250.0" y="272.0" width="1100.0" height="44.0" rx="8" fill="#EEF2F7" stroke="#64748B" stroke-width="1.4" opacity="1"/>
+  <text x="800.0" y="299.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="600" font-style="normal" fill="#334155">AUTHENTICATED JSON-RPC  /hermod/*  ·  connection.admit  ·  owner principal</text>
+  <line x1="760.0" y1="236.0" x2="760.0" y2="256.0" stroke="#4B5563" stroke-width="1.6" marker-end="url(#arrow-gray)"/>
+  <line x1="840.0" y1="256.0" x2="840.0" y2="236.0" stroke="#4B5563" stroke-width="1.6" marker-end="url(#arrow-gray)"/>
+  <rect x="754.5" y="239.4" width="90.9" height="14.6" rx="3" fill="#FFFFFF" stroke="none" stroke-width="0" opacity="0.92"/>
+  <text x="800.0" y="250.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="8.6" font-weight="normal" font-style="normal" fill="#4B5563">request / response</text>
+  <rect x="50.0" y="356.0" width="1500.0" height="300.0" rx="12" fill="#FCFBF7" stroke="#D8D4C8" stroke-width="1.2" stroke-dasharray="6,4" opacity="1"/>
+  <text x="68.0" y="378.0" text-anchor="start" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.5" font-weight="700" font-style="normal" fill="#7A7164" letter-spacing="1.0">HEIMDALL · ORCHESTRATION &amp; PERSISTENCE</text>
+  <rect x="80.0" y="386.0" width="680.0" height="110.0" rx="9" fill="#FFF3E2" stroke="#C77700" stroke-width="1.5" opacity="1"/>
+  <text x="420.0" y="432.8" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#6B3B00">Stage machine &amp; gates</text>
+  <text x="420.0" y="445.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#7A5420">advance_stage · evidence rules · CCS decisions</text>
+  <text x="420.0" y="457.2" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#7A5420">risk hotspots · Draft on change</text>
+  <rect x="800.0" y="386.0" width="720.0" height="110.0" rx="9" fill="#FFF3E2" stroke="#C77700" stroke-width="1.5" opacity="1"/>
+  <text x="1160.0" y="432.8" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#6B3B00">Workspace projection</text>
+  <text x="1160.0" y="445.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#7A5420">canvas.workspace · 4-layer graph</text>
+  <text x="1160.0" y="457.2" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#7A5420">nextActions · artifact status</text>
+  <rect x="80.0" y="516.0" width="680.0" height="110.0" rx="9" fill="#E7F5EC" stroke="#2E7D32" stroke-width="1.5" opacity="1"/>
+  <text x="420.0" y="562.8" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#1B5E20">CanvasStore</text>
+  <text x="420.0" y="575.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#4A6B50">revision CAS · file/SQLite backend</text>
+  <text x="420.0" y="587.2" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#4A6B50">syncFromPersistence · row-level CAS</text>
+  <rect x="800.0" y="516.0" width="720.0" height="110.0" rx="9" fill="#FFF3E2" stroke="#C77700" stroke-width="1.5" opacity="1"/>
+  <text x="1160.0" y="562.8" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#6B3B00">Diagnostics &amp; metrics</text>
+  <text x="1160.0" y="575.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#7A5420">local diagnostics bundle · JSONL metrics</text>
+  <text x="1160.0" y="587.2" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#7A5420">recommendation statistics</text>
+  <line x1="760.0" y1="334.0" x2="760.0" y2="354.0" stroke="#4B5563" stroke-width="1.6" marker-end="url(#arrow-gray)"/>
+  <line x1="840.0" y1="354.0" x2="840.0" y2="334.0" stroke="#4B5563" stroke-width="1.6" marker-end="url(#arrow-gray)"/>
+  <rect x="50.0" y="686.0" width="1500.0" height="150.0" rx="12" fill="#FCFBF7" stroke="#D8D4C8" stroke-width="1.2" stroke-dasharray="6,4" opacity="1"/>
+  <text x="68.0" y="708.0" text-anchor="start" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.5" font-weight="700" font-style="normal" fill="#7A7164" letter-spacing="1.0">SERVICES &amp; EXECUTORS · PYTHON SUBPROCESSES</text>
+  <rect x="80.0" y="714.0" width="420.0" height="96.0" rx="9" fill="#FDECE3" stroke="#C2410C" stroke-width="1.5" opacity="1"/>
+  <text x="290.0" y="753.8" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#7C2D12">Thor · hermodElectrical</text>
+  <text x="290.0" y="766.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#8A5A44">KiCad CLI: schematic/PCB, ERC/DRC</text>
+  <text x="290.0" y="778.2" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#8A5A44">BOM, netlist, STEP, DFM, DC</text>
+  <rect x="560.0" y="714.0" width="420.0" height="96.0" rx="9" fill="#FDECE3" stroke="#C2410C" stroke-width="1.5" opacity="1"/>
+  <text x="770.0" y="753.8" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#7C2D12">Magni · hermodMechanical</text>
+  <text x="770.0" y="766.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#8A5A44">CadQuery/OCP: BRep, AABB, mesh</text>
+  <text x="770.0" y="778.2" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#8A5A44">FEA, thermal, tolerance, drawings</text>
+  <rect x="1040.0" y="714.0" width="460.0" height="96.0" rx="9" fill="#FDECE3" stroke="#C2410C" stroke-width="1.5" opacity="1"/>
+  <text x="1270.0" y="753.8" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#7C2D12">Brokkr · hermodFirmware</text>
+  <text x="1270.0" y="766.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#8A5A44">PlatformIO probe and pio run</text>
+  <text x="1270.0" y="778.2" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#8A5A44">build artifacts and error lines</text>
+  <line x1="420.0" y1="656.0" x2="420.0" y2="712.0" stroke="#C2410C" stroke-width="1.6" marker-end="url(#arrow-orange)"/>
+  <rect x="391.7" y="673.0" width="56.6" height="15.0" rx="3" fill="#FFFFFF" stroke="none" stroke-width="0" opacity="0.92"/>
+  <text x="420.0" y="684.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="9.0" font-weight="normal" font-style="normal" fill="#C2410C">tool calls</text>
+  <line x1="470.0" y1="712.0" x2="470.0" y2="656.0" stroke="#2E7D32" stroke-width="1.6" marker-end="url(#arrow-green)"/>
+  <rect x="434.5" y="681.0" width="70.9" height="15.0" rx="3" fill="#FFFFFF" stroke="none" stroke-width="0" opacity="0.92"/>
+  <text x="470.0" y="692.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="9.0" font-weight="normal" font-style="normal" fill="#2E7D32">JSON evidence</text>
+  <rect x="50.0" y="866.0" width="1500.0" height="130.0" rx="12" fill="#FCFBF7" stroke="#D8D4C8" stroke-width="1.2" stroke-dasharray="6,4" opacity="1"/>
+  <text x="68.0" y="888.0" text-anchor="start" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.5" font-weight="700" font-style="normal" fill="#7A7164" letter-spacing="1.0">KNOWLEDGE &amp; LOCAL DATA</text>
+  <rect x="80.0" y="894.0" width="520.0" height="84.0" rx="9" fill="#F3E8FA" stroke="#7E22CE" stroke-width="1.5" opacity="1"/>
+  <text x="340.0" y="927.8" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#4C1D95">Mimir · hermodKnowledge</text>
+  <text x="340.0" y="940.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#6B5A7A">S/A recommendations · B→P promotion</text>
+  <text x="340.0" y="952.2" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#6B5A7A">candidate pool · simulated quotes</text>
+  <rect x="630.0" y="894.0" width="520.0" height="84.0" rx="9" fill="#F3E8FA" stroke="#7E22CE" stroke-width="1.5" opacity="1"/>
+  <text x="890.0" y="927.8" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#4C1D95">Kvasir · hermodReflux</text>
+  <text x="890.0" y="940.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#6B5A7A">canvas events · executor results</text>
+  <text x="890.0" y="952.2" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#6B5A7A">B-tier traces (local JSONL)</text>
+  <rect x="1180.0" y="894.0" width="320.0" height="84.0" rx="9" fill="#E7F5EC" stroke="#2E7D32" stroke-width="1.5" opacity="1"/>
+  <text x="1340.0" y="927.8" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#1B5E20">Local toolchain &amp; store</text>
+  <text x="1340.0" y="940.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#4A6B50">KiCad · CadQuery · PlatformIO</text>
+  <text x="1340.0" y="952.2" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#4A6B50">$DSH_HOME JSON/SQLite/JSONL</text>
+  <line x1="1120.0" y1="836.0" x2="1120.0" y2="892.0" stroke="#7E22CE" stroke-width="1.6" marker-end="url(#arrow-purple)"/>
+  <rect x="1080.6" y="859.2" width="78.8" height="14.8" rx="3" fill="#FFFFFF" stroke="none" stroke-width="0" opacity="0.92"/>
+  <text x="1120.0" y="870.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="8.8" font-weight="normal" font-style="normal" fill="#7E22CE">executor-result</text>
+  <path d="M 80.0 640.0 L 58.0 640.0 L 58.0 936.0 L 78.0 936.0" fill="none" stroke="#7E22CE" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-purple)"/>
+  <text x="48.0" y="790.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="9.0" font-weight="normal" font-style="normal" fill="#7E22CE" transform="rotate(-90 48.0 790.0)">queries / recommendations</text>
+  <path d="M 1520.0 640.0 L 1576.0 640.0 L 1576.0 986.0 L 900.0 986.0 L 900.0 980.0" fill="none" stroke="#7E22CE" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-purple)"/>
+  <text x="1568.0" y="800.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="9.0" font-weight="normal" font-style="normal" fill="#7E22CE" transform="rotate(90 1568.0 800.0)">events</text>
+  <text x="800.0" y="1036.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" fill="#5B6470">All heavy computation runs in Python scripts; every child process is owned by ctx.effect; data stays local unless explicitly uploaded.</text>
+</svg>

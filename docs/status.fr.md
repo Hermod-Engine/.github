@@ -4,9 +4,9 @@
 
 > Préversion : Hermod 0.1.0 n'est pas encore publié sur npm ; la bêta s'installe à partir d'archives locales.
 
-Mis à jour le **2026-12-09**. L'état s'appuie sur les tests déterministes et la vérification DSH réelle, non sur les déclarations du LLM.
+Mis à jour le **2026-12-10**. L'état s'appuie sur les tests déterministes et la vérification DSH réelle, non sur les déclarations du LLM.
 
-La documentation est disponible en **anglais / chinois / français** ; le portail, les normes d'organisation et le README de chaque dépôt suivent la même répartition.
+La documentation est disponible en **anglais / chinois / français** ; le portail, les normes d'organisation et le README de chaque dépôt suivent la même répartition. Dix schémas d'architecture détaillés sont intégrés aux README, avec un jeu SVG par langue. Ils sont générés par `.github/scripts/diagrams/generate.py`, et `.github/scripts/check-docs.py` valide la répartition trilingue et les liens relatifs.
 
 ## Jalons actuels
 
