@@ -81,7 +81,8 @@ In the source workspace, run:
 ```sh
 mkdir -p dist
 for repo in dsh-hermod-heimdall dsh-hermod-thor dsh-hermod-magni \
-            dsh-hermod-mimir dsh-hermod-kvasir dsh-hermod-canvas dsh-hermod; do
+            dsh-hermod-brokkr dsh-hermod-mimir dsh-hermod-kvasir \
+            dsh-hermod-canvas dsh-hermod; do
   (cd "$repo" && pnpm install && npm pack --pack-destination ../dist)
 done
 ```
