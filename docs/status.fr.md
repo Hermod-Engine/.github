@@ -10,6 +10,12 @@ La documentation est disponible en **anglais / chinois / français** ; le portai
 
 ## Jalons actuels
 
+**M29 — Automatisation de npm Trusted Publishing (terminée)**
+
+- Chacun des huit dépôts de paquets contient désormais `.github/workflows/release.yml` : déclenchement sur les tags `v*` (plus un essai `workflow_dispatch` avec `publish=false` par défaut), `permissions: id-token: write` sur `ubuntu-latest`, npm 11.7.0 épinglé, vérification que le tag correspond à `package.json`, exécution de typecheck/test/build (ou test/validate pour le Bundle), puis `npm publish --access public` sans `registry-url` ni jeton npm. La provenance est produite par l'échange OIDC de npm.
+- Les modèles d'organisation `dsh-plugin-release.yml` / `dsh-bundle-release.yml` reprennent ces workflows ; `scripts/check-release-workflows.mjs` vérifie les huit dépôts (`OK: 8 release workflows use tag-triggered npm Trusted Publishing`) ; le manuel trilingue (`docs/releasing.md`, `.zh.md`, `.fr.md`) documente l'enregistrement unique du Trusted Publisher npm (Hermod-Engine, dépôt, workflow `release.yml`, 2FA) et la procédure de tags dans l'ordre des dépendances.
+- Étape interactive restante : enregistrer le trusted publisher GitHub Actions sur npmjs pour chacun des huit paquets existants. Aucun `NPM_TOKEN` ni jeton bypass-2FA ne sera alors nécessaire.
+
 **M28 — Régression du profil installé depuis npm (terminée)**
 
 - Un profil neuf créé depuis le modèle `web` fourni a installé `dsh-hermod@0.1.0` publié via `dsh plugin add -w` (sans surcharge `file:`). L'installation a résolu les huit paquets depuis le registre public et ajouté `dsh-hermod` à la liste des bundles.

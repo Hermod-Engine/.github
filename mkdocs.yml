@@ -57,6 +57,7 @@ plugins:
             Cold-start checklist: 冷启动清单
             Status: 状态与边界
             ADR — shared canvas: ADR — 共享画布
+            Releasing: 发布
         - locale: fr
           name: Français
           build: true
@@ -66,6 +67,7 @@ plugins:
             Cold-start checklist: Liste de démarrage
             Status: État et limites
             ADR — shared canvas: ADR — canevas partagé
+            Releasing: Publication
 
 hooks:
   - hooks/i18n_links.py
@@ -76,6 +78,7 @@ nav:
   - Cold-start checklist: cold-start-checklist.md
   - Status: status.md
   - ADR — shared canvas: adr/0001-shared-canvas-sqlite.md
+  - Releasing: releasing.md
 
 markdown_extensions:
   - attr_list

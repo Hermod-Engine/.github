@@ -68,3 +68,21 @@ python3 -m venv .venv-docs
 `.github/workflows/pages.yml` builds the site and deploys it to GitHub Pages on
 every push to `docs/`, `mkdocs.yml`, `hooks/` or the workflow itself. Enable Pages
 in the repository settings with **GitHub Actions** as the source.
+
+## Check release workflows
+
+`check-release-workflows.mjs` verifies that all eight package repositories carry a
+tag-triggered npm Trusted Publishing workflow (`release.yml`) with `id-token: write`,
+a pinned npm >= 11.5.1, `--access public`, matching `repository.url`, and no npm
+token or `registry-url` configuration.
+
+```bash
+# From .github; the default root is the containing workspace.
+node scripts/check-release-workflows.mjs
+
+# Or point at another multi-repo checkout.
+node scripts/check-release-workflows.mjs --root /path/to/Hermod
+```
+
+See `docs/releasing.md` (and its `.zh.md` / `.fr.md` siblings) for the one-time
+npm Trusted Publisher setup and the tag-based release procedure.

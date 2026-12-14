@@ -1,0 +1,6 @@
+{
+  "name": "DSH Bundle Release",
+  "description": "Publish the Hermod Bundle to npm with Trusted Publishing on tag pushes.",
+  "iconName": "package",
+  "categories": ["Deployment", "JavaScript"]
+}

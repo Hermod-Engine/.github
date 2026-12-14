@@ -10,6 +10,12 @@
 
 ## 当前里程碑
 
+**M29 — npm Trusted Publishing 自动化（已完成）**
+
+- 八个包仓库均新增 `.github/workflows/release.yml`：`v*` tag 触发（另有 `workflow_dispatch` 试运行，`publish=false` 默认不发布），在 `ubuntu-latest` 使用 `permissions: id-token: write`，固定 npm 11.7.0，校验 tag 与 `package.json` 一致，运行 typecheck/test/build（Bundle 为 test/validate），最后执行 `npm publish --access public`；不设置 `registry-url` 或 npm token。provenance 由 npm 的 OIDC 交换自动生成。
+- 组织模板 `dsh-plugin-release.yml` / `dsh-bundle-release.yml` 与工作流保持一致；`scripts/check-release-workflows.mjs` 校验全部八个仓库（`OK: 8 release workflows use tag-triggered npm Trusted Publishing`）；三语发布手册 `docs/releasing.md`、`.zh.md`、`.fr.md` 记录一次性 npm Trusted Publisher 注册（Hermod-Engine、仓库、工作流 `release.yml`、2FA）与按依赖顺序推送 tag 的流程。
+- 剩余交互步骤：在 npmjs 上为八个已存在包分别注册 GitHub Actions trusted publisher。完成后不再需要 `NPM_TOKEN` 或 bypass-2FA token。
+
 **M28 — npm 安装态回归（已完成）**
 
 - 从内置 `web` 模板创建全新 profile，用 `dsh plugin add -w` 安装已发布的 `dsh-hermod@0.1.0`（无 `file:` 覆盖）；八个包全部从公共 registry 解析，并自动把 `dsh-hermod` 加入 bundle 列表。
