@@ -10,6 +10,13 @@ Documentation is available in **English / 中文 / Français**; the portal, orga
 
 ## Current milestones
 
+**M33 — Firmware templates, generated pin header and schematic pin contract (completed)**
+
+- Brokkr `brokkr_generate_firmware` now writes `include/hermod_board.h` (`HERMOD_TARGET`, `HERMOD_PIN_COUNT`, `HERMOD_HAS_I2C`, `HERMOD_PINS` table) and target-specific template entries: native prints the pin map and three ticks, ESP-IDF `app_main` uses FreeRTOS delays, Arduino prints over Serial and initializes `Wire` when any pin declares an `i2c.*` function. Details add `template`, `header`, `mcuRef` and `features{i2c}`; the project is five files.
+- Heimdall design spec carries a scaffold firmware pin contract (`mcuRef: "U2"`; pin 1 logic rail `+3V3`/`VIN` `power.vdd`, pin 2 `GND`, pins 3/4 `SDA`/`SCL` when I2C/sensor/display exists). `generateFirmware` forwards `mcuRef`/`pins` only when `schematicPath` is present so pin checks run against the real schematic netlist; `contract.design.firmware` records `mcuRef`, `template` and `header`. Thor `thor_export_schematic` normalizes KiCad root-sheet `/` prefixes (`/GND` → `GND`) in net and pin names so schematic labels and firmware pin contracts align.
+- Canvas design spec shows `固件 native · c · 4 引脚 · U2`; firmware result shows `模板 / 头文件 native-main · include/hermod_board.h` and `引脚校验 U2: 4/4 匹配`. Tests: Thor 42, Brokkr 18, Heimdall 245, Canvas 44, eight repositories total 422.
+- Installed-state verification: a native + I2C requirement generated a schematic and firmware project (5 files, 2,086 B); `firmware.check` matched 4/4 U2 pins, real `firmware.build` produced `.pio/build/native/program` 33,496 B in 497 ms, and running it printed target/pin mappings/ticks 0–2; Playwright UI showed the spec firmware fact, template header and pin check with 0 console errors.
+
 **M32 — Connectivity-aware PCB layout, decoupling and routing metrics (completed)**
 
 - The Thor schematic/board circuit model adds decoupling capacitors: `C1` (100 nF on the logic rail) and, with a regulator, `C2` (1 uF on the input rail), both with an embedded `hermod:C` symbol and a GND connection; real ERC stays clean.

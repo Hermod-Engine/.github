@@ -10,6 +10,13 @@ La documentation est disponible en **anglais / chinois / français** ; le portai
 
 ## Jalons actuels
 
+**M33 — Modèles de micrologiciel, en-tête de broches généré et contrat de broches du schéma (terminée)**
+
+- Brokkr `brokkr_generate_firmware` écrit désormais `include/hermod_board.h` (`HERMOD_TARGET`, `HERMOD_PIN_COUNT`, `HERMOD_HAS_I2C`, table `HERMOD_PINS`) et des entrées modèles par cible : native imprime la table des broches et trois ticks, ESP-IDF `app_main` utilise des délais FreeRTOS, Arduino écrit sur Serial et initialise `Wire` lorsqu'une broche déclare une fonction `i2c.*`. `details` ajoute `template`, `header`, `mcuRef` et `features{i2c}` ; le projet compte cinq fichiers.
+- La spécification de Heimdall porte un contrat de broches de micrologiciel d'échafaudage (`mcuRef: "U2"` ; broche 1 rail logique `+3V3`/`VIN` `power.vdd`, broche 2 `GND`, broches 3/4 `SDA`/`SCL` si I2C/capteur/écran présent). `generateFirmware` ne transmet `mcuRef`/`pins` à Brokkr que lorsque `schematicPath` est présent, afin que la vérification des broches s'exécute contre le netlist réel du schéma ; `contract.design.firmware` enregistre `mcuRef`, `template` et `header`. `thor_export_schematic` de Thor normalise les préfixes `/` des étiquettes locales de la feuille racine (`/GND` → `GND`) pour aligner les étiquettes du schéma et les contrats de broches du micrologiciel.
+- Le canevas affiche dans la spécification `固件 native · c · 4 引脚 · U2` ; le résultat du micrologiciel affiche `模板 / 头文件 native-main · include/hermod_board.h` et `引脚校验 U2: 4/4 匹配`. Tests : Thor 42, Brokkr 18, Heimdall 245, Canvas 44, total des huit dépôts 422.
+- Vérification en état installé : une exigence native + I2C a généré un schéma et un projet de micrologiciel (5 fichiers, 2 086 B) ; `firmware.check` a apparié 4/4 broches U2, `firmware.build` réel a produit `.pio/build/native/program` 33 496 B en 497 ms, et son exécution a imprimé la cible, les correspondances de broches et les ticks 0–2 ; l'interface Playwright a affiché le fait micrologiciel de la spécification, l'en-tête du modèle et la vérification des broches sans erreur console.
+
 **M32 — Placement PCB conscient de la connectivité, découplage et métriques de routage (terminée)**
 
 - Le modèle de circuit schéma/carte de Thor ajoute des condensateurs de découplage : `C1` (100 nF sur le rail logique) et, avec un régulateur, `C2` (1 uF sur le rail d’entrée), tous deux avec un symbole `hermod:C` intégré et une connexion à GND ; l’ERC réel reste propre.

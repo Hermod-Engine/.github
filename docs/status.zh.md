@@ -10,6 +10,13 @@
 
 ## 当前里程碑
 
+**M33 — 固件模板、生成引脚头文件与原理图引脚契约（已完成）**
+
+- Brokkr `brokkr_generate_firmware` 现写出 `include/hermod_board.h`（`HERMOD_TARGET`、`HERMOD_PIN_COUNT`、`HERMOD_HAS_I2C` 与 `HERMOD_PINS` 表）及按目标生成的模板入口：native 打印引脚表与 3 个 tick，ESP-IDF `app_main` 使用 FreeRTOS 延时，Arduino 通过 Serial 输出并在引脚声明任意 `i2c.*` 功能时初始化 `Wire`。`details` 新增 `template`、`header`、`mcuRef` 与 `features{i2c}`；工程共 5 个文件。
+- Heimdall 设计规格携带脚手架固件引脚契约（`mcuRef: "U2"`；引脚 1 逻辑轨 `+3V3`/`VIN` `power.vdd`、引脚 2 `GND`、存在 I2C/传感器/显示时引脚 3/4 `SDA`/`SCL`）。`generateFirmware` 仅在契约有 `schematicPath` 时向 Brokkr 传递 `mcuRef`/`pins`，使引脚校验针对真实原理图网表运行；`contract.design.firmware` 记录 `mcuRef`、`template` 与 `header`。Thor `thor_export_schematic` 将 KiCad 根页 `/` 前缀归一化（`/GND` → `GND`），使原理图标签与固件引脚契约一致。
+- 画布设计规格显示「固件 native · c · 4 引脚 · U2」；固件结果显示「模板 / 头文件 native-main · include/hermod_board.h」与「引脚校验 U2: 4/4 匹配」。测试：Thor 42、Brokkr 18、Heimdall 245、Canvas 44，八仓库合计 422。
+- 安装态验证：native + I2C 需求生成原理图与固件工程（5 个文件、2,086 B）；`firmware.check` 匹配 4/4 个 U2 引脚，真实 `firmware.build` 在 497 ms 内产出 `.pio/build/native/program` 33,496 B，运行后打印目标/引脚映射/tick 0–2；Playwright UI 展示规格固件字段、模板头文件与引脚校验，无控制台错误。
+
 **M32 — 连接感知 PCB 布局、去耦电容与布线指标（已完成）**
 
 - Thor 原理图/板电路模型新增去耦电容：`C1`（100 nF，逻辑轨）与存在稳压器时的 `C2`（1 uF，输入轨），均使用内嵌 `hermod:C` 符号并接地；真实 ERC 保持通过。
