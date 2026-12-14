@@ -10,11 +10,17 @@ La documentation est disponible en **anglais / chinois / français** ; le portai
 
 ## Jalons actuels
 
+**M30 — Diffusion en temps réel par Server-Sent Events (terminée)**
+
+- Heimdall ajoute des abonnements persistants (`CanvasService.subscribe`) et un point de terminaison SSE authentifié `GET /hermod/events?canvasId=<id>&since=<revision>` sur la route `/hermod` existante : les événements `revision` portent la même charge utile que `canvas.watch`, les flux inactifs reçoivent un commentaire `: ping` toutes les 15 secondes, et la déconnexion du client ou le déchargement du plugin ferment le flux et libèrent l'abonnement. `canvas.watch` reste disponible comme point de terminaison de compatibilité.
+- Le client canevas consomme le flux SSE via le streaming `fetch`, adopte les révisions poussées via `canvas.get`, et retombe sur le long polling `canvas.watch` lorsque le point de terminaison répond 404/405/415/501 (Heimdall plus ancien). Tests : Heimdall 243 (abonnement + route SSE/auth/heartbeat/watch hérité), Canvas 44 (sync SSE + repli long polling), total des huit dépôts 418.
+- Vérification DSH réelle : la page a ouvert un seul `GET /hermod/events` (`text/event-stream`) avec 0 appel `canvas.watch` ; une autre session a révisé r19→r20 via le pont authentifié et la page s'est actualisée et a affiché « 检测到其他会话更新，已同步到 r20。 » en 29 ms, sans erreur console.
+
 **M29 — Automatisation de npm Trusted Publishing (terminée)**
 
 - Chacun des huit dépôts de paquets contient désormais `.github/workflows/release.yml` : déclenchement sur les tags `v*` (plus un essai `workflow_dispatch` avec `publish=false` par défaut), `permissions: id-token: write` sur `ubuntu-latest`, npm 11.7.0 épinglé, vérification que le tag correspond à `package.json`, exécution de typecheck/test/build (ou test/validate pour le Bundle), puis `npm publish --access public` sans `registry-url` ni jeton npm. La provenance est produite par l'échange OIDC de npm.
 - Les modèles d'organisation `dsh-plugin-release.yml` / `dsh-bundle-release.yml` reprennent ces workflows ; `scripts/check-release-workflows.mjs` vérifie les huit dépôts (`OK: 8 release workflows use tag-triggered npm Trusted Publishing`) ; le manuel trilingue (`docs/releasing.md`, `.zh.md`, `.fr.md`) documente l'enregistrement unique du Trusted Publisher npm (Hermod-Engine, dépôt, workflow `release.yml`, 2FA) et la procédure de tags dans l'ordre des dépendances.
-- Étape interactive restante : enregistrer le trusted publisher GitHub Actions sur npmjs pour chacun des huit paquets existants. Aucun `NPM_TOKEN` ni jeton bypass-2FA ne sera alors nécessaire.
+- Vérifié le 2026-12-14 : les huit trusted publishers sont enregistrés. L'essai `workflow_dispatch` (`publish=false`) a réussi sur `dsh-hermod-thor`, et `publish=true` sur les huit dépôts a exécuté typecheck/test/build puis obtenu l'autorisation via l'échange OIDC, en s'arrêtant uniquement sur le conflit attendu `You cannot publish over the previously published versions: 0.1.0`. Le prochain tag `v<version>` publie donc sans jeton npm ni jeton bypass-2FA.
 
 **M28 — Régression du profil installé depuis npm (terminée)**
 
@@ -127,7 +133,7 @@ La documentation est disponible en **anglais / chinois / français** ; le portai
 - Heimdall ajoute une interrogation longue en lecture seule `canvas.watch({canvasId, since, timeoutMs?})` : les écritures locales réveillent immédiatement les attentes via `#emit` ; les révisions externes sont détectées par le serveur toutes les 1 seconde via `syncFromPersistence` ; un changement de révision renvoie `{changed:true, revision, state, stage, updatedAt}`, un dépassement de délai renvoie `changed:false`. Aucune révision n'est écrite, aucun événement n'est émis ; au déchargement du plugin, `dispose()` efface les minuteries et réveille les attentes.
 - Le client du canevas remplace l'interrogation toutes les 5 secondes par `canvas.watch` : après réception d'un changement, il récupère `canvas.get`, rafraîchit l'espace de travail et la liste des canevas ; après une déconnexion, il réessaie au bout de 2 secondes, et le démontage annule la requête.
 - Vérification en état installé : le navigateur restait sur r6, une autre session a exécuté `revise` vers r7, la page s'est mise à jour en 111 ms et a affiché « Synchronisé vers r7 », sans erreur console.
-- Limite : l'interrogation longue repose encore sur des requêtes HTTP, pas sur WebSocket/SSE ; les changements multi-processus sur un seul serveur dépendent d'une détection par interrogation toutes les 1 seconde, et pourront ensuite évoluer vers un abonnement aux jeux de changements. Tests : Heimdall 191, total des huit dépôts 351.
+- Limite : l'interrogation longue repose sur des requêtes HTTP et non sur WebSocket ; M30 ajoute un flux SSE authentifié que l'interface canevas privilégie tout en conservant ce point de terminaison comme repli ; les changements multi-processus sur un seul serveur dépendent toujours d'une détection à 1 seconde. Tests : Heimdall 191, total des huit dépôts 351.
 
 **M23-D — CAS par ligne et coordination des écritures multi-processus (terminé)**
 
@@ -405,7 +411,7 @@ La documentation est disponible en **anglais / chinois / français** ; le portai
 
 ## Prochaine étape (suggestions)
 
-1. De vrais abonnements aux jeux de changements (WebSocket/SSE) remplaçant l'interrogation longue ; les jetons/permissions des membres attendent la capacité multi-principal de DSH.
+1. Édition hors ligne au-dessus de la diffusion SSE M30 (transport WebSocket si des flux bidirectionnels deviennent nécessaires) ; les jetons/permissions des membres attendent la capacité multi-principal de DSH.
 2. M19-B2 : devis et synchronisation de stock LCSC/Mouser en temps réel (nécessite des identifiants et une stratégie d'invalidation du cache ; l'adaptateur simulé M19-B1 a fixé l'interface).
 3. M19-G : adaptateur de fabricant de cartes réel (identifiants, autorisation d'envoi, reçus de commande réels) et davantage de règles de process (coupons d'essai d'impédance, V-cut de panélisation) ; l'interface `BoardHouseAdapter` de M19-E reste inchangée.
 4. M19-J : régression d'installation sur machine Windows réelle (vrais KiCad/CadQuery) ; publication et signature du registre.

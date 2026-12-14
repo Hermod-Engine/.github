@@ -10,11 +10,17 @@
 
 ## 当前里程碑
 
+**M30 — SSE 实时变更推送（已完成）**
+
+- Heimdall 新增持久订阅（`CanvasService.subscribe`）与需认证的 `GET /hermod/events?canvasId=<id>&since=<revision>` SSE 端点（复用现有 `/hermod` 路由）：`revision` 事件载荷与 `canvas.watch` 一致，空闲流每 15 秒发送 `: ping` 注释，客户端断开或插件卸载会关闭流并释放订阅；`canvas.watch` 保留为兼容端点。
+- 画布客户端通过 `fetch` 流读取 SSE，经 `canvas.get` 采纳推送的 revision；当流端点返回 404/405/415/501（旧版 Heimdall）时回退到 `canvas.watch` 长轮询。测试：Heimdall 243（订阅 + SSE 路由/认证/心跳/兼容 watch）、Canvas 44（SSE 同步 + 长轮询回退），八仓库合计 418。
+- 真实 DSH 验证：页面只建立 1 条 `GET /hermod/events`（`text/event-stream`），`canvas.watch` 调用 0 次；另一会话经认证桥把 r19 修订到 r20，页面在 29 ms 内刷新并显示「检测到其他会话更新，已同步到 r20。」，无控制台错误。
+
 **M29 — npm Trusted Publishing 自动化（已完成）**
 
 - 八个包仓库均新增 `.github/workflows/release.yml`：`v*` tag 触发（另有 `workflow_dispatch` 试运行，`publish=false` 默认不发布），在 `ubuntu-latest` 使用 `permissions: id-token: write`，固定 npm 11.7.0，校验 tag 与 `package.json` 一致，运行 typecheck/test/build（Bundle 为 test/validate），最后执行 `npm publish --access public`；不设置 `registry-url` 或 npm token。provenance 由 npm 的 OIDC 交换自动生成。
 - 组织模板 `dsh-plugin-release.yml` / `dsh-bundle-release.yml` 与工作流保持一致；`scripts/check-release-workflows.mjs` 校验全部八个仓库（`OK: 8 release workflows use tag-triggered npm Trusted Publishing`）；三语发布手册 `docs/releasing.md`、`.zh.md`、`.fr.md` 记录一次性 npm Trusted Publisher 注册（Hermod-Engine、仓库、工作流 `release.yml`、2FA）与按依赖顺序推送 tag 的流程。
-- 剩余交互步骤：在 npmjs 上为八个已存在包分别注册 GitHub Actions trusted publisher。完成后不再需要 `NPM_TOKEN` 或 bypass-2FA token。
+- 2026-12-14 已验证：八个 Trusted Publisher 均已注册。`dsh-hermod-thor` 的 `workflow_dispatch` 试运行（`publish=false`）通过；八个仓库的 `publish=true` 均完成 typecheck/test/build 并通过 OIDC 交换获得授权，仅在预期的 `You cannot publish over the previously published versions: 0.1.0` 版本冲突处停止。之后推送 `v<version>` tag 即可发布，无需任何 npm token 或 bypass-2FA token。
 
 **M28 — npm 安装态回归（已完成）**
 
@@ -127,7 +133,7 @@
 - Heimdall 新增只读长轮询 `canvas.watch({canvasId, since, timeoutMs?})`：本地写入通过 `#emit` 立即唤醒等待者；外部 revision 由服务端每 1 秒 `syncFromPersistence` 检测；revision 变化返回 `{changed:true, revision, state, stage, updatedAt}`，超时返回 `changed:false`。不写 revision、不发事件；插件卸载 `dispose()` 清理计时器并唤醒等待者。
 - 画布客户端用 `canvas.watch` 替换 5 秒轮询：收到变更后拉取 `canvas.get`、刷新 workspace 与画布列表；断线 2 秒重试，卸载中止请求。
 - 安装态验证：浏览器停留 r6，另一会话 `revise` 到 r7，111 ms 内页面更新并提示「已同步到 r7」，无控制台错误。
-- 边界：长轮询仍基于 HTTP 请求，非 WebSocket/SSE；单服务器多进程变更依赖 1 秒轮询检测，可后续升级为变更集订阅。测试：Heimdall 191，八仓库合计 351。
+- 边界：长轮询基于 HTTP 请求而非 WebSocket；M30 新增需认证的 SSE 流，画布界面优先使用，同时保留该端点作回退；单服务器多进程变更仍依赖 1 秒检测。测试：Heimdall 191，八仓库合计 351。
 
 **M23-D — 按行 CAS 与多进程写协调（已完成）**
 
@@ -405,7 +411,7 @@
 
 ## 下一阶段（建议）
 
-1. 真正的变更集订阅（WebSocket/SSE）替代长轮询；成员 token/权限待 DSH 多 principal 能力。
+1. 在 M30 SSE 推送之上支持离线编辑（如需双向流再引入 WebSocket 传输）；成员 token/权限待 DSH 多 principal 能力。
 2. M19-B2：立创/Mouser 实时报价与库存同步（需凭证与缓存失效策略；M19-B1 的模拟适配器已固定接口）。
 3. M19-G：真实板厂适配器（凭证、上传授权、真实订单回执）与更多工艺规则（阻抗测试条、拼板 V-cut）；M19-E 的 `BoardHouseAdapter` 接口保持不变。
 4. M19-J：Windows 实机安装回归（真实 KiCad/CadQuery）；注册表发布与签名。

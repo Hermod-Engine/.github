@@ -55,4 +55,4 @@ Workflow filename 必须包含 `.yml` 且与 `.github/workflows/` 下的文件�
 - Trusted Publishing 仅支持 GitHub 托管 runner 与公开源仓库；每个 `package.json` 的 `repository.url` 必须与运行工作流的 GitHub 仓库一致。
 - 工作流保留 `permissions: id-token: write`，固定 npm ≥ 11.5.1（当前 11.7.0），且不设置 `registry-url` 或任何 npm token；`setup-node` 写入的空 `_authToken` 会掩盖 OIDC 交换。
 - 已发布版本不可覆盖；发布有误时发布新的补丁版本，必要时执行 `npm deprecate <package>@<version>`。
-- 当前状态：八个仓库均已包含 `release.yml`，组织模板也已更新；剩余步骤是在 npmjs 上为每个包注册 Trusted Publisher（需要交互式 2FA）。
+- 当前状态（2026-12-14）：八个仓库均已包含 `release.yml`，组织模板也已更新；八个包的 Trusted Publisher 均已在 npmjs 注册。验证：`dsh-hermod-thor` 的 `publish=false` 试运行通过；八个仓库的 `publish=true` 均完成测试与构建并通过 OIDC 交换，仅因 0.1.0 已发布而停在预期的版本冲突。仓库与组织密钥中均不保存任何 npm token。
