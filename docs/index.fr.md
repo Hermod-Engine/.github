@@ -6,127 +6,120 @@
 
 # Hermod
 
-**Transformer la conception mécatronique en une boucle fermée vérifiable.**
+**Concevez électronique, mécanique et micrologiciel ensemble — avec des preuves à chaque étape.**
 
-De la proposition et la sélection de composants à la conception électronique et mécanique, puis à la validation inter-domaines et au reflux de débogage — chaque étape est gardée par des portes déterministes. Un LLM qui affirme « c'est fait » ne compte pas : ERC, DRC, la géométrie STEP, le manifeste firmware et le brochage doivent tous fournir des preuves structurées.
+Hermod est un copilote de conception mécatronique pour DeepSeek Harness (DSH). Décrivez un besoin produit, générez de vrais schémas, cartes PCB, STEP, boîtiers et projets de micrologiciel, puis vérifiez-les avec de vrais outils EDA, CAO et de compilation avant que quoi que ce soit ne quitte votre machine. Qu'un modèle dise « c'est terminé » ne suffit jamais : chaque point de contrôle renvoie des preuves structurées et inspectables.
 
-[Guide d'installation locale](onboarding-local.fr.md){ .md-button .md-button--primary }
+[Installer localement](onboarding-local.fr.md){ .md-button .md-button--primary }
 [Liste de démarrage](cold-start-checklist.fr.md){ .md-button }
 [État et limites](status.fr.md){ .md-button }
 
 <div class="hermod-chips">
 <span>DSH <strong>0.2.2-rc.5</strong></span>
-<span>Node <strong>≥ 24,9</strong></span>
+<span>Node <strong>≥ 24.9</strong></span>
 <span>KiCad <strong>10.0.8</strong></span>
 <span>CadQuery <strong>2.8</strong></span>
-<span>Données <strong>locales uniquement</strong></span>
-<span>Pré-version <strong>0.1.0</strong></span>
+<span>Données <strong>locales</strong></span>
+<span>Préversion <strong>0.1.0</strong></span>
 </div>
 
-## Interface actuelle (M26)
+## Ce que vous pouvez faire
+
+- **Partir d'une exigence, pas d'un fichier vide.** Décrivez le produit en langage naturel. Hermod le compile en spécification structurée : rails d'alimentation, blocs fonctionnels, interfaces, enveloppe mécanique, cible micrologiciel et lacunes explicites.
+- **Générer de vrais artefacts.** À partir de la même spécification, Hermod produit un schéma KiCad et une carte PCB bicouche propre au DRC dimensionnée pour le boîtier, exporte la carte en STEP, construit un boîtier ouvert assorti avec ouvertures de connecteurs, et génère un projet PlatformIO dont le contrat de broches est vérifié face au schéma.
+- **Vérifier avec de vrais outils.** ERC/DRC KiCad, contenance et interférences B-rep CadQuery, estimation FEA linéaire et thermique, manifestes et brochages du micrologiciel, compilations PlatformIO — chaque contrôle renvoie des preuves structurées et des codes d'erreur clairs.
+- **Décider sur le canevas.** Une information manquante ou contradictoire devient une carte de décision : preuves, options structurées, impact aval, recommandation issue des connaissances et saisie libre. Rien d'important n'est deviné en silence.
+- **Voir les liens entre les éléments.** Un espace de travail unique réunit produit, domaines, cartes de fonction et artefacts. Cliquez sur une violation ERC/DRC, une zone d'interférence ou un problème de fabrication pour la localiser dans le schéma ou la géométrie 3D.
+- **Garder vos données en local.** Canevas, traces, métriques et diagnostics restent sur votre machine. Devis fournisseurs et commandes d'usine sont clairement des simulations ; rien n'est téléversé et aucune commande réelle n'est passée.
+
+## Visite guidée
 
 <figure class="hermod-demo" markdown>
-  <a href="portal/assets/ui/workspace.png"><img src="portal/assets/ui/workspace.png" alt="Espace de travail Hermod M26 : en-tête de marque, lentille numérotée, graphe d'ingénierie, navigateur et Inspector"></a>
+  <a href="portal/assets/ui/workspace.png"><img src="portal/assets/ui/workspace.png" alt="Espace de travail Hermod : en-tête, lentille en six étapes, graphe d'ingénierie, navigateur et inspecteur"></a>
 </figure>
 
-*L'espace de travail « instrument de précision » M26 : la marque GitHub ancre l'en-tête, la lentille en six étapes est numérotée, et chaque carte, artefact, décision et risque partage un même graphe.*
+*Un seul espace pour tout le produit : la lentille en six étapes, le graphe d'ingénierie, les actions suivantes et l'inspecteur partagent la même sélection.*
 
 <div class="hermod-shots" markdown>
 <figure markdown>
   <a href="portal/assets/ui/selection.png"><img src="portal/assets/ui/selection.png" alt="Contraintes de sélection et tiroir de candidats"></a>
-  <figcaption>Contraintes de sélection et tiroir de candidats</figcaption>
+  <figcaption>Contraintes de sélection et candidats</figcaption>
 </figure>
 <figure markdown>
-  <a href="portal/assets/ui/drawing.png"><img src="portal/assets/ui/drawing.png" alt="Génération de plan et aperçu du schéma"></a>
-  <figcaption>Génération de plan et aperçu du schéma</figcaption>
+  <a href="portal/assets/ui/drawing.png"><img src="portal/assets/ui/drawing.png" alt="Génération de plans et aperçu du schéma"></a>
+  <figcaption>Génération de plans et aperçu du schéma</figcaption>
 </figure>
 </div>
 
-[Thème sombre](portal/assets/ui/dark.png) · [Mise en page téléphone 390 px](portal/assets/ui/mobile.png)
-
-## Visite de l'interface (M26)
+[Mode sombre](portal/assets/ui/dark.png) · [Mise en page 390 px](portal/assets/ui/mobile.png)
 
 <figure class="hermod-demo" markdown>
-  <img src="portal/assets/hermod-flow.gif" alt="Visite de l'interface Hermod M26 : espace de travail, sélection, génération de design, aperçu de plan, recherche et thème sombre">
+  <img src="portal/assets/hermod-flow.gif" alt="Visite de l'interface Hermod : espace de travail, sélection, génération de conception, aperçu de plan, recherche et mode sombre">
 </figure>
 
-*Une visite capturée en six étapes de l'interface actuelle : espace de travail et actions suivantes → contraintes et candidats de sélection → spécification de design → aperçu de plan → recherche ⌘K → thème sombre. Elle montre l'interaction, pas une exécution de portes.*
+*Visite en six étapes : actions suivantes, contraintes de sélection, spécification de conception, aperçu de plan, recherche ⌘K et mode sombre. L'enregistrement antérieur des six portes reste disponible comme [parcours en six étapes](portal/assets/hermod-flow-m25.gif).*
 
-L'ancien enregistrement des six portes reste disponible comme [enregistrement M25](portal/assets/hermod-flow-m25.gif).
+## Un espace de travail, six points de contrôle
 
-## Une boucle fermée, six portes
-
-| Étape | Porte | Preuves exigées |
+| Point de contrôle | Ce que vous faites | Ce que Hermod vérifie |
 | --- | --- | --- |
-| 01 Proposition | Porte de proposition | `title`, `useCase`, `constraints` ; arbre fonctionnel déterministe |
-| 02 Sélection | Sélection / BOM | `components`, `powerBudget`, éligibilité aux contraintes, sélection principale verrouillée |
-| 03 Électronique | Thor ERC / DRC | rapports ERC et DRC, BOM, netlist, package de fabrication, pré-contrôle DFM |
-| 04 Mécanique | Géométrie Magni | confinement BRep, interférences, tolérance, confiance FEA / thermique |
-| 05 Inter-domaines | Interface / puissance | cohérence direction, type, tension, protocole et budget de puissance |
-| 06 Débogage | Brokkr / Kvasir | manifeste et brochage firmware, preuves de build, traces de niveau B |
+| 01 Proposition | Décrire l'exigence et les contraintes ; revoir l'arbre fonctionnel suggéré | Champs obligatoires, arbre structuré, décisions ouvertes |
+| 02 Sélection | Choisir les composants, poser des contraintes, verrouiller le composant principal, ajouter des alternatives et devis | Éligibilité, verrous, complétude de la BOM, risque d'approvisionnement simulé |
+| 03 Électronique | Générer ou ouvrir le schéma et la carte ; revoir les preuves ERC/DRC | ERC/DRC KiCad réels, cohérence BOM et netlist |
+| 04 Mécanique | Vérifier l'assemblage STEP face au boîtier et aux tolérances | Contenance et interférences B-rep, chaîne de tolérances, estimations FEA/thermiques |
+| 05 Inter-domaines | Relier alimentation et interfaces entre cartes | Direction/type de port, tension, protocole et budget de puissance |
+| 06 Débogage | Consigner les symptômes, confirmer par des mesures, accepter les améliorations | Manifeste et brochage du micrologiciel, compilation PlatformIO réelle, traces de retour |
 
-Le canevas est l'unique source de vérité. Chaque écriture porte un CAS de révision ; toute modification renvoie le canevas en `Draft` et relance la porte. Une information manquante ne provoque jamais un échec brutal : Heimdall crée un nœud de décision CCS avec preuves, options, impact aval et une recommandation Mimir optionnelle.
+Le canevas est la source de vérité unique. Chaque modification incrémente la révision ; modifier une proposition acceptée ou rejetée la remet en `Draft` pour que décisions et conception restent alignées. Une information manquante ne bloque pas brutalement : elle devient une carte de décision à renseigner.
+
+## Générer une conception de départ complète
+
+Avec une exigence du type « station de mesure de température, USB 5 V, I2C, boîtier 120 × 80 × 30 mm », l'onglet de conception peut vous mener d'une page blanche à un ensemble vérifié :
+
+1. **Schéma** — entrée d'alimentation, LDO 3,3 V facultatif, MCU, capteurs/écran I2C, résistances de tirage et condensateurs de découplage, dans un fichier KiCad à symboles intégrés validé par un ERC réel.
+2. **PCB** — placement tenant compte de l'enveloppe (connecteur ancré au bord, découplage près du MCU/régulateur, voies de bus triées par fanout) avec DRC réel, métriques HPWL et longueur de pistes.
+3. **STEP et 3D** — carte exportée en STEP depuis KiCad et rendue en maillage triangulaire réel ; basculez entre assemblage 3D et vue de dessus PCB, localisez interférences et positions DRC.
+4. **Boîtier** — coque ouverte générée autour de la carte, avec parois, fond, supports et ouvertures de connecteurs positionnées depuis les descripteurs enregistrés.
+5. **Micrologiciel** — projet PlatformIO avec `include/hermod_board.h`, modèles native / ESP-IDF / Arduino par cible et contrat de broches vérifié contre le schéma ; les projets native se compilent et s'exécutent localement.
 
 ## Démarrage rapide
 
 ```sh
-# 1. Pré-contrôle de la machine (Node, DSH, KiCad, CadQuery, PlatformIO, stockage)
-node node_modules/dsh-hermod/scripts/doctor.mjs
+# 1. Vérifier la machine (Node, DSH, KiCad, CadQuery, PlatformIO, stockage)
+node scripts/doctor.mjs
 
-# 2. Générer le projet d'exemple
-node node_modules/dsh-hermod/scripts/sample.mjs
+# 2. Créer l'exemple Hello Hermod
+node scripts/sample.mjs --to ~/hermod-sample
 
-# 3. Lancer le profil beta
+# 3. Lancer le profil Hermod et ouvrir le canevas depuis la barre latérale
 dsh --profile hermod
 ```
 
-Chaque testeur utilise un profil local personnel ; canevas, traces de débogage et métriques restent sur la machine et ne sont jamais téléversés. Voir le [guide d'installation locale](onboarding-local.fr.md) pour les versions de référence et la [liste de démarrage](cold-start-checklist.fr.md) pour le premier parcours.
+Hermod fonctionne comme un profil local personnel. Voir le [guide d'installation locale](onboarding-local.fr.md) pour les options npm et archives, les versions de référence et les notes par plateforme, ainsi que la [liste de démarrage](cold-start-checklist.fr.md) pour un premier parcours guidé.
 
-## Carte des dépôts de l'organisation
+## Dépôts
 
 | Dépôt | Rôle |
 | --- | --- |
-| [dsh-hermod](https://github.com/Hermod-Engine/dsh-hermod) | Entrée Bundle : `cordis.patch.yml`, scripts doctor / sample / install-beta / acceptance |
-| [dsh-hermod-heimdall](https://github.com/Hermod-Engine/dsh-hermod-heimdall) | Machine à états, portes de contrat, décisions CCS, service canevas et persistance |
-| [dsh-hermod-thor](https://github.com/Hermod-Engine/dsh-hermod-thor) | Schéma / PCB KiCad, ERC / DRC, BOM, netlist, STEP et plans |
-| [dsh-hermod-magni](https://github.com/Hermod-Engine/dsh-hermod-magni) | Géométrie CadQuery / OCP, interférences, maillages, FEA / thermique et plans |
-| [dsh-hermod-brokkr](https://github.com/Hermod-Engine/dsh-hermod-brokkr) | Sonde PlatformIO, preuves de build `pio run` et artefacts firmware |
-| [dsh-hermod-mimir](https://github.com/Hermod-Engine/dsh-hermod-mimir) | Recommandations S/A, vivier de candidats, portes B → P → A, recherche structurée |
-| [dsh-hermod-kvasir](https://github.com/Hermod-Engine/dsh-hermod-kvasir) | Compresse les événements de débogage en traces de niveau B ; lecture seule, jamais utilisées pour les recommandations |
-| [dsh-hermod-canvas](https://github.com/Hermod-Engine/dsh-hermod-canvas) | Canevas de graphe d'ingénierie, liaison preuves ↔ géométrie, sélection, BOM, workflows de plans |
-| [.github](https://github.com/Hermod-Engine/.github) | Normes d'organisation, modèles CI, ce portail, guides beta et modèle de retour |
+| [dsh-hermod](https://github.com/Hermod-Engine/dsh-hermod) | Installation en un paquet : canevas, orchestration, exécuteurs et base de connaissances ; outils doctor, sample, install et acceptation |
+| [dsh-hermod-canvas](https://github.com/Hermod-Engine/dsh-hermod-canvas) | Espace de conception web DSH : graphe d'ingénierie, inspecteur, vues schéma/3D/PCB, décisions, BOM, fabrication et débogage |
+| [dsh-hermod-heimdall](https://github.com/Hermod-Engine/dsh-hermod-heimdall) | Orchestration : machine à états, preuves de portes, cartes de décision, stockage sûr en révision, génération de conception et RPC |
+| [dsh-hermod-thor](https://github.com/Hermod-Engine/dsh-hermod-thor) | Chaîne électrique KiCad : ERC/DRC, génération schéma/PCB, BOM, netlist, STEP, plans, paquet de fabrication, DFM et analyse DC |
+| [dsh-hermod-magni](https://github.com/Hermod-Engine/dsh-hermod-magni) | Chaîne mécanique CadQuery : contrôles B-rep, génération de boîtier, maillages, plans, tolérances, FEA et thermique |
+| [dsh-hermod-brokkr](https://github.com/Hermod-Engine/dsh-hermod-brokkr) | Chaîne micrologiciel PlatformIO : génération de projet, modèles/en-tête, sondage et vraies compilations `pio run` |
+| [dsh-hermod-mimir](https://github.com/Hermod-Engine/dsh-hermod-mimir) | Bassin local de composants, recommandations, recherche de traces, revue de promotion et métriques d'adoption |
+| [dsh-hermod-kvasir](https://github.com/Hermod-Engine/dsh-hermod-kvasir) | Consigne décisions, sessions de débogage et échecs d'exécuteurs en traces locales pour revue et promotion |
+| [.github](https://github.com/Hermod-Engine/.github) | Portail documentaire, guides d'installation, notes de version et normes d'organisation |
 
-## État et limites
+## Données et confidentialité
 
-**Vérifié**
+- Canevas, traces, métriques et paquets de diagnostic restent dans votre répertoire DSH local.
+- Devis fournisseurs, devis de fabrication et commandes d'usine sont des simulations locales déterministes.
+- Les diagnostics sont assemblés localement et ne sont jamais téléversés automatiquement.
+- Les canevas partagés peuvent utiliser une base SQLite locale avec édition concurrente sûre en révision.
 
-- Huit dépôts, 411 tests déterministes au vert (exécutions réelles macOS et Linux) ; `validate-bundle` passe.
-- KiCad 10.0.8 et CadQuery 2.8 réels : ERC/DRC, BOM, netlist, géométrie STEP, package de fabrication, DFM, plans et builds firmware.
-- Canevas partagé SQLite avec CAS par ligne, synchronisation inter-processus et diffusion SSE des changements (repli long polling) ; le backend JSON reste le défaut.
-- M25-A compile des exigences structurées en spécifications déterministes : blocs, types de sélection, rails d'alimentation, interfaces, enveloppe mécanique, cible firmware, plan d'artefacts et lacunes explicites.
-- M25-B matérialise la spécification en schéma KiCad réel via Thor, le valide avec `kicad-cli sch erc` et réécrit `schematicPath` dans le canevas ; l'Inspector produit expose le flux spécification → génération.
-- M25-C matérialise la même spécification en PCB KiCad bicouche déterministe (placement échafaudage et routage simplifié), le valide avec `kicad-cli pcb drc` et réécrit `boardPath` ; l'Inspector génère les PCB et le workspace dérive leur préparation.
-- M25-D exporte cette carte en STEP via Thor, écrit un `stepPath` absolu, marque l'artefact STEP ready et laisse la porte mécanique existante le consommer via `magni_geometry_check` ; l'Inspector génère le STEP et affiche son chemin et son nombre d'octets.
-- M25-E fait respecter au PCB généré l'enveloppe mécanique de la spécification : grille déterministe, 4 mm de dégagement, centrage à l'origine, placement/lignes/colonnes enregistrés dans `design.board`, et `CANVAS_BOARD_ENVELOPE_TOO_SMALL` au lieu d'une carte qui ne rentre pas.
-- M25-F génère un vrai boîtier ouvert autour du STEP de carte avec CadQuery, dans l'enveloppe requise (parois 2 mm, fond et quatre supports), écrit la cavité dans `contract.enclosure` pour la porte mécanique existante, et renvoie `CANVAS_ENCLOSURE_ENVELOPE_TOO_SMALL` si la coque ne tient pas.
-- M25-G génère un projet PlatformIO déterministe depuis la spécification, valide son manifeste, réécrit `firmwarePath`/`firmwareBuild` dans le canevas et laisse la porte Brokkr produire le micrologiciel réel ; les spécifications native se construisent hors ligne (program de 33 432 B vérifié).
-- M25-H ferme la boucle sur un canevas installé : exigence → schéma → PCB → STEP → boîtier → micrologiciel, les six portes passant avec ERC/DRC réels, contenance BRep et build PlatformIO, plus une vérification de publication propre (411 tests, `validate-bundle`, `doctor`, huit `npm pack --dry-run`).
-- M26 refond toute l'interface du canevas autour de la marque GitHub et d'un système d'instrument de précision : jetons partagés clair/sombre, lentille numérotée en six étapes, bandeau de télémétrie, nœuds en cartouche, recherche et tiroirs de métriques compacts, avec des mises en page vérifiées en 1440 / 900 / 390 px.
+## État et retour
 
-**Limites connues**
+Hermod est en préversion. Le code actuel passe une régression locale complète avant publication : 423 contrôles automatisés, exécutions réelles KiCad/CadQuery/PlatformIO et un parcours de bout en bout dans un profil neuf qui génère tous les artefacts et franchit les six points de contrôle. Voir [État et limites](status.fr.md) pour ce qui est vérifié et ce qui n'est pas encore de qualité production.
 
-- Le schéma généré est un échafaudage déterministe, pas un circuit conforme aux fiches techniques ; les artefacts PCB, STEP et firmware ne sont pas encore générés depuis la spécification, et les MPN/brochages concrets viennent toujours de la sélection.
-- Les devis et commandes de fabrication sont des simulations déterministes ; rien n'est téléversé et aucune commande réelle n'est passée.
-- Les devis fournisseurs et le vivier de candidats sont des données locales / simulées ; à vérifier manuellement avant achat.
-- FEA et thermique sont des contraintes souples avec niveaux de confiance, jamais des portes dures.
-- Windows est couvert par les tests unitaires et la matrice CI, mais n'a pas encore été régressé sur une machine réelle.
-- Les paquets 0.1.0 sont publiés sur npm (`dsh-hermod` et sept plugins) ; la beta peut toujours s'installer depuis des tarballs locaux.
-
-Voir la [page d'état](status.fr.md) pour l'historique des jalons et les limites complètes.
-
-## Retour
-
-Le premier lancement bloque ? Envoyez-nous les preuves — le paquet de diagnostic reste local et n'est jamais téléversé.
-
-[Retour beta](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml){ .md-button .md-button--primary }
-[Installation locale](onboarding-local.fr.md){ .md-button }
+Un souci au premier lancement ? Envoyez le paquet de diagnostic — [retour bêta](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml){ .md-button .md-button--primary }

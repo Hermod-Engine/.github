@@ -1,100 +1,91 @@
-# Hermod Cold-Start Checklist
+# Hermod cold-start checklist
 
 [English](cold-start-checklist.md) · [中文](cold-start-checklist.zh.md) · [Français](cold-start-checklist.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
-> Pre-release: Hermod 0.1.0 is published on npm (`dsh-hermod@0.1.0` plus seven plugin packages); the beta can still install from local tarballs.
+> Pre-release: `dsh-hermod@0.1.0` and its seven plugins are on npm; the latest pre-release build can also be installed from local tarballs.
 
-For the first week of the beta: tick each item to confirm that "install → canvas → gates → drawings → debug → diagnostics" is fully reproducible. If any step fails, please report it with the diagnostics bundle.
+Use this list for your first run. Tick each item to confirm the full journey works on your machine: install → canvas → requirement to real artifacts → checks → selection and manufacturing → debug → diagnostics. If something fails, attach the diagnostics bundle to [beta feedback](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml).
 
 ## A. Environment and installation
 
-- [ ] Node.js ≥ 24.9 (24 LTS recommended)
-- [ ] `pnpm --version` is 9.x
-- [ ] `dsh --version` is `0.2.2-rc.5`
-- [ ] KiCad 10.0.8 is available: `kicad-cli --version`, or installed in the platform default directory (macOS app bundle / Linux `/usr/bin` / Windows `%ProgramFiles%\KiCad`); set `KICAD_CLI_PATH` if necessary
-- [ ] `$HERMOD_PYTHON -I -c "import cadquery; print(cadquery.__version__)"` is 2.8
-- [ ] Windows uses `python` and `.venv\Scripts\python.exe`; macOS/Linux use `python3` and `.venv/bin/python` (`HERMOD_PYTHON` overrides the default)
-- [ ] All eight tarballs are present (Bundle + seven plugins, including `dsh-hermod-brokkr`)
-- [ ] `install-beta.mjs --dry-run --json` shows 7 `file:` dependencies and the `dsh-hermod` bundle
-- [ ] After a real install, `node_modules/dsh-hermod/package.json` exists
-- [ ] `doctor.mjs` reports no `FAIL`; all known `WARN`s have a fix recorded
-
-## B. Canvas and proposal
-
+- [ ] Node.js is 24 LTS or newer (minimum 24.9.0)
+- [ ] `pnpm --version` is 9.x and `dsh --version` is `0.2.2-rc.5`
+- [ ] `kicad-cli --version` works (KiCad 10.0.8), or `KICAD_CLI_PATH` points to it
+- [ ] `$HERMOD_PYTHON -I -c "import cadquery; print(cadquery.__version__)"` prints 2.8
+- [ ] `PLATFORMIO_PATH --version` works (optional; needed only for real firmware builds)
+- [ ] `doctor.mjs` reports no `FAIL`, and every `WARN` has a clear fix or is intentionally skipped
+- [ ] Hermod is installed either from npm (`dsh plugin add -w dsh-hermod@0.1.0`) or from seven local tarballs with `install-beta.mjs`
 - [ ] `dsh --profile hermod` starts and Hermod appears in the left sidebar
-- [ ] Creating a canvas succeeds and the product node is visible
-- [ ] Fill in name/purpose/constraints; the revision increases after the contract is written back
-- [ ] Generate the engineering suggestion tree (about 17 function cards)
-- [ ] After refreshing the page, the canvas, tree and contract are restored
-- [ ] The canvas dropdown shows a deterministic title (requirement name or root card title)
 
-## C. Component selection and CCS
+## B. Workspace and proposal
 
-- [ ] When gate fields are missing, a decision node is generated instead of a hard error
-- [ ] The decision card shows a Mimir recommendation (S/A) or "no basis yet"
-- [ ] After a manual supplement, the decision answer is written back to the contract and the canvas returns to `Draft`
-- [ ] Selection candidates cover: `compute.mcu`, `sense.temperature.i2c`, `interface.usb`, `mechanical.enclosure`, `firmware.application`
-- [ ] After binding the primary selection, the BOM aggregate quantity is correct
-- [ ] After setting hard constraints, candidates that do not satisfy them are disabled
-- [ ] After locking the primary selection it cannot be replaced; after unlocking it can be replaced
-- [ ] After adding an alternate, the "Alternate" column is visible in the BOM details
-- [ ] Promoting an alternate to primary succeeds; the original primary falls back to an alternate and hard constraints are re-checked
-- [ ] The BOM downloaded via "Export CSV" includes the alternate and constraint-issue columns
-- [ ] After "Refresh quotes" with the "shortage" scenario, the BOM shows insufficient stock/long lead time; switching back to "normal" clears the risk (simulated data)
+- [ ] Create a new canvas; the product node appears on the engineering-drawing workspace
+- [ ] Fill in name, purpose, constraints and enclosure size in the product requirement form; writing back the contract increases the revision
+- [ ] Generate the suggested engineering tree (product → domains → function cards → deliverables)
+- [ ] Refresh the page; the canvas, tree and contract are restored
+- [ ] The canvas switcher shows a meaningful title and lists your canvases
+- [ ] `⌘K` / `Ctrl+K` / `/` search finds cards, selections and next actions; `Esc` clears it
 
-## D. Electrical and mechanical evidence
+## C. Requirement to real artifacts
 
-- [ ] The electrical gate runs ERC; the evidence card shows PASS/FAIL, `library_version`, error codes
-- [ ] The electrical gate runs DRC; the short-circuit fixture returns `DRC_ERROR` and locates the pad
-- [ ] The mechanical gate runs the STEP geometry check
-- [ ] The geometry view renders a real triangle mesh (WebGL or software rasterization)
-- [ ] The evidence card's "Locate in schematic / Locate in geometry" can focus the violation location
-- [ ] A failed optional cross-domain FEA/thermal check only generates a `Warning` hotspot
-- [ ] After binding a 5 V supply to a 3.3 V MCU, running the `cross_domain` gate returns an `INTERFACE_VOLTAGE_MISMATCH` decision node and a Critical hotspot
-- [ ] Protocol mismatch (e.g., a UART source connected to an I2C target) returns `INTERFACE_PROTOCOL_MISMATCH`
-- [ ] When the contract peak current exceeds the capacity of the bound supply, `POWER_BUDGET_EXCEEDED` is returned
+- [ ] In the product design tab, reading the design specification shows function blocks, power rails, interfaces, firmware and any explicit gaps
+- [ ] "Generate schematic" writes a real `.kicad_sch` and runs ERC; the result shows component and net counts
+- [ ] "Generate PCB" produces a board that fits the enclosure envelope and runs DRC; layout metrics (HPWL, routed track length, bus lanes) appear
+- [ ] "Generate STEP" exports the board model and records its path and byte size
+- [ ] "Generate enclosure" builds an open-top enclosure around the board, adds connector openings where needed, and reports the interior cavity
+- [ ] "Generate firmware" creates a PlatformIO project with `platformio.ini`, source, `hermod.firmware.json` and `include/hermod_board.h`
+- [ ] Firmware check reports the pin contract result (for example `U2: 4/4 matched`) against the generated schematic
+- [ ] A generation failure returns a structured error code and leaves the revision unchanged
+- [ ] An envelope too small for the board returns `CANVAS_BOARD_ENVELOPE_TOO_SMALL` (or the enclosure equivalent) with the required size
 
-## E. Drawings and firmware
+## D. Checks and evidence
 
-- [ ] Generate a schematic SVG and preview it inline
-- [ ] Generate a PCB drawing SVG
-- [ ] Generate BOM / netlist and return row counts
-- [ ] Export STEP; `stepPath` is written back to the contract
-- [ ] Generate a mechanical drawing SVG
-- [ ] Firmware manifest check PASSes; when the manifest is missing it returns `FIRMWARE_MANIFEST_MISSING`
-- [ ] After declaring `mcuRef` and `pins[]`, PASS when pins match the schematic nets; `pinCheck` shows the match count
-- [ ] An expected net error returns `FIRMWARE_PIN_NET_MISMATCH`; a missing pin returns `FIRMWARE_PIN_MISSING`
-- [ ] Declaring `pins[]` while the contract lacks `schematicPath` returns `FIRMWARE_SCHEMATIC_MISSING`
-- [ ] A failed drawing generation does not advance the revision or fabricate paths
-- [ ] After setting `boardPath`, "Generate manufacturing package" produces Gerber/drill/position files and shows READY
-- [ ] After deleting any file in the package, "Re-check" returns `MANUFACTURING_FILE_MISSING` and shows BLOCKED
-- [ ] When the contract lacks `boardPath`, it returns `CANVAS_MANUFACTURING_SOURCE_MISSING` and the revision is unchanged
-- [ ] After configuring `manufacturingPanel`, DFM shows the panel count and utilization; an edge rail that is too small returns `EDGE_RAIL_TOO_SMALL`
-- [ ] After configuring `manufacturingImpedance`, DFM shows the computed impedance; when the target deviates, `IMPEDANCE_OUT_OF_TOLERANCE` blocks readiness
-- [ ] Once ready, "Generate handoff manifest" returns a SHA-256 file list, `transport=local`, and nothing is uploaded
-- [ ] When not ready, `manufacturing.handoff` returns `CANVAS_MANUFACTURING_NOT_READY`
+- [ ] The proposal, selection, electrical, mechanical, cross-domain and debug checkpoints can be run from the canvas
+- [ ] The electrical gate runs real ERC and DRC; evidence cards show PASS/FAIL, `library_version` and error codes
+- [ ] The mechanical gate runs a real B-rep containment check against the board STEP and enclosure interior
+- [ ] The debug gate runs a real PlatformIO build and records the artifact size
+- [ ] A short-circuit board fails DRC with `DRC_ERROR` and locates the offending pads/refs
+- [ ] The 3D / PCB top views render the real STEP mesh and highlight interference regions or DRC points
+- [ ] Evidence "Locate" jumps to the schematic pin, geometry annotation or PCB point
+- [ ] Cross-domain checks catch voltage (`INTERFACE_VOLTAGE_MISMATCH`), protocol (`INTERFACE_PROTOCOL_MISMATCH`), direction/kind conflicts and over-budget current (`POWER_BUDGET_EXCEEDED`), with decision cards and Critical hotspots
+- [ ] Optional FEA/thermal failures create Warning hotspots; required failures block and create Critical hotspots
+- [ ] If DC power data or mechanical tolerance are present, their checks run and failures block; when absent they are skipped
 
-## F. Debug and knowledge reflux
+## E. Decisions, selection and BOM
 
-- [ ] After submitting symptoms, candidate function cards are located
-- [ ] Each suggestion must carry evidence to pass
-- [ ] After all pass, the session is `confirmed` and Kvasir writes `debug-confirmed`
-- [ ] Upgrade proposals can generate `upgrade.<cardId>` decision nodes
-- [ ] apply writes the card's `upgrades/acceptance`; defer writes `deferredUpgrades` + a Warning hotspot
-- [ ] Mimir search of level-B traces marks `promotionRequired`
-- [ ] Level-P promotion records never appear in recommendations
+- [ ] Missing required fields become decision cards with options, a recommended choice when knowledge exists, and a free-text escape hatch
+- [ ] Answering a decision writes it back to the contract and returns the canvas to `Draft`
+- [ ] Selection candidates cover the built-in selection types (MCU, temperature sensor, USB, enclosure, firmware, etc.)
+- [ ] Binding a primary selection updates BOM quantities; hard constraints disable ineligible candidates
+- [ ] A locked primary selection cannot be replaced until unlocked
+- [ ] Adding an alternate and promoting it to primary re-checks constraints and moves the old primary to alternates
+- [ ] "Export CSV" produces a BOM with MPN, quantity, references, alternates, quote, lock, risk and constraint columns
+- [ ] Simulated supplier quote scenarios (normal, shortage, price-spike, long-lead, no-offer) update availability and lead-time risks
 
-## G. Cold-start tools
+## F. Manufacturing and simulated ordering
 
-- [ ] `sample.mjs` generates `~/hermod-sample/contract.json` with all paths absolute
-- [ ] The sample contract can complete a Proposal → Mechanical gate run
-- [ ] The canvas "Diagnostics bundle" downloads successfully; the JSON contains canvas/workspace/metrics/kvasirTraces
-- [ ] `$DSH_HOME/hermod-canvases.json.bak` exists after the second write
-- [ ] `$DSH_HOME/hermod-metrics.jsonl` contains `gate.run` or `canvas.event`
-- [ ] After deleting/corrupting the main canvas file, DSH refuses to overwrite silently (back up before testing)
+- [ ] "Generate manufacturing package" produces Gerber, drill and position files and shows READY
+- [ ] Deleting a package file and re-checking returns `MANUFACTURING_FILE_MISSING` and BLOCKED
+- [ ] DFM shows edge-cut closure, optional panel layout/utilization and optional impedance results; spec problems block readiness
+- [ ] "Generate handoff manifest" lists SHA-256 hashes with `transport=local` and uploads nothing
+- [ ] Simulated board-house quote changes with scenario and quantity; simulated order returns a `SIM-…` receipt and persists it
+- [ ] Quoting or ordering before the package is ready returns `CANVAS_MANUFACTURING_NOT_READY`
 
-## H. Feedback
+## G. Debug, upgrades and knowledge
 
-- [ ] Submit [beta feedback](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml)
-- [ ] Attach `doctor --json` and the diagnostics bundle (sensitive paths checked)
-- [ ] Note the failing stage, check name, error code and reproduction steps
+- [ ] Submitting a debug symptom highlights candidate cards
+- [ ] Every suggested check requires measured evidence before it can pass
+- [ ] Confirming a debug session records a level-B trace locally
+- [ ] Upgrade proposals generate decision cards; `apply` adds upgrades/acceptance to the card and `defer` adds a Warning hotspot
+- [ ] When a card with a primary selection receives a selection-related upgrade, a selection review appears with keep / switch / defer options
+- [ ] Knowledge search over level-B traces marks `promotionRequired`; level-P entries never appear in recommendations
+- [ ] The knowledge flywheel panel shows read-only recommendation adoption metrics
+
+## H. Data, backup and feedback
+
+- [ ] The "Diagnostics bundle" button downloads a local JSON containing snapshot, workspace, metrics and traces
+- [ ] `$DSH_HOME` contains your canvas store (`.json` or `.sqlite`), traces and generated designs
+- [ ] After a second write the `.bak` canvas copy exists (JSON backend)
+- [ ] SQLite migration/backup scripts work if you enabled the SQLite backend
+- [ ] You have reviewed [Status and limits](status.md) and know which data is simulated
+- [ ] You can report a failure with `doctor --json`, the diagnostics bundle (redacted), stage, error code and steps to reproduce

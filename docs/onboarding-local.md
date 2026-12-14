@@ -1,41 +1,48 @@
-# Hermod Local Beta Installation Guide
+# Install Hermod locally
 
 [English](onboarding-local.md) · [中文](onboarding-local.zh.md) · [Français](onboarding-local.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
-> Pre-release: Hermod 0.1.0 is published on npm (`dsh-hermod@0.1.0` plus seven plugin packages); the beta can still install from local tarballs.
+> Pre-release: `dsh-hermod@0.1.0` and its seven plugins are on npm; the latest pre-release build can also be installed from local tarballs.
 
-This guide is for the cold-start beta: **each tester uses their own DSH profile**, with same-version tarballs; data and logs are stored only on the local machine. Hermod never uploads canvases, debug records or metrics.
+This guide gets you from a clean machine to a working local design workspace: a DSH profile with the Hermod canvas, real KiCad and CadQuery checks, and optional PlatformIO builds. Everything runs locally — Hermod never uploads canvases, traces, metrics or diagnostics.
 
-Want to see the target state first? The [portal home](index.md) has a current M26 interface-tour GIF plus a link to the earlier six-stage recording made with real KiCad 10.0.8 and CadQuery 2.8.
+Already know the drill? Jump to [Quick start](#quick-start) at the end.
 
-## 0. Version anchors
+## What you need
 
-| Component | Target version | Notes |
-|---|---|---|
-| Node.js | 24 LTS (≥ 24.9.0) | DSH 0.2.2-rc.5 and the plugin runtime; below 24.9 is marked unsupported by npm |
-| pnpm | 9 | Used by the profile installer |
-| DSH | `0.2.2-rc.5` | Paired with `@deepseek-ai/dsh-tools@0.2.2-rc.5` |
-| KiCad | `10.0.8` | `kicad-cli` must be on the PATH |
-| CadQuery | `2.8` | A separate venv is recommended, pointed to via `HERMOD_PYTHON` |
+| Component | Version | Why it matters |
+| --- | --- | --- |
+| Node.js | 24 LTS, minimum 24.9.0 | Runtime required by DSH 0.2.2-rc.5 and the plugins |
+| pnpm | 9 | Installs the DSH profile packages |
+| DSH | `0.2.2-rc.5` | DeepSeek Harness CLI and web app |
+| KiCad | `10.0.8` | Real ERC/DRC, schematic/PCB generation, BOM, netlist, STEP and manufacturing exports |
+| CadQuery | `2.8` | Real B-rep checks, enclosure generation, meshes and mechanical drawings |
+| PlatformIO | 6.x (optional) | Real firmware builds; without it, firmware manifests and templates still work |
+
+KiCad, CadQuery and PlatformIO are optional for exploring the canvas, but Hermod reports a structured missing-tool error (`KICAD_MISSING`, `CADQUERY_MISSING`, `PIO_MISSING`) instead of pretending a check passed.
+
+## Step 1 — Prepare the tools
+
+### Node.js, pnpm and DSH
 
 ```sh
-node --version && pnpm --version
-npm i -g @deepseek-ai/dsh@0.2.2-rc.5
+node --version   # must be >= 24.9.0
+pnpm --version   # 9.x
+npm install -g @deepseek-ai/dsh@0.2.2-rc.5
 dsh --version
 ```
 
-## 1. Prepare the toolchain
-
 ### KiCad
 
-Install KiCad 10.0.8 and confirm that `kicad-cli --version` works. Hermod's lookup order is
-`KICAD_CLI_PATH` → `PATH` → platform install directory, so usually no PATH changes are needed:
+Install KiCad 10.0.8 and make sure `kicad-cli --version` works. Hermod looks for it in this order: explicit tool parameter → `KICAD_CLI_PATH` → `PATH` → platform install directory.
 
-- **macOS**: `/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli`
-- **Linux**: `/usr/bin/kicad-cli`, `/snap/bin/kicad-cli`
-- **Windows**: `%ProgramFiles%\KiCad\10.0\bin\kicad-cli.exe` (probed according to the actual version)
+| Platform | Typical location |
+| --- | --- |
+| macOS | `/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli` |
+| Linux | `/usr/bin/kicad-cli`, `/snap/bin/kicad-cli` |
+| Windows | `C:\Program Files\KiCad\10.0\bin\kicad-cli.exe` |
 
-To use a custom install location, set:
+If yours is elsewhere:
 
 ```sh
 # macOS / Linux
@@ -48,35 +55,50 @@ $env:KICAD_CLI_PATH = "C:\Program Files\KiCad\10.0\bin\kicad-cli.exe"
 
 ### CadQuery
 
-Hermod's Thor/Magni prefer `HERMOD_PYTHON`; otherwise they use `python` on Windows and `python3` on macOS/Linux. A separate venv is recommended:
+A dedicated virtual environment is recommended. Hermod uses `HERMOD_PYTHON` when set, otherwise `python3` on macOS/Linux and `python` on Windows.
 
 ```sh
 # macOS / Linux
 python3 -m venv ~/.hermod-py
 ~/.hermod-py/bin/pip install "cadquery==2.8.0"
 export HERMOD_PYTHON="$HOME/.hermod-py/bin/python"
+"$HERMOD_PYTHON" -I -c "import cadquery; print(cadquery.__version__)"
 ```
 ```powershell
 # Windows PowerShell
 py -3 -m venv $HOME\.hermod-py
 $HOME\.hermod-py\Scripts\pip install "cadquery==2.8.0"
 $env:HERMOD_PYTHON = "$HOME\.hermod-py\Scripts\python.exe"
-```
-
-Verify:
-
-```sh
-"$HERMOD_PYTHON" -I -c "import cadquery; print(cadquery.__version__)"
-```
-```powershell
 & $env:HERMOD_PYTHON -I -c "import cadquery; print(cadquery.__version__)"
 ```
 
-## 2. Obtain the tarballs
+### PlatformIO (optional)
 
-The beta packages are produced by `npm pack` in each of the eight repositories: the Bundle plus seven plugins (Heimdall, Thor, Magni, Brokkr, Mimir, Kvasir, Canvas). If you received an already-packaged directory, skip to step 3.
+Install PlatformIO Core into a virtual environment or the standard `~/.platformio/penv`, and point Hermod at the executable:
 
-In the source workspace, run:
+```sh
+python3 -m venv ~/.hermod-pio
+~/.hermod-pio/bin/pip install platformio
+export PLATFORMIO_PATH="$HOME/.hermod-pio/bin/pio"
+"$PLATFORMIO_PATH" --version
+```
+
+## Step 2 — Install Hermod
+
+### Option A — from npm (0.1.0)
+
+```sh
+dsh --profile hermod --from-default-profile web --dump-config
+dsh plugin --profile hermod add -w dsh-hermod@0.1.0
+export DSH_HOME="$HOME/.dsh"
+export HERMOD_PYTHON="$HOME/.hermod-py/bin/python"      # from Step 1
+export PLATFORMIO_PATH="$HOME/.hermod-pio/bin/pio"      # optional
+dsh --profile hermod
+```
+
+### Option B — from local tarballs (latest pre-release build)
+
+The eight packages are the bundle (`dsh-hermod`) plus seven plugins: heimdall, thor, magni, brokkr, mimir, kvasir and canvas. If you received a `dist/` directory, skip to the install command.
 
 ```sh
 mkdir -p dist
@@ -87,136 +109,82 @@ for repo in dsh-hermod-heimdall dsh-hermod-thor dsh-hermod-magni \
 done
 ```
 
-`prepack` builds `lib/` first, so tarballs always contain the latest code along with the executors' `scripts/` and Mimir's `knowledge/`.
-
-## 3. Install into the local profile
-
-### Option A — from the npm registry (0.1.0)
-
-The eight packages are published on npm. Create a profile from the shipped web template and add the bundle; DSH records `dsh-hermod` in `dsh.profile.bundles` automatically:
-
-```sh
-dsh --profile hermod --from-default-profile web --dump-config
-dsh plugin --profile hermod add -w dsh-hermod@0.1.0
-export DSH_HOME="$HOME/.dsh"
-export HERMOD_PYTHON="$HOME/.hermod-py/bin/python"      # CadQuery venv from section 1
-export PLATFORMIO_PATH="$HOME/.platformio/penv/bin/pio" # optional; firmware builds
-dsh --profile hermod
-```
-
-The npm packages do not bundle KiCad, CadQuery or PlatformIO; install them as described in section 1. For the tarball installer, see Option B below.
-
-### Option B — from local tarballs
-
-
-The installer merges (rather than overwrites) the existing profile manifest, pins each plugin to the local tarball with `pnpm.overrides`, then runs `pnpm install` once:
+Install into a DSH profile. The installer merges the existing profile manifest, pins each plugin to its local tarball and runs `pnpm install` once:
 
 ```sh
 export DSH_HOME="$HOME/.dsh"
-node dsh-hermod/scripts/install-beta.mjs \
-  --tarballs ./dist \
-  --profile hermod
+node dsh-hermod/scripts/install-beta.mjs --tarballs ./dist --profile hermod
 ```
 
-If you have already extracted the Bundle, you can also run from the Bundle directory:
+Preview the change without writing anything:
 
 ```sh
-node scripts/install-beta.mjs --tarballs /path/to/dist --profile hermod
+node dsh-hermod/scripts/install-beta.mjs --tarballs ./dist --profile hermod --dry-run --json
 ```
 
-Preview without writing to disk:
+## Step 3 — Verify and start
 
 ```sh
-node scripts/install-beta.mjs --tarballs /path/to/dist --profile hermod --dry-run --json
-```
-
-Start after installation:
-
-```sh
-dsh --profile hermod
-```
-
-Open the DSH Web UI in your browser and enter the Hermod design canvas from the left sidebar.
-
-## 4. Self-check
-
-```sh
-cd "$DSH_HOME/profiles/hermod"
+# Preflight: Node, DSH, KiCad, CadQuery, PlatformIO, DSH_HOME, storage, disk
 node node_modules/dsh-hermod/scripts/doctor.mjs
+
+# Create a sample project that passes electrical, mechanical and firmware checks
+node node_modules/dsh-hermod/scripts/sample.mjs --to ~/hermod-sample
+
+# Launch the web app, then open Hermod from the left sidebar
+dsh --profile hermod
 ```
 
-The output shows `PASS`/`WARN`/`FAIL`:
+`doctor` prints a pass/warn/fail list with a fix command for anything missing. Only hard blockers (for example Node below 24.9 or an unwritable DSH home) are `FAIL`; optional tools are `WARN`.
 
-- `FAIL`: Node too old, DSH_HOME not writable, canvas storage corrupted — must be fixed first.
-- `WARN`: KiCad/CadQuery/DSH CLI/profile missing — the canvas can still start, but the corresponding gate returns a structured `KICAD_MISSING` / `CADQUERY_MISSING`.
+## Step 4 — Take your first design through
 
-Machine-readable output:
+1. **Open Hermod** in the left sidebar and create a canvas (or paste the sample `contract.json` from `~/hermod-sample` into the product inspector).
+2. **Describe the product** in the requirement form: what it does, how it is powered, interfaces, enclosure size. Hermod compiles the requirement into a design specification with explicit gaps for unsupported requests.
+3. **Generate artifacts** from the product inspector's design tab: schematic, PCB, STEP, enclosure and firmware. Each step returns a real file path, evidence and warnings; a failing check never overwrites the canvas revision.
+4. **Review evidence and decisions.** Run the electrical, mechanical and cross-domain gates. Missing fields appear as decision cards with options and a free-text escape hatch; failures create risk hotspots with error codes.
+5. **Extend or debug.** Bind components from the candidate pool, add alternates and simulated quotes, export manufacturing files, record debug findings and apply upgrade proposals.
+
+The [cold-start checklist](cold-start-checklist.md) turns this into a concrete acceptance run.
+
+## Step 5 — Your data, backups and diagnostics
+
+Hermod stores its data locally under `$DSH_HOME` (default `~/.dsh`):
+
+- **Canvases**: `hermod-canvases.json` by default, with a `.bak` copy before each save; optionally SQLite (`canvasBackend: sqlite`, `$DSH_HOME/hermod-canvases.sqlite`) for shared/team use.
+- **Traces and metrics**: `kvasir-traces.jsonl`, `hermod-metrics.jsonl`, `mimir-promotions.json`.
+- **Generated designs**: `$DSH_HOME/hermod-designs/<canvas>/`.
+- **Diagnostics**: the 「诊断包」 button in the canvas exports a local JSON with snapshot, workspace projection, metrics and traces. It is never uploaded automatically.
+
+Migrate or back up a SQLite canvas store:
 
 ```sh
-node node_modules/dsh-hermod/scripts/doctor.mjs --json > doctor.json
+node node_modules/dsh-hermod-heimdall/scripts/migrate-store.mjs \
+  --source ~/.dsh/hermod-canvases.json --db ~/.dsh/hermod-canvases.sqlite
+node node_modules/dsh-hermod-heimdall/scripts/backup-store.mjs \
+  --db ~/.dsh/hermod-canvases.sqlite --out ~/.dsh/hermod-canvases.backup.sqlite
 ```
 
-## 5. Sample project (Golden Path)
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| `KICAD_MISSING` | Install KiCad 10.0.8 or set `KICAD_CLI_PATH`; confirm `kicad-cli --version` |
+| `CADQUERY_MISSING` | Install CadQuery 2.8 in the venv and point `HERMOD_PYTHON` at that interpreter |
+| `PIO_MISSING` | Install PlatformIO Core and set `PLATFORMIO_PATH`, or omit firmware builds |
+| `CANVAS_BOARD_ENVELOPE_TOO_SMALL` | Increase the enclosure envelope in the requirement; the error reports the minimum width/depth |
+| `CANVAS_REVISION_CONFLICT` | Another session updated the canvas; the UI reloads the latest revision — retry the action |
+| `FIRMWARE_SCHEMATIC_MISSING` | Generate the schematic before generating firmware so its pin contract can be cross-checked |
+
+**Windows notes**: use PowerShell; the installer invokes `pnpm.cmd` and normalizes `file:` paths; Python subprocesses hide their console window. **Linux notes**: distro KiCad is usually in `/usr/bin`; Flatpak/Snap users can set `KICAD_CLI_PATH`.
+
+## Quick start
 
 ```sh
-cd "$DSH_HOME/profiles/hermod"
-node node_modules/dsh-hermod/scripts/sample.mjs --to "$HOME/hermod-sample"
+export DSH_HOME="$HOME/.dsh"
+export HERMOD_PYTHON="$HOME/.hermod-py/bin/python"
+export PLATFORMIO_PATH="$HOME/.hermod-pio/bin/pio"
+dsh --profile hermod
 ```
 
-The script copies the sample to the target directory and resolves all paths in `contract.json` to absolute paths. Then, in the canvas:
-
-1. Create a canvas; on the product node → "Requirements", fill in name/purpose/constraints.
-2. Product node → "Contract": paste `~/hermod-sample/contract.json` and save.
-3. In the contract tab, run the Proposal / Sourcing / Electrical / Mechanical gates in order.
-4. In the electrical stage, generate schematic/PCB drawings; in the mechanical stage, generate STEP and the mechanical drawing; for the firmware artifact, run the manifest check and build.
-5. In the sample directory, run `node node_modules/dsh-hermod/scripts/acceptance.mjs --project "$HOME/hermod-sample/firmware"` for deterministic acceptance (you can attach the Brokkr build result and the `firmware.check` report).
-6. Export a check result once with "Diagnostics bundle" to confirm the whole chain is reproducible.
-
-The sample contains:
-
-- `board/board.kicad_sch`: a KiCad schematic that passes ERC
-- `board/board.kicad_pcb`: a KiCad PCB that passes DRC
-- `mechanical/part-a.step`: STEP for Magni's geometry check
-- `firmware/`: `hermod.firmware.json` manifest + C source files
-- `contract.json`: the complete contract with resolved absolute paths
-
-## 6. Data, metrics and backup
-
-| Path | Content | Upload |
-|---|---|---|
-| `$DSH_HOME/hermod-canvases.json` | Canvases, contracts, decisions, gate reports, debug sessions | No |
-| `$DSH_HOME/hermod-canvases.json.bak` | Previous canvas snapshot | No |
-| `$DSH_HOME/hermod-metrics.jsonl` | Local gate/event metrics (rotated to `.1` at 5 MB) | No |
-| `$DSH_HOME/kvasir-traces.jsonl` | Level-B debug traces | No |
-| `$DSH_HOME/mimir-promotions.json` | B → P → A promotion records | No |
-
-The `.bak` is refreshed before each successful canvas persistence. If the main file is corrupted, DSH refuses to overwrite it and disables persistence for this session; stop DSH first and check whether `.bak` can be recovered (back it up yourself before copying it back over the main file).
-
-## 7. Diagnostics bundle
-
-The "Diagnostics bundle" button at the top of the canvas downloads a JSON containing:
-
-- the current canvas snapshot (contract, decisions, hotspots, gate reports, history)
-- the read-only engineering drawing projection
-- the canvas list, runtime information, storage paths
-- the most recent 200 local metrics and Kvasir traces
-
-The report is generated locally in the browser; Hermod never uploads it. **Before sharing, review the real paths, debug symptoms and evidence in the file, and redact as needed.**
-
-## 8. Feedback
-
-- Use the [beta feedback template](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml).
-- Attach the `doctor --json` output and the diagnostics bundle; do not attach the full `node_modules`.
-- If a gate fails, include the stage, check name, error code and `library_version`.
-
-## 9. FAQ
-
-**`KICAD_MISSING`**: `kicad-cli` is not on the PATH. Restart DSH after fixing it.
-
-**`CADQUERY_MISSING`**: `HERMOD_PYTHON` is not set or the venv does not have CadQuery installed. Verify with `python -I -c "import cadquery"`.
-
-**`CANVAS_STORE_INVALID`**: the canvas JSON is corrupted. Back it up first, then inspect `.bak`; do not delete unknown files.
-
-**`CANVAS_REVISION_CONFLICT`**: another window has written to the canvas. The canvas automatically reloads the authoritative snapshot; just retry the current operation.
-
-**DSH version mismatch**: Hermod is pinned to `0.2.2-rc.5`. Confirm the plugin version range before upgrading DSH.
+Still stuck? Attach `doctor --json` and the diagnostics bundle to [beta feedback](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml). See also [Status & limits](status.md) and the [documentation portal](index.md).

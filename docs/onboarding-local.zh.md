@@ -1,41 +1,48 @@
-# Hermod 本机内测安装指南
+# 本机安装 Hermod
 
 [English](onboarding-local.md) · [中文](onboarding-local.zh.md) · [Français](onboarding-local.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
-> 预发布：Hermod 0.1.0 已发布到 npm（`dsh-hermod@0.1.0` 及七个插件包）；内测仍可通过本地 tarball 安装。
+> 预发布：`dsh-hermod@0.1.0` 及七个插件已发布到 npm；最新预发布构建也可通过本地 tarball 安装。
 
-本指南面向冷启动内测：**每位测试者使用自己的 DSH profile**，同一版本 tarball，数据与日志只保存在本机。Hermod 不会上传画布、调试记录或指标。
+本指南带你从一台干净的机器走到可用的本地设计工作区：一个装有 Hermod 画布、真实 KiCad 与 CadQuery 检查以及可选 PlatformIO 构建的 DSH profile。所有内容都在本机运行——Hermod 从不上传画布、留痕、指标或诊断包。
 
-想先看目标状态？[门户首页](index.zh.md)提供当前 M26 界面导览 GIF，并链接到在真实 KiCad 10.0.8 与 CadQuery 2.8 环境录制的旧六阶段录屏。
+已经熟悉流程？直接跳到文末[快速开始](#快速开始)。
 
-## 0. 版本锚点
+## 准备工作
 
-| 组件 | 目标版本 | 说明 |
-|---|---|---|
-| Node.js | 24 LTS（≥ 24.9.0） | DSH 0.2.2-rc.5 与插件运行时；低于 24.9 会被 npm 标记为不支持 |
-| pnpm | 9 | profile 安装器使用 |
-| DSH | `0.2.2-rc.5` | 与 `@deepseek-ai/dsh-tools@0.2.2-rc.5` 配套 |
-| KiCad | `10.0.8` | `kicad-cli` 必须在 PATH |
-| CadQuery | `2.8` | 建议独立 venv，通过 `HERMOD_PYTHON` 指向 |
+| 组件 | 版本 | 作用 |
+| --- | --- | --- |
+| Node.js | 24 LTS，最低 24.9.0 | DSH 0.2.2-rc.5 与插件运行时要求 |
+| pnpm | 9 | 安装 DSH profile 依赖 |
+| DSH | `0.2.2-rc.5` | DeepSeek Harness CLI 与 Web 应用 |
+| KiCad | `10.0.8` | 真实 ERC/DRC、原理图/PCB 生成、BOM、网表、STEP 与制造导出 |
+| CadQuery | `2.8` | 真实 B-rep 检查、外壳生成、网格与机械图纸 |
+| PlatformIO | 6.x（可选） | 真实固件构建；没有它仍可生成固件清单与模板 |
+
+只浏览画布时 KiCad、CadQuery 与 PlatformIO 不是必需的，但 Hermod 在缺失时会返回结构化错误（`KICAD_MISSING`、`CADQUERY_MISSING`、`PIO_MISSING`），不会假装检查通过。
+
+## 第 1 步——准备工具
+
+### Node.js、pnpm 与 DSH
 
 ```sh
-node --version && pnpm --version
-npm i -g @deepseek-ai/dsh@0.2.2-rc.5
+node --version   # 必须 >= 24.9.0
+pnpm --version   # 9.x
+npm install -g @deepseek-ai/dsh@0.2.2-rc.5
 dsh --version
 ```
 
-## 1. 准备工具链
-
 ### KiCad
 
-安装 KiCad 10.0.8，并确认 `kicad-cli --version` 可用。Hermod 的查找顺序是
-`KICAD_CLI_PATH` → `PATH` → 平台安装目录，因此通常无需改 PATH：
+安装 KiCad 10.0.8，确认 `kicad-cli --version` 可用。Hermod 的查找顺序为：显式工具参数 → `KICAD_CLI_PATH` → `PATH` → 平台默认安装目录。
 
-- **macOS**：`/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli`
-- **Linux**：`/usr/bin/kicad-cli`、`/snap/bin/kicad-cli`
-- **Windows**：`%ProgramFiles%\KiCad\10.0\bin\kicad-cli.exe`（按实际版本探测）
+| 平台 | 常见位置 |
+| --- | --- |
+| macOS | `/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli` |
+| Linux | `/usr/bin/kicad-cli`、`/snap/bin/kicad-cli` |
+| Windows | `C:\Program Files\KiCad\10.0\bin\kicad-cli.exe` |
 
-自定义安装位置时设置：
+如果安装在别处：
 
 ```sh
 # macOS / Linux
@@ -48,35 +55,50 @@ $env:KICAD_CLI_PATH = "C:\Program Files\KiCad\10.0\bin\kicad-cli.exe"
 
 ### CadQuery
 
-Hermod 的 Thor/Magni 优先使用 `HERMOD_PYTHON`，否则 Windows 用 `python`、macOS/Linux 用 `python3`。建议独立 venv：
+建议使用独立虚拟环境。Hermod 优先使用 `HERMOD_PYTHON`，否则 macOS/Linux 用 `python3`，Windows 用 `python`。
 
 ```sh
 # macOS / Linux
 python3 -m venv ~/.hermod-py
 ~/.hermod-py/bin/pip install "cadquery==2.8.0"
 export HERMOD_PYTHON="$HOME/.hermod-py/bin/python"
+"$HERMOD_PYTHON" -I -c "import cadquery; print(cadquery.__version__)"
 ```
 ```powershell
 # Windows PowerShell
 py -3 -m venv $HOME\.hermod-py
 $HOME\.hermod-py\Scripts\pip install "cadquery==2.8.0"
 $env:HERMOD_PYTHON = "$HOME\.hermod-py\Scripts\python.exe"
-```
-
-验证：
-
-```sh
-"$HERMOD_PYTHON" -I -c "import cadquery; print(cadquery.__version__)"
-```
-```powershell
 & $env:HERMOD_PYTHON -I -c "import cadquery; print(cadquery.__version__)"
 ```
 
-## 2. 取得 tarball
+### PlatformIO（可选）
 
-内测包由八个仓库分别 `npm pack` 生成：Bundle + 七个插件（Heimdall、Thor、Magni、Brokkr、Mimir、Kvasir、Canvas）。若你拿到的是已打包目录，跳到第 3 步。
+把 PlatformIO Core 安装到虚拟环境或默认的 `~/.platformio/penv`，并告诉 Hermod 可执行文件位置：
 
-在源码工作区执行：
+```sh
+python3 -m venv ~/.hermod-pio
+~/.hermod-pio/bin/pip install platformio
+export PLATFORMIO_PATH="$HOME/.hermod-pio/bin/pio"
+"$PLATFORMIO_PATH" --version
+```
+
+## 第 2 步——安装 Hermod
+
+### 方案 A——从 npm 安装（0.1.0）
+
+```sh
+dsh --profile hermod --from-default-profile web --dump-config
+dsh plugin --profile hermod add -w dsh-hermod@0.1.0
+export DSH_HOME="$HOME/.dsh"
+export HERMOD_PYTHON="$HOME/.hermod-py/bin/python"      # 来自第 1 步
+export PLATFORMIO_PATH="$HOME/.hermod-pio/bin/pio"      # 可选
+dsh --profile hermod
+```
+
+### 方案 B——从本地 tarball 安装（最新预发布构建）
+
+八个包包括 Bundle（`dsh-hermod`）与七个插件：heimdall、thor、magni、brokkr、mimir、kvasir、canvas。如果已经拿到 `dist/` 目录，直接跳到安装命令。
 
 ```sh
 mkdir -p dist
@@ -87,136 +109,82 @@ for repo in dsh-hermod-heimdall dsh-hermod-thor dsh-hermod-magni \
 done
 ```
 
-`prepack` 会先构建 `lib/`，因此 tarball 总是包含最新代码与执行器 `scripts/`、Mimir `knowledge/`。
-
-## 3. 安装到本机 profile
-
-### 方案 A — 从 npm registry 安装（0.1.0）
-
-八个包已发布到 npm。从内置 web 模板创建 profile 并添加 Bundle，DSH 会自动把 `dsh-hermod` 写入 `dsh.profile.bundles`：
-
-```sh
-dsh --profile hermod --from-default-profile web --dump-config
-dsh plugin --profile hermod add -w dsh-hermod@0.1.0
-export DSH_HOME="$HOME/.dsh"
-export HERMOD_PYTHON="$HOME/.hermod-py/bin/python"      # 第 1 节的 CadQuery venv
-export PLATFORMIO_PATH="$HOME/.platformio/penv/bin/pio" # 可选；固件构建
-dsh --profile hermod
-```
-
-npm 包不包含 KiCad、CadQuery 或 PlatformIO，请按第 1 节安装。使用本地 tarball 安装器请见下方方案 B。
-
-### 方案 B — 从本地 tarball 安装
-
-
-安装器会合并（而不是覆盖）已有 profile manifest，把每个插件用 `pnpm.overrides` 固定到本地 tarball，然后执行一次 `pnpm install`：
+安装到 DSH profile：安装器会合并现有 profile manifest，把每个插件固定到本地 tarball，并只运行一次 `pnpm install`：
 
 ```sh
 export DSH_HOME="$HOME/.dsh"
-node dsh-hermod/scripts/install-beta.mjs \
-  --tarballs ./dist \
-  --profile hermod
+node dsh-hermod/scripts/install-beta.mjs --tarballs ./dist --profile hermod
 ```
 
-如果你已经解压 Bundle，也可以从 Bundle 目录运行：
+只预览、不写入：
 
 ```sh
-node scripts/install-beta.mjs --tarballs /path/to/dist --profile hermod
+node dsh-hermod/scripts/install-beta.mjs --tarballs ./dist --profile hermod --dry-run --json
 ```
 
-先预览而不写盘：
+## 第 3 步——检查并启动
 
 ```sh
-node scripts/install-beta.mjs --tarballs /path/to/dist --profile hermod --dry-run --json
-```
-
-安装后启动：
-
-```sh
-dsh --profile hermod
-```
-
-浏览器打开 DSH Web UI，左侧栏进入 Hermod 设计画布。
-
-## 4. 自检
-
-```sh
-cd "$DSH_HOME/profiles/hermod"
+# 预检：Node、DSH、KiCad、CadQuery、PlatformIO、DSH_HOME、存储与磁盘
 node node_modules/dsh-hermod/scripts/doctor.mjs
+
+# 生成可通过电子、机械与固件检查的示例工程
+node node_modules/dsh-hermod/scripts/sample.mjs --to ~/hermod-sample
+
+# 启动 Web 应用，然后在左侧栏打开 Hermod
+dsh --profile hermod
 ```
 
-输出 `PASS`/`WARN`/`FAIL`：
+`doctor` 会输出 pass/warn/fail 列表，并对缺失项给出修复命令。只有硬阻断（例如 Node 低于 24.9 或 DSH home 不可写）才是 `FAIL`，可选工具缺失为 `WARN`。
 
-- `FAIL`：Node 过旧、DSH_HOME 不可写、画布存储损坏——必须先修复。
-- `WARN`：KiCad/CadQuery/DSH CLI/profile 缺失——画布仍可启动，但对应门禁会返回结构化 `KICAD_MISSING` / `CADQUERY_MISSING`。
+## 第 4 步——完成你的第一个设计
 
-机器可读输出：
+1. **打开 Hermod**：在左侧栏进入 Hermod 并新建画布（也可以把 `~/hermod-sample` 中的 `contract.json` 粘贴到产品 Inspector）。
+2. **描述产品**：在需求表单中填写用途、供电、接口与外壳尺寸。Hermod 会把需求编译为设计规格，并对不支持的能力给出明确缺口。
+3. **生成产物**：在产品 Inspector 的「设计生成」标签依次生成原理图、PCB、STEP、外壳与固件。每一步都返回真实文件路径、证据与警告，检查失败不会覆盖画布 revision。
+4. **查看证据与决策**：运行电子、机械与跨域门禁。缺失字段会变成带选项与自由输入的决策卡，失败会生成带错误码的风险热点。
+5. **选型或调试**：从候选池绑定器件，添加替代料与模拟报价，导出制造文件，记录调试发现并应用升级建议。
+
+可以按[冷启动清单](cold-start-checklist.zh.md)逐项确认首次体验。
+
+## 第 5 步——数据、备份与诊断
+
+Hermod 把数据保存在本机 `$DSH_HOME`（默认 `~/.dsh`）：
+
+- **画布**：默认 `hermod-canvases.json`，每次保存前保留 `.bak`；团队共享可选 SQLite（`canvasBackend: sqlite`、`$DSH_HOME/hermod-canvases.sqlite`）。
+- **留痕与指标**：`kvasir-traces.jsonl`、`hermod-metrics.jsonl`、`mimir-promotions.json`。
+- **生成的设计**：`$DSH_HOME/hermod-designs/<canvas>/`。
+- **诊断包**：画布顶部的「诊断包」按钮导出本地 JSON，包含快照、工作区投影、指标与留痕，不会自动上传。
+
+迁移或备份 SQLite 画布库：
 
 ```sh
-node node_modules/dsh-hermod/scripts/doctor.mjs --json > doctor.json
+node node_modules/dsh-hermod-heimdall/scripts/migrate-store.mjs \
+  --source ~/.dsh/hermod-canvases.json --db ~/.dsh/hermod-canvases.sqlite
+node node_modules/dsh-hermod-heimdall/scripts/backup-store.mjs \
+  --db ~/.dsh/hermod-canvases.sqlite --out ~/.dsh/hermod-canvases.backup.sqlite
 ```
 
-## 5. 示例工程（Golden Path）
+## 常见问题
+
+| 现象 | 排查 |
+| --- | --- |
+| `KICAD_MISSING` | 安装 KiCad 10.0.8 或设置 `KICAD_CLI_PATH`，确认 `kicad-cli --version` |
+| `CADQUERY_MISSING` | 在虚拟环境安装 CadQuery 2.8，并把 `HERMOD_PYTHON` 指向该解释器 |
+| `PIO_MISSING` | 安装 PlatformIO Core 并设置 `PLATFORMIO_PATH`，或暂不运行固件构建 |
+| `CANVAS_BOARD_ENVELOPE_TOO_SMALL` | 增大需求中的外壳包络；错误会给出所需的最小宽深 |
+| `CANVAS_REVISION_CONFLICT` | 另一个会话更新了画布；界面会重载最新 revision，重试即可 |
+| `FIRMWARE_SCHEMATIC_MISSING` | 先生成原理图再生成固件，以便交叉校验引脚契约 |
+
+**Windows 说明**：在 PowerShell 中运行；安装器会调用 `pnpm.cmd` 并归一化 `file:` 路径，Python 子进程会隐藏控制台窗口。**Linux 说明**：发行版 KiCad 通常在 `/usr/bin`；Flatpak/Snap 用户可设置 `KICAD_CLI_PATH`。
+
+## 快速开始
 
 ```sh
-cd "$DSH_HOME/profiles/hermod"
-node node_modules/dsh-hermod/scripts/sample.mjs --to "$HOME/hermod-sample"
+export DSH_HOME="$HOME/.dsh"
+export HERMOD_PYTHON="$HOME/.hermod-py/bin/python"
+export PLATFORMIO_PATH="$HOME/.hermod-pio/bin/pio"
+dsh --profile hermod
 ```
 
-脚本会把示例复制到目标目录，并把 `contract.json` 中的路径全部解析为绝对路径。然后在画布：
-
-1. 新建画布，产品节点 →「需求」填写名称/用途/约束。
-2. 产品节点 →「契约」粘贴 `~/hermod-sample/contract.json`，保存。
-3. 依次在契约标签运行 Proposal / Sourcing / Electrical / Mechanical 门禁。
-4. 电子阶段生成原理图/PCB 图纸，机械阶段生成 STEP 与机械图，固件产物运行清单检查与构建。
-5. 在示例目录运行 `node node_modules/dsh-hermod/scripts/acceptance.mjs --project "$HOME/hermod-sample/firmware"` 做确定性验收（可附 Brokkr 构建结果与 `firmware.check` 报告）。
-6. 用「诊断包」导出一次检查结果，确认整条链路可复现。
-
-示例包含：
-
-- `board/board.kicad_sch`：ERC 可通过的 KiCad 原理图
-- `board/board.kicad_pcb`：DRC 可通过的 KiCad PCB
-- `mechanical/part-a.step`：Magni 几何检查用 STEP
-- `firmware/`：`hermod.firmware.json` 清单 + C 源文件
-- `contract.json`：已解析绝对路径的完整契约
-
-## 6. 数据、指标与备份
-
-| 路径 | 内容 | 上传 |
-|---|---|---|
-| `$DSH_HOME/hermod-canvases.json` | 画布、契约、决策、门禁报告、调试会话 | 否 |
-| `$DSH_HOME/hermod-canvases.json.bak` | 上一版画布快照 | 否 |
-| `$DSH_HOME/hermod-metrics.jsonl` | 门禁/事件本地指标（5 MB 轮转为 `.1`） | 否 |
-| `$DSH_HOME/kvasir-traces.jsonl` | B 级调试留痕 | 否 |
-| `$DSH_HOME/mimir-promotions.json` | B → P → A 晋升记录 | 否 |
-
-画布每次成功持久化前会刷新 `.bak`。若主文件损坏，DSH 会拒绝覆盖并禁用本次会话持久化；先停止 DSH，检查 `.bak` 是否可以恢复（复制回主文件前请自行备份）。
-
-## 7. 诊断包
-
-画布顶部「诊断包」按钮会下载一个 JSON，包含：
-
-- 当前画布快照（契约、决策、热点、门禁报告、历史）
-- 只读工程图投影
-- 画布列表、运行时信息、存储路径
-- 最近 200 条本地指标与 Kvasir 留痕
-
-报告在浏览器本地生成，Hermod 不会上传。**分享前请检查文件中的真实路径、调试现象与证据，并按需脱敏。**
-
-## 8. 反馈
-
-- 使用 [内测反馈模板](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml)。
-- 附上 `doctor --json` 输出与诊断包；不要附完整 `node_modules`。
-- 若门禁失败，请注明阶段、检查名、错误码与 `library_version`。
-
-## 9. 常见问题
-
-**`KICAD_MISSING`**：`kicad-cli` 不在 PATH。修复后重启 DSH。
-
-**`CADQUERY_MISSING`**：`HERMOD_PYTHON` 未设置或 venv 未安装 CadQuery。用 `python -I -c "import cadquery"` 验证。
-
-**`CANVAS_STORE_INVALID`**：画布 JSON 损坏。先备份，再检查 `.bak`；不要删除未知文件。
-
-**`CANVAS_REVISION_CONFLICT`**：另一个窗口已写入画布。画布会自动重载权威快照，重试当前操作即可。
-
-**DSH 版本不匹配**：Hermod 固定面向 `0.2.2-rc.5`。升级 DSH 前先确认插件版本范围。
+仍无法启动？把 `doctor --json` 与诊断包附到[内测反馈](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml)。另见[状态与边界](status.zh.md)与[文档门户](index.zh.md)。

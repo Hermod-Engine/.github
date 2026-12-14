@@ -1,100 +1,91 @@
-# Liste de contrôle de démarrage à froid Hermod
+# Liste de contrôle de démarrage Hermod
 
-[English](cold-start-checklist.md) · [中文](cold-start-checklist.zh.md) · [Français](cold-start-checklist.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
+[English](cold-start-checklist.md) · [中文](cold-start-checklist.zh.md) · [Français](cold-start-checklist.fr.md) · [Portail documentaire](https://hermod-engine.github.io/.github/)
 
-> Préversion : Hermod 0.1.0 est publié sur npm (`dsh-hermod@0.1.0` et sept paquets de plugins) ; la bêta peut toujours s'installer à partir d'archives locales.
+> Préversion : `dsh-hermod@0.1.0` et ses sept plugins sont sur npm ; la dernière préversion peut aussi s'installer depuis des archives locales.
 
-Pour la première semaine de la bêta : cochez chaque élément pour confirmer que « installation → canevas → portes de validation → plans → débogage → diagnostic » est entièrement reproductible. Si une étape échoue, merci de la signaler avec le paquet de diagnostic.
+Utilisez cette liste pour votre premier essai. Cochez chaque point pour confirmer le parcours complet sur votre machine : installation → canevas → de l'exigence aux artefacts réels → contrôles → sélection et fabrication → débogage → diagnostic. En cas d'échec, joignez le paquet de diagnostic au [retour bêta](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml).
 
 ## A. Environnement et installation
 
-- [ ] Node.js ≥ 24.9 (24 LTS recommandé)
-- [ ] `pnpm --version` est 9.x
-- [ ] `dsh --version` est `0.2.2-rc.5`
-- [ ] KiCad 10.0.8 est disponible : `kicad-cli --version`, ou installé dans le répertoire par défaut de la plateforme (bundle d'application macOS / Linux `/usr/bin` / Windows `%ProgramFiles%\KiCad`) ; définissez `KICAD_CLI_PATH` si nécessaire
-- [ ] `$HERMOD_PYTHON -I -c "import cadquery; print(cadquery.__version__)"` renvoie 2.8
-- [ ] Windows utilise `python` et `.venv\Scripts\python.exe` ; macOS/Linux utilisent `python3` et `.venv/bin/python` (`HERMOD_PYTHON` remplace la valeur par défaut)
-- [ ] Les huit archives sont présentes (Bundle + sept plugins, dont `dsh-hermod-brokkr`)
-- [ ] `install-beta.mjs --dry-run --json` affiche 7 dépendances `file:` et le bundle `dsh-hermod`
-- [ ] Après une installation réelle, `node_modules/dsh-hermod/package.json` existe
-- [ ] `doctor.mjs` ne signale aucun `FAIL` ; tous les `WARN` connus ont un correctif consigné
+- [ ] Node.js 24 LTS ou plus récent (minimum 24.9.0)
+- [ ] `pnpm --version` est 9.x et `dsh --version` est `0.2.2-rc.5`
+- [ ] `kicad-cli --version` fonctionne (KiCad 10.0.8), ou `KICAD_CLI_PATH` pointe dessus
+- [ ] `$HERMOD_PYTHON -I -c "import cadquery; print(cadquery.__version__)"` affiche 2.8
+- [ ] `PLATFORMIO_PATH --version` fonctionne (facultatif, requis seulement pour compiler)
+- [ ] `doctor.mjs` n'affiche aucun `FAIL`, et chaque `WARN` a une correction claire ou est ignoré volontairement
+- [ ] Hermod est installé depuis npm (`dsh plugin add -w dsh-hermod@0.1.0`) ou depuis sept archives locales via `install-beta.mjs`
+- [ ] `dsh --profile hermod` démarre et Hermod apparaît dans la barre latérale
 
-## B. Canevas et proposition
+## B. Espace de travail et proposition
 
-- [ ] `dsh --profile hermod` démarre et Hermod apparaît dans la barre latérale gauche
-- [ ] La création d'un canevas réussit et le nœud produit est visible
-- [ ] Renseignez nom/usage/contraintes ; la révision augmente après réécriture du contrat
-- [ ] Générez l'arbre de suggestions d'ingénierie (environ 17 cartes de fonction)
-- [ ] Après actualisation de la page, le canevas, l'arbre et le contrat sont restaurés
-- [ ] La liste déroulante des canevas affiche un titre déterministe (nom de l'exigence ou titre de la carte racine)
+- [ ] Créer un canevas : le nœud produit apparaît dans l'espace de dessin technique
+- [ ] Remplir nom, usage, contraintes et taille du boîtier ; l'écriture du contrat augmente la révision
+- [ ] Générer l'arbre d'ingénierie suggéré (produit → domaines → cartes fonctionnelles → livrables)
+- [ ] Recharger la page : canevas, arbre et contrat sont restaurés
+- [ ] Le sélecteur de canevas affiche un titre significatif et liste vos canevas
+- [ ] La recherche `⌘K` / `Ctrl+K` / `/` trouve cartes, sélections et actions suivantes ; `Échap` l'efface
 
-## C. Sélection de composants et CCS
+## C. De l'exigence aux artefacts réels
 
-- [ ] Lorsque des champs de porte manquent, un nœud de décision est généré au lieu d'une erreur bloquante
-- [ ] La carte de décision affiche une recommandation Mimir (S/A) ou « aucune base pour l'instant »
-- [ ] Après un complément manuel, la réponse à la décision est réécrite dans le contrat et le canevas revient à `Draft`
-- [ ] Les candidats de sélection couvrent : `compute.mcu`, `sense.temperature.i2c`, `interface.usb`, `mechanical.enclosure`, `firmware.application`
-- [ ] Après liaison de la sélection principale, la quantité agrégée du BOM est correcte
-- [ ] Après définition de contraintes strictes, les candidats non conformes sont désactivés
-- [ ] Après verrouillage, la sélection principale ne peut plus être remplacée ; après déverrouillage, elle le peut
-- [ ] Après ajout d'un alternatif, la colonne « Alternatif » est visible dans le détail du BOM
-- [ ] La promotion d'un alternatif au rang de sélection principale réussit ; l'ancienne sélection principale redevient un alternatif et les contraintes strictes sont revérifiées
-- [ ] Le BOM téléchargé via « Exporter CSV » inclut les colonnes alternatif et problèmes de contraintes
-- [ ] Après « Actualiser les devis » avec le scénario « pénurie », le BOM affiche un stock insuffisant/un délai long ; le retour à « normal » efface le risque (données simulées)
+- [ ] L'onglet de conception produit affiche blocs fonctionnels, rails d'alimentation, interfaces, micrologiciel et lacunes explicites
+- [ ] « Générer le schéma » écrit un vrai `.kicad_sch` et lance ERC ; le résultat donne composants et nets
+- [ ] « Générer le PCB » produit une carte adaptée à l'enveloppe et lance DRC ; les métriques de placement (HPWL, longueur de pistes, voies de bus) apparaissent
+- [ ] « Générer le STEP » exporte le modèle de carte et enregistre chemin et taille
+- [ ] « Générer le boîtier » construit un boîtier ouvert autour de la carte, ajoute les ouvertures de connecteurs et donne la cavité intérieure
+- [ ] « Générer le micrologiciel » crée un projet PlatformIO avec `platformio.ini`, source, `hermod.firmware.json` et `include/hermod_board.h`
+- [ ] Le contrôle micrologiciel affiche le contrat de broches (par exemple `U2 : 4/4 correspondent`) face au schéma généré
+- [ ] Un échec de génération renvoie un code structuré et ne change pas la révision
+- [ ] Une enveloppe trop petite renvoie `CANVAS_BOARD_ENVELOPE_TOO_SMALL` (ou l'équivalent boîtier) avec la taille requise
 
-## D. Preuves électroniques et mécaniques
+## D. Contrôles et preuves
 
-- [ ] La porte électronique exécute l'ERC ; la carte de preuve affiche PASS/FAIL, `library_version`, les codes d'erreur
-- [ ] La porte électronique exécute le DRC ; le montage de court-circuit renvoie `DRC_ERROR` et localise le pad
-- [ ] La porte mécanique exécute la vérification géométrique STEP
-- [ ] La vue géométrique affiche un maillage triangulaire réel (WebGL ou rastérisation logicielle)
-- [ ] « Localiser dans le schéma / Localiser dans la géométrie » de la carte de preuve permet de cibler l'emplacement de la violation
-- [ ] Un échec de vérification optionnelle FEA/thermique inter-domaines ne génère qu'un point de risque `Warning`
-- [ ] Après liaison d'une alimentation 5 V à un MCU 3,3 V, l'exécution de la porte `cross_domain` renvoie un nœud de décision `INTERFACE_VOLTAGE_MISMATCH` et un point de risque Critical
-- [ ] Une incompatibilité de protocole (par exemple une source UART reliée à une cible I2C) renvoie `INTERFACE_PROTOCOL_MISMATCH`
-- [ ] Lorsque le courant de crête du contrat dépasse la capacité de l'alimentation liée, `POWER_BUDGET_EXCEEDED` est renvoyé
+- [ ] Les six points de contrôle (proposition, sélection, électronique, mécanique, inter-domaines, débogage) se lancent depuis le canevas
+- [ ] La porte électronique lance ERC et DRC réels ; les cartes de preuve montrent PASS/FAIL, `library_version` et codes d'erreur
+- [ ] La porte mécanique lance un vrai contrôle B-rep de contenance entre STEP carte et cavité du boîtier
+- [ ] La porte de débogage lance une vraie compilation PlatformIO et note la taille de l'artefact
+- [ ] Une carte en court-circuit échoue DRC avec `DRC_ERROR` et localise les pastilles et références concernées
+- [ ] Les vues 3D / dessus PCB rendent le maillage STEP réel et surlignent interférences ou points DRC
+- [ ] « Localiser » une preuve saute à la broche du schéma, à l'annotation géométrique ou au point PCB
+- [ ] Le contrôle inter-domaines détecte tension (`INTERFACE_VOLTAGE_MISMATCH`), protocole (`INTERFACE_PROTOCOL_MISMATCH`), sens/type et dépassement de budget (`POWER_BUDGET_EXCEEDED`), avec cartes de décision et points critiques
+- [ ] Un échec FEA/thermique facultatif crée un point Warning ; un échec requis bloque et crée un point Critical
+- [ ] Si des données d'alimentation continue ou une tolérance mécanique existent, leurs contrôles s'exécutent et bloquent en cas d'échec ; sinon ils sont ignorés
 
-## E. Plans et micrologiciel
+## E. Décisions, sélection et nomenclature
 
-- [ ] Générer un SVG de schéma et le prévisualiser en ligne
-- [ ] Générer un SVG de plan PCB
-- [ ] Générer le BOM / la netlist et renvoyer le nombre de lignes
-- [ ] Exporter le STEP ; `stepPath` est réécrit dans le contrat
-- [ ] Générer un SVG de plan mécanique
-- [ ] La vérification du manifeste micrologiciel réussit (PASS) ; si le manifeste manque, `FIRMWARE_MANIFEST_MISSING` est renvoyé
-- [ ] Après déclaration de `mcuRef` et `pins[]`, PASS lorsque les broches correspondent aux nets du schéma ; `pinCheck` affiche le nombre de correspondances
-- [ ] Une erreur de net attendue renvoie `FIRMWARE_PIN_NET_MISMATCH` ; une broche manquante renvoie `FIRMWARE_PIN_MISSING`
-- [ ] Déclarer `pins[]` alors que le contrat n'a pas de `schematicPath` renvoie `FIRMWARE_SCHEMATIC_MISSING`
-- [ ] Une génération de plan en échec n'avance pas la révision et ne fabrique pas de chemins
-- [ ] Après définition de `boardPath`, « Générer le paquet de fabrication » produit les fichiers Gerber/perçage/position et affiche READY
-- [ ] Après suppression d'un fichier du paquet, « Revérifier » renvoie `MANUFACTURING_FILE_MISSING` et affiche BLOCKED
-- [ ] Si le contrat n'a pas de `boardPath`, `CANVAS_MANUFACTURING_SOURCE_MISSING` est renvoyé et la révision reste inchangée
-- [ ] Après configuration de `manufacturingPanel`, le DFM affiche le nombre de panneaux et l'utilisation ; une bordure de panneau trop petite renvoie `EDGE_RAIL_TOO_SMALL`
-- [ ] Après configuration de `manufacturingImpedance`, le DFM affiche l'impédance calculée ; en cas d'écart à la cible, `IMPEDANCE_OUT_OF_TOLERANCE` bloque l'état prêt
-- [ ] Une fois prêt, « Générer le manifeste de livraison » renvoie une liste de fichiers SHA-256, `transport=local`, sans aucun téléversement
-- [ ] Lorsque l'état n'est pas prêt, `manufacturing.handoff` renvoie `CANVAS_MANUFACTURING_NOT_READY`
+- [ ] Les champs requis manquants deviennent des cartes de décision avec options, recommandation (si connaissance disponible) et saisie libre
+- [ ] Répondre à une décision l'écrit dans le contrat et remet le canevas en `Draft`
+- [ ] Le bassin de candidats couvre les types de sélection intégrés (MCU, capteur de température, USB, boîtier, micrologiciel, etc.)
+- [ ] Lier une sélection principale met à jour les quantités ; les contraintes dures désactivent les candidats inéligibles
+- [ ] Une sélection principale verrouillée ne peut pas être remplacée avant déverrouillage
+- [ ] Ajouter une alternative puis la promouvoir revérifie les contraintes et remet l'ancienne en alternative
+- [ ] « Exporter CSV » produit une nomenclature avec MPN, quantité, références, alternatives, devis, verrou, risque et problèmes de contrainte
+- [ ] Les scénarios de devis simulés (normal, pénurie, hausse, long délai, sans offre) mettent à jour stocks et risques de délai
 
-## F. Débogage et reflux de connaissances
+## F. Fabrication et commande simulée
 
-- [ ] Après soumission des symptômes, des cartes de fonction candidates sont localisées
-- [ ] Chaque suggestion doit porter une preuve pour être validée
-- [ ] Une fois toutes validées, la session passe à `confirmed` et Kvasir écrit `debug-confirmed`
-- [ ] Les propositions d'amélioration peuvent générer des nœuds de décision `upgrade.<cardId>`
-- [ ] apply écrit `upgrades/acceptance` dans la carte ; defer écrit `deferredUpgrades` + un point de risque Warning
-- [ ] La recherche Mimir dans les traces de niveau B marque `promotionRequired`
-- [ ] Les enregistrements de promotion de niveau P n'apparaissent jamais dans les recommandations
+- [ ] « Générer le paquet de fabrication » produit Gerber, perçage et position, état READY
+- [ ] Supprimer un fichier et revérifier renvoie `MANUFACTURING_FILE_MISSING` et BLOCKED
+- [ ] Le DFM montre fermeture du contour, panélisation/utilisation facultative et impédance facultative ; un problème de spécification bloque
+- [ ] « Générer le manifeste de remise » liste les SHA-256 avec `transport=local` et ne téléverse rien
+- [ ] Le devis d'usine simulée varie selon scénario et quantité ; la commande simulée renvoie un reçu `SIM-…` persistant
+- [ ] Demander un devis ou commander avant readiness renvoie `CANVAS_MANUFACTURING_NOT_READY`
 
-## G. Outils de démarrage à froid
+## G. Débogage, améliorations et connaissances
 
-- [ ] `sample.mjs` génère `~/hermod-sample/contract.json` avec tous les chemins absolus
-- [ ] Le contrat d'exemple peut accomplir une exécution de porte Proposal → Mechanical
-- [ ] Le « Paquet de diagnostic » du canevas se télécharge ; le JSON contient canvas/workspace/metrics/kvasirTraces
-- [ ] `$DSH_HOME/hermod-canvases.json.bak` existe après la deuxième écriture
-- [ ] `$DSH_HOME/hermod-metrics.jsonl` contient `gate.run` ou `canvas.event`
-- [ ] Après suppression/corruption du fichier de canevas principal, DSH refuse d'écraser silencieusement (sauvegardez avant de tester)
+- [ ] Soumettre un symptôme affecte les cartes candidates
+- [ ] Chaque suggestion exige une mesure avant de passer
+- [ ] Confirmer une session de débogage écrit localement une trace de niveau B
+- [ ] Les propositions d'amélioration créent des cartes de décision ; `apply` ajoute améliorations/acceptation, `defer` crée un point Warning
+- [ ] Une carte avec sélection principale recevant une amélioration liée affiche une revue de sélection conserver / changer / différer
+- [ ] La recherche de connaissances marque les traces B `promotionRequired` ; le niveau P n'entre jamais dans les recommandations
+- [ ] Le panneau « volant de connaissances » affiche des métriques d'adoption en lecture seule
 
-## H. Retour d'information
+## H. Données, sauvegarde et retour
 
-- [ ] Soumettre le [retour bêta](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml)
-- [ ] Joindre `doctor --json` et le paquet de diagnostic (chemins sensibles vérifiés)
-- [ ] Préciser l'étape en échec, le nom de la vérification, le code d'erreur et les étapes de reproduction
+- [ ] Le bouton « paquet de diagnostic » télécharge un JSON local avec instantané, workspace, métriques et traces
+- [ ] `$DSH_HOME` contient votre stockage de canevas (`.json` ou `.sqlite`), traces et conceptions générées
+- [ ] Après une deuxième écriture, la copie `.bak` existe (backend JSON)
+- [ ] Les scripts de migration/sauvegarde SQLite fonctionnent si ce backend est activé
+- [ ] Vous avez lu [État et limites](status.fr.md) et savez quelles données sont simulées
+- [ ] En cas d'échec, joignez `doctor --json`, le paquet de diagnostic expurgé, l'étape, le code d'erreur et les étapes de reproduction

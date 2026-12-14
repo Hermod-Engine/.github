@@ -1,100 +1,91 @@
 # Hermod 冷启动检查清单
 
-[English](cold-start-checklist.md) · [中文](cold-start-checklist.zh.md) · [Français](cold-start-checklist.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
+[English](cold-start-checklist.md) · [中文](cold-start-checklist.zh.md) · [Français](cold-start-checklist.fr.md) · [文档门户](https://hermod-engine.github.io/.github/)
 
-> 预发布：Hermod 0.1.0 已发布到 npm（`dsh-hermod@0.1.0` 及七个插件包）；内测仍可通过本地 tarball 安装。
+> 预发布：`dsh-hermod@0.1.0` 及七个插件已发布到 npm；最新预发布构建也可从本地 tarball 安装。
 
-用于内测第一周：逐项勾选，确认「安装 → 画布 → 门禁 → 图纸 → 调试 → 诊断」完整可复现。任何一步失败都请附带诊断包反馈。
+第一次使用时按此清单逐项打勾，确认完整路径在你的机器上可用：安装 → 画布 → 需求到真实产物 → 检查 → 选型与制造 → 调试 → 诊断。如果某一步失败，请附上诊断包提交[内测反馈](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml)。
 
 ## A. 环境与安装
 
-- [ ] Node.js ≥ 24.9（推荐 24 LTS）
-- [ ] `pnpm --version` 为 9.x
-- [ ] `dsh --version` 为 `0.2.2-rc.5`
-- [ ] KiCad 10.0.8 可用：`kicad-cli --version`，或已安装到平台默认目录（macOS app bundle / Linux `/usr/bin` / Windows `%ProgramFiles%\KiCad`），必要时设置 `KICAD_CLI_PATH`
-- [ ] `$HERMOD_PYTHON -I -c "import cadquery; print(cadquery.__version__)"` 为 2.8
-- [ ] Windows 使用 `python` 与 `.venv\Scripts\python.exe`；macOS/Linux 使用 `python3` 与 `.venv/bin/python`（`HERMOD_PYTHON` 覆盖默认值）
-- [ ] 八个 tarball 齐全（Bundle + 七插件，含 `dsh-hermod-brokkr`）
-- [ ] `install-beta.mjs --dry-run --json` 显示 7 个 `file:` 依赖与 `dsh-hermod` bundle
-- [ ] 正式安装后 `node_modules/dsh-hermod/package.json` 存在
-- [ ] `doctor.mjs` 无 `FAIL`，已知 `WARN` 均有修复记录
+- [ ] Node.js 为 24 LTS 或更新版本（最低 24.9.0）
+- [ ] `pnpm --version` 为 9.x，`dsh --version` 为 `0.2.2-rc.5`
+- [ ] `kicad-cli --version` 可用（KiCad 10.0.8），或已通过 `KICAD_CLI_PATH` 指定
+- [ ] `$HERMOD_PYTHON -I -c "import cadquery; print(cadquery.__version__)"` 输出 2.8
+- [ ] `PLATFORMIO_PATH --version` 可用（可选，仅真实固件构建需要）
+- [ ] `doctor.mjs` 没有 `FAIL`，每个 `WARN` 都有明确修复办法或是有意跳过
+- [ ] 已通过 npm 安装（`dsh plugin add -w dsh-hermod@0.1.0`），或用 `install-beta.mjs` 从七个本地 tarball 安装
+- [ ] `dsh --profile hermod` 启动后，左侧栏出现 Hermod
 
-## B. 画布与提案
+## B. 工作区与提案
 
-- [ ] `dsh --profile hermod` 启动，左侧栏出现 Hermod
-- [ ] 新建画布成功，产品节点可见
-- [ ] 填写名称/用途/约束，契约写回后 revision 增加
-- [ ] 生成工程建议树（约 17 张功能卡）
-- [ ] 刷新页面后画布、树、契约恢复
-- [ ] 画布下拉显示确定性标题（需求名或根卡标题）
+- [ ] 新建画布后，工程图工作区出现产品节点
+- [ ] 在需求表单填写名称、用途、约束与外壳尺寸，契约写回后 revision 增加
+- [ ] 生成建议设计树（产品 → 域 → 功能卡 → 交付物）
+- [ ] 刷新页面后画布、设计树与契约完整恢复
+- [ ] 画布切换器显示有意义的标题并列出你的画布
+- [ ] `⌘K` / `Ctrl+K` / `/` 搜索能找到卡片、选型与下一步动作，`Esc` 可清除
 
-## C. 选型与 CCS
+## C. 需求到真实产物
 
-- [ ] 门禁缺字段时生成决策节点，而非硬错误
-- [ ] 决策卡显示 Mimir 推荐（S/A）或「暂无依据」
-- [ ] 手工补充后决策解答写回契约，画布回到 `Draft`
-- [ ] 选型候选覆盖：`compute.mcu`、`sense.temperature.i2c`、`interface.usb`、`mechanical.enclosure`、`firmware.application`
-- [ ] 绑定主选型后 BOM 汇总数量正确
-- [ ] 设置硬约束后不满足的候选被禁用
-- [ ] 锁定主选型后无法替换，解锁后可替换
-- [ ] 添加替代料后 BOM 明细「替代」列可见
-- [ ] 替代料晋升为主选型成功，原主选型回退为替代料且重新校验硬约束
-- [ ] 「导出 CSV」下载的 BOM 包含替代料与约束问题列
-- [ ] 「刷新报价」切换「缺货」场景后 BOM 显示库存不足/交期过长，切回「正常」后风险清空（模拟数据）
+- [ ] 产品「设计生成」标签读取规格后显示功能块、电源轨、接口、固件与显式缺口
+- [ ] 「生成原理图」写出真实 `.kicad_sch` 并运行 ERC，结果给出元件与网络数
+- [ ] 「生成 PCB」生成适配外壳包络的板并运行 DRC，显示布局指标（HPWL、走线总长、布线通道）
+- [ ] 「生成 STEP」导出板模型并记录路径与字节数
+- [ ] 「生成外壳」围绕板生成开放顶外壳，按需添加连接器开孔，并报告内腔尺寸
+- [ ] 「生成固件」创建含 `platformio.ini`、源码、`hermod.firmware.json` 与 `include/hermod_board.h` 的 PlatformIO 工程
+- [ ] 固件检查对生成的原理图报告引脚契约结果（例如 `U2: 4/4 匹配`）
+- [ ] 生成失败返回结构化错误码且不改变 revision
+- [ ] 包络放不下时返回 `CANVAS_BOARD_ENVELOPE_TOO_SMALL`（或外壳对应错误）并给出所需尺寸
 
-## D. 电子与机械证据
+## D. 检查与证据
 
-- [ ] 电子门禁运行 ERC，证据卡显示 PASS/FAIL、`library_version`、错误码
-- [ ] 电子门禁运行 DRC，短路夹具返回 `DRC_ERROR` 且定位到焊盘
-- [ ] 机械门禁运行 STEP 几何检查
-- [ ] 几何视图渲染真实三角网格（WebGL 或软件光栅）
-- [ ] 证据卡「定位原理图/定位几何」可聚焦违规位置
-- [ ] 跨域 FEA/热可选检查失败只生成 `Warning` 热点
-- [ ] 绑定 5 V 电源到 3.3 V 主控后运行 `cross_domain` 门禁，返回 `INTERFACE_VOLTAGE_MISMATCH` 决策节点与 Critical 热点
-- [ ] 协议不匹配（如 UART 源接 I2C 目标）返回 `INTERFACE_PROTOCOL_MISMATCH`
-- [ ] 契约峰值电流超过已绑定电源容量时返回 `POWER_BUDGET_EXCEEDED`
+- [ ] 可以在画布上运行提案、选型、电子、机械、跨域与调试六个检查点
+- [ ] 电子门禁运行真实 ERC 与 DRC，证据卡显示 PASS/FAIL、`library_version` 与错误码
+- [ ] 机械门禁对板 STEP 与外壳内腔运行真实 B-rep 容纳检查
+- [ ] 调试门禁运行真实 PlatformIO 构建并记录产物大小
+- [ ] 短路板 DRC 失败并返回 `DRC_ERROR`，定位到相关焊盘与参考位号
+- [ ] 3D / PCB 顶视视图渲染真实 STEP 网格，并标出干涉区域或 DRC 点
+- [ ] 证据「定位」能跳转到原理图引脚、几何标注或 PCB 点
+- [ ] 跨域检查能发现电压（`INTERFACE_VOLTAGE_MISMATCH`）、协议（`INTERFACE_PROTOCOL_MISMATCH`）、方向/类型冲突与电流超预算（`POWER_BUDGET_EXCEEDED`），并生成决策卡与 Critical 热点
+- [ ] 可选 FEA/热阻失败只生成 Warning 热点；必填失败阻断并生成 Critical 热点
+- [ ] 契约存在直流电源数据或机械公差时检查会执行并阻断失败；缺失时跳过
 
-## E. 图纸与固件
+## E. 决策、选型与 BOM
 
-- [ ] 生成原理图 SVG 并内联预览
-- [ ] 生成 PCB 图纸 SVG
-- [ ] 生成 BOM / 网表并返回行数
-- [ ] 导出 STEP，`stepPath` 写回契约
-- [ ] 生成机械图纸 SVG
-- [ ] 固件清单检查 PASS；缺少 manifest 时返回 `FIRMWARE_MANIFEST_MISSING`
-- [ ] 声明 `mcuRef` 与 `pins[]` 后，引脚与原理图网络一致时 PASS，`pinCheck` 显示匹配数
-- [ ] 期望网络错误时返回 `FIRMWARE_PIN_NET_MISMATCH`，缺失引脚返回 `FIRMWARE_PIN_MISSING`
-- [ ] 声明 `pins[]` 但契约缺少 `schematicPath` 时返回 `FIRMWARE_SCHEMATIC_MISSING`
-- [ ] 失败图纸生成不推进 revision、不伪造路径
-- [ ] 设置 `boardPath` 后「生成制造包」产出 Gerber/钻孔/坐标文件并显示 READY
-- [ ] 删除包内任一文件后「重新检查」返回 `MANUFACTURING_FILE_MISSING` 并显示 BLOCKED
-- [ ] 契约缺少 `boardPath` 时返回 `CANVAS_MANUFACTURING_SOURCE_MISSING` 且 revision 不变
-- [ ] 配置 `manufacturingPanel` 后 DFM 显示拼板片数与利用率；工艺边过小返回 `EDGE_RAIL_TOO_SMALL`
-- [ ] 配置 `manufacturingImpedance` 后 DFM 显示计算阻抗；目标偏离时 `IMPEDANCE_OUT_OF_TOLERANCE` 阻断就绪
-- [ ] 就绪后「生成交付清单」返回 SHA-256 文件清单，`transport=local` 且不上传
-- [ ] 未就绪时 `manufacturing.handoff` 返回 `CANVAS_MANUFACTURING_NOT_READY`
+- [ ] 必填字段缺失时生成带选项、推荐（有知识依据时）和自由输入的决策卡
+- [ ] 解答决策后写回契约，画布回到 `Draft`
+- [ ] 候选池覆盖内置选型类型（MCU、温度传感器、USB、外壳、固件等）
+- [ ] 绑定主选型后 BOM 数量更新；硬约束会禁用不满足的候选
+- [ ] 主选型锁定后无法替换，解锁后才能替换
+- [ ] 添加替代料并设为主选型时会重新检查硬约束，原主选型回到替代料
+- [ ] 「导出 CSV」生成包含 MPN、数量、引用卡片、替代料、报价、锁定、风险与约束问题的 BOM
+- [ ] 模拟报价场景（正常、缺货、涨价、长交期、无报价）会更新库存与交期风险
 
-## F. 调试与知识回流
+## F. 制造与模拟下单
 
-- [ ] 提交症状后定位候选功能卡
-- [ ] 每条建议带证据才能通过
-- [ ] 全部通过后会话 `confirmed`，Kvasir 写入 `debug-confirmed`
-- [ ] 升级提案可生成 `upgrade.<cardId>` 决策节点
-- [ ] apply 写入卡片 `upgrades/acceptance`；defer 写入 `deferredUpgrades` + Warning 热点
-- [ ] Mimir 检索 B 级留痕标记 `promotionRequired`
-- [ ] P 级晋升记录不出现在推荐中
+- [ ] 「生成制造包」产出 Gerber、钻孔与坐标文件，状态为 READY
+- [ ] 删除包内任一文件后复查返回 `MANUFACTURING_FILE_MISSING` 且显示 BLOCKED
+- [ ] DFM 显示板框闭合、可选拼板利用率与可选阻抗结果；规格问题会阻断就绪
+- [ ] 「生成交付清单」列出 SHA-256，`transport=local`，不上传任何文件
+- [ ] 模拟板厂报价随场景与数量变化；模拟下单返回 `SIM-…` 回执并持久化
+- [ ] 制造包未就绪时报价或下单返回 `CANVAS_MANUFACTURING_NOT_READY`
 
-## G. 冷启动工具
+## G. 调试、升级与知识
 
-- [ ] `sample.mjs` 生成 `~/hermod-sample/contract.json`，路径均为绝对路径
-- [ ] 示例契约可完成一次 Proposal → Mechanical 门禁
-- [ ] 画布「诊断包」下载成功，JSON 包含 canvas/workspace/metrics/kvasirTraces
-- [ ] `$DSH_HOME/hermod-canvases.json.bak` 在第二次写入后存在
-- [ ] `$DSH_HOME/hermod-metrics.jsonl` 含 `gate.run` 或 `canvas.event`
-- [ ] 删除/损坏主画布文件后，DSH 拒绝静默覆盖（先备份再测试）
+- [ ] 提交调试症状后高亮候选卡片
+- [ ] 每条调试建议都需要实测证据才能通过
+- [ ] 确认调试会话后本地写入一条 B 级留痕
+- [ ] 升级提案生成决策卡；`apply` 写入升级/验收项，`defer` 生成 Warning 热点
+- [ ] 已有主选型的卡片收到选型相关升级时，出现保留/切换/暂缓的选型复核
+- [ ] 知识检索对 B 级留痕标记 `promotionRequired`；P 级永不进入推荐
+- [ ] 「知识飞轮」面板展示只读的推荐采纳指标
 
-## H. 反馈
+## H. 数据、备份与反馈
 
-- [ ] 提交 [内测反馈](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml)
-- [ ] 附 `doctor --json` 与诊断包（已检查敏感路径）
-- [ ] 注明失败阶段、检查名、错误码、复现步骤
+- [ ] 「诊断包」按钮下载本地 JSON，包含快照、工作区、指标与留痕
+- [ ] `$DSH_HOME` 中能找到你的画布存储（`.json` 或 `.sqlite`）、留痕与生成的设计
+- [ ] 第二次写入后存在 `.bak` 画布副本（JSON 后端）
+- [ ] 启用 SQLite 后端时迁移/备份脚本可用
+- [ ] 已阅读[状态与边界](status.zh.md)，了解哪些数据是模拟的
+- [ ] 提交失败时附上 `doctor --json`、脱敏后的诊断包、阶段、错误码与复现步骤
