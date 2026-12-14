@@ -10,6 +10,13 @@ La documentation est disponible en **anglais / chinois / français** ; le portai
 
 ## Jalons actuels
 
+**M32 — Placement PCB conscient de la connectivité, découplage et métriques de routage (terminée)**
+
+- Le modèle de circuit schéma/carte de Thor ajoute des condensateurs de découplage : `C1` (100 nF sur le rail logique) et, avec un régulateur, `C2` (1 uF sur le rail d’entrée), tous deux avec un symbole `hermod:C` intégré et une connexion à GND ; l’ERC réel reste propre.
+- Le placement en grille avec enveloppe de `thor_generate_board` est désormais conscient de la connectivité : poids par paires issus du netlist avec réseaux à fort fanout réduits (`1 / (fanout - 1)`), connecteur ancré dans la première cellule, chaque composant suivant placé gloutonnement dans la cellule libre minimisant la distance de Manhattan pondérée, `C1` épinglé près du MCU et `C2` près du régulateur ; les voies de bus B.Cu sont ordonnées par nombre de pastilles décroissant. `details` ajoute `partPlacements`, `laneOrder`, `routingMetrics{hpwlMm,riserLengthMm,busLengthMm,totalTrackLengthMm}` et une ligne de preuve `layout` ; la disposition sur une ligne sans enveloppe garde sa structure.
+- Heimdall enregistre `routingMetrics` et `laneOrder` dans `contract.design.board` (`null` s’ils sont absents), et le panneau Design du canevas affiche `布局布线 HPWL 220.16 mm · 走线 597.06 mm · 通道 +3V3 → GND → VIN → SCL → SDA`. Tests : Thor 42 (ERC/DRC KiCad réels et assertions de placement), Heimdall 243, Canvas 44 ; total des huit dépôts 419 (comptes inchangés).
+- Vérification en état installé : une exigence de 120 × 80 × 30 mm a généré une carte 4 × 2 de 67,84 × 58,16 mm avec 8 composants / 5 réseaux / 27 pistes / 22 vias, J1 sur le bord avant à -24,65, C1 adjacent à U2 et C2 adjacent à U1, HPWL 220,16 mm et 597,06 mm de longueur totale de pistes (1333,28 mm pour la disposition sur une ligne), DRC réel 0 erreur / 0 non connecté / 8 avertissements de bibliothèque, STEP 42 367 B, boîtier 60 755 B avec l’ouverture avant J1, et porte mécanique réussie (`Proposed`, révision 8) ; l’interface Playwright a affiché les métriques de placement sans erreur console.
+
 **M31 — Ouvertures et dégagements de connecteurs pour les boîtiers générés (terminée)**
 
 - Thor `thor_generate_board` rapporte désormais le placement des connecteurs (`details.connectors` : `id`, `reference`, `kind`, `edge`, `positionMm`, `widthMm`, `depthMm`, `heightMm`, `centerMm`), le contour final (`details.bounds`) et une ligne de preuve `connectors`. Les corps de connecteurs sont des enveloppes nominales d'échafaudage (J1 entrée d'alimentation : empreinte 10 × 10 mm, 6 mm au-dessus de la carte) ; les bords correspondent à `left=-X`, `right=+X`, `front=-Y`, `back=+Y` dans les coordonnées carte/STEP.

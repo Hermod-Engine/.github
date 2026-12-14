@@ -10,6 +10,13 @@
 
 ## 当前里程碑
 
+**M32 — 连接感知 PCB 布局、去耦电容与布线指标（已完成）**
+
+- Thor 原理图/板电路模型新增去耦电容：`C1`（100 nF，逻辑轨）与存在稳压器时的 `C2`（1 uF，输入轨），均使用内嵌 `hermod:C` 符号并接地；真实 ERC 保持通过。
+- `thor_generate_board` 的包络网格布局改为连接感知：依据网表计算器件对权重并对高扇出网络降权（`1 / (fanout - 1)`），连接器锚定首格，之后每个器件贪心放入加权曼哈顿距离最小的空格，`C1` 固定紧邻 MCU、`C2` 紧邻稳压器；B.Cu 总线通道按焊盘数量降序排列。`details` 新增 `partPlacements`、`laneOrder`、`routingMetrics{hpwlMm,riserLengthMm,busLengthMm,totalTrackLengthMm}` 与 `layout` 证据行；无包络单行布局结构保持不变。
+- Heimdall 把 `routingMetrics` 与 `laneOrder` 写入 `contract.design.board`（缺失为 `null`），画布设计面板显示「布局布线 HPWL 220.16 mm · 走线 597.06 mm · 通道 +3V3 → GND → VIN → SCL → SDA」。测试：Thor 42（真实 KiCad ERC/DRC 与布局断言）、Heimdall 243、Canvas 44；八仓库合计 419（数量不变）。
+- 安装态验证：120 × 80 × 30 mm 需求生成 4 × 2 网格、板框 67.84 × 58.16 mm，8 元件 / 5 网络 / 27 条走线 / 22 个过孔，J1 位于前边 -24.65，C1 紧邻 U2、C2 紧邻 U1，HPWL 220.16 mm、总走线长度 597.06 mm（单行布局 1333.28 mm）；真实 DRC 0 error / 0 未连接 / 8 条封装库 warning；STEP 42,367 B、带 J1 前侧开孔的 60,755 B 外壳，机械门禁通过（`Proposed`、revision 8）；Playwright UI 展示布局指标且无控制台错误。
+
 **M31 — 生成外壳的连接器开孔与避让（已完成）**
 
 - Thor `thor_generate_board` 新增连接器定位元数据（`details.connectors`：`id`、`reference`、`kind`、`edge`、`positionMm`、`widthMm`、`depthMm`、`heightMm`、`centerMm`）、最终板框（`details.bounds`）与 `connectors` 证据行。连接器本体为标称脚手架包络（J1 电源输入：10 × 10 mm 占位、板上方 6 mm）；板边映射为 `left=-X`、`right=+X`、`front=-Y`、`back=+Y`，坐标与板/STEP 一致。

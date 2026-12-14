@@ -10,6 +10,13 @@ Documentation is available in **English / 中文 / Français**; the portal, orga
 
 ## Current milestones
 
+**M32 — Connectivity-aware PCB layout, decoupling and routing metrics (completed)**
+
+- The Thor schematic/board circuit model adds decoupling capacitors: `C1` (100 nF on the logic rail) and, with a regulator, `C2` (1 uF on the input rail), both with an embedded `hermod:C` symbol and a GND connection; real ERC stays clean.
+- `thor_generate_board` envelope grid placement is now connectivity-aware: pairwise weights from the netlist with high-fanout nets down-weighted (`1 / (fanout - 1)`), the connector anchored in the first cell, each next part greedily placed in the free cell minimizing weighted Manhattan distance, `C1` pinned next to the MCU and `C2` next to the regulator; B.Cu bus lanes are ordered by descending pad count. `details` adds `partPlacements`, `laneOrder`, `routingMetrics{hpwlMm,riserLengthMm,busLengthMm,totalTrackLengthMm}` and a `layout` evidence line; the no-envelope single-row layout keeps its structure.
+- Heimdall records `routingMetrics` and `laneOrder` in `contract.design.board` (null when absent), and the canvas DesignPanel shows `布局布线 HPWL 220.16 mm · 走线 597.06 mm · 通道 +3V3 → GND → VIN → SCL → SDA`. Tests: Thor 42 (real KiCad ERC/DRC and layout assertions), Heimdall 243, Canvas 44; eight repositories total 419 (unchanged counts).
+- Installed-state verification: a 120 × 80 × 30 mm requirement generated a 4 × 2 board of 67.84 × 58.16 mm with 8 components / 5 nets / 27 tracks / 22 vias, J1 on the front edge at -24.65, C1 adjacent to U2 and C2 adjacent to U1, HPWL 220.16 mm and 597.06 mm total routed track length (1333.28 mm for the single-row layout), real DRC 0 errors / 0 unconnected / 8 footprint-library warnings, STEP 42,367 B, enclosure 60,755 B with the J1 front opening, and a passing mechanical gate (`Proposed`, revision 8); Playwright UI showed the layout metrics with 0 console errors.
+
 **M31 — Connector openings and keep-outs for generated enclosures (completed)**
 
 - Thor `thor_generate_board` now reports connector placement (`details.connectors`: `id`, `reference`, `kind`, `edge`, `positionMm`, `widthMm`, `depthMm`, `heightMm`, `centerMm`), the final outline (`details.bounds`) and a `connectors` evidence line. Connector bodies are nominal scaffold envelopes (J1 power input: 10 × 10 mm footprint, 6 mm above the board top); edges map to `left=-X`, `right=+X`, `front=-Y`, `back=+Y` in board/STEP coordinates.
