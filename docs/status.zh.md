@@ -10,6 +10,13 @@
 
 ## 当前里程碑
 
+**M31 — 生成外壳的连接器开孔与避让（已完成）**
+
+- Thor `thor_generate_board` 新增连接器定位元数据（`details.connectors`：`id`、`reference`、`kind`、`edge`、`positionMm`、`widthMm`、`depthMm`、`heightMm`、`centerMm`）、最终板框（`details.bounds`）与 `connectors` 证据行。连接器本体为标称脚手架包络（J1 电源输入：10 × 10 mm 占位、板上方 6 mm）；板边映射为 `left=-X`、`right=+X`、`front=-Y`、`back=+Y`，坐标与板/STEP 一致。
+- Magni `magni_generate_enclosure` 接受可选 `connectors[]` 与 `openingMarginMm`（默认 1.0）：从板顶向上切出矩形侧壁开孔，直到连接器高度 + 余量（高于壁顶时贯穿开放顶），返回 `openingCount`/`openings[]`（含开口盒子与证据）。重叠开孔返回 `ENCLOSURE_OPENING_OVERLAP`，连接器超出板框返回 `ENCLOSURE_CONNECTOR_OUTSIDE_BOARD`，开孔超出壁面返回 `ENCLOSURE_OPENING_OUT_OF_BOUNDS`，均不写文件；不传连接器时外壳与旧行为一致。
+- Heimdall 把板连接器归一化写入 `contract.design.board.connectors`，在 `generateEnclosure` 中透传给 Magni，并把 `contract.enclosure.openings` / `openingCount` 与 `contract.design.enclosure.openings` 写回契约；失败映射为 `CANVAS_ENCLOSURE_GENERATION_FAILED` 且不改 revision。画布设计面板显示「连接器开孔 J1 · front 12×4 mm」。测试：Thor 42、Magni 19、Heimdall 243、Canvas 44，八仓库合计 419。
+- 真实 DSH 验证：全新 120 × 80 × 30 mm 需求（含 `mounting`）生成板并保存 `J1`（`power-input`、`front`、-16.65），生成 60,760 B 外壳，开孔 `J1 front 12 × 4 mm` 位于 x [-22.65, -10.65]、z [1.52, 5.52]，机械门禁通过（真实 BRep 容纳检查、`Proposed`、revision 8）；实时 UI 点击「生成外壳」后显示「连接器开孔 J1 · front 12×4 mm」，无控制台错误。
+
 **M30 — SSE 实时变更推送（已完成）**
 
 - Heimdall 新增持久订阅（`CanvasService.subscribe`）与需认证的 `GET /hermod/events?canvasId=<id>&since=<revision>` SSE 端点（复用现有 `/hermod` 路由）：`revision` 事件载荷与 `canvas.watch` 一致，空闲流每 15 秒发送 `: ping` 注释，客户端断开或插件卸载会关闭流并释放订阅；`canvas.watch` 保留为兼容端点。

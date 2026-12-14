@@ -10,6 +10,13 @@ Documentation is available in **English / 中文 / Français**; the portal, orga
 
 ## Current milestones
 
+**M31 — Connector openings and keep-outs for generated enclosures (completed)**
+
+- Thor `thor_generate_board` now reports connector placement (`details.connectors`: `id`, `reference`, `kind`, `edge`, `positionMm`, `widthMm`, `depthMm`, `heightMm`, `centerMm`), the final outline (`details.bounds`) and a `connectors` evidence line. Connector bodies are nominal scaffold envelopes (J1 power input: 10 × 10 mm footprint, 6 mm above the board top); edges map to `left=-X`, `right=+X`, `front=-Y`, `back=+Y` in board/STEP coordinates.
+- Magni `magni_generate_enclosure` accepts optional `connectors[]` and `openingMarginMm` (default 1.0): it cuts rectangular side-wall openings from the board top up to connector height + margin (through the open top when taller) and reports `openingCount`/`openings[]` with aperture boxes and evidence. It rejects overlapping openings (`ENCLOSURE_OPENING_OVERLAP`), connectors outside the board outline (`ENCLOSURE_CONNECTOR_OUTSIDE_BOARD`) and openings beyond the wall (`ENCLOSURE_OPENING_OUT_OF_BOUNDS`) without writing a file; omitting connectors keeps the shell unchanged.
+- Heimdall normalizes board connectors into `contract.design.board.connectors`, forwards them in `generateEnclosure`, and stores `contract.enclosure.openings` / `openingCount` plus `contract.design.enclosure.openings`. Failures map to `CANVAS_ENCLOSURE_GENERATION_FAILED` without moving the revision. The canvas DesignPanel shows `连接器开孔 J1 · front 12×4 mm`. Tests: Thor 42, Magni 19, Heimdall 243, Canvas 44, eight repositories total 419.
+- Real DSH verification: a fresh 120 × 80 × 30 mm requirement with `mounting` generated a board storing `J1` (`power-input`, `front`, -16.65), a 60,760 B enclosure with opening `J1 front 12 × 4 mm` at x [-22.65, -10.65], z [1.52, 5.52], and a passing mechanical gate (real BRep containment, `Proposed`, revision 8); clicking 「生成外壳」 in the live UI showed 「连接器开孔 J1 · front 12×4 mm」 with no console errors.
+
 **M30 — Server-Sent Events real-time push (completed)**
 
 - Heimdall adds persistent subscriptions (`CanvasService.subscribe`) and an authenticated `GET /hermod/events?canvasId=<id>&since=<revision>` SSE endpoint on the existing `/hermod` route: `revision` events carry the same payload as `canvas.watch`, idle streams receive a `: ping` comment every 15 seconds, and client disconnects or plugin disposal close the stream and release the subscription. `canvas.watch` remains available as a compatibility endpoint.
