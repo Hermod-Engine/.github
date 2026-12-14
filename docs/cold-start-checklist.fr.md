@@ -2,7 +2,7 @@
 
 [English](cold-start-checklist.md) · [中文](cold-start-checklist.zh.md) · [Français](cold-start-checklist.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
-> Préversion : Hermod 0.1.0 n'est pas encore publié sur npm ; la bêta s'installe à partir d'archives locales.
+> Préversion : Hermod 0.1.0 est publié sur npm (`dsh-hermod@0.1.0` et sept paquets de plugins) ; la bêta peut toujours s'installer à partir d'archives locales.
 
 Pour la première semaine de la bêta : cochez chaque élément pour confirmer que « installation → canevas → portes de validation → plans → débogage → diagnostic » est entièrement reproductible. Si une étape échoue, merci de la signaler avec le paquet de diagnostic.
 

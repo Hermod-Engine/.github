@@ -2,13 +2,25 @@
 
 [English](status.md) · [中文](status.zh.md) · [Français](status.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
-> 预发布：Hermod 0.1.0 尚未发布到 npm；内测通过本地 tarball 安装。
+> 预发布：Hermod 0.1.0 已发布到 npm（`dsh-hermod@0.1.0` 及七个插件包）；内测仍可通过本地 tarball 安装。
 
-更新于 **2026-12-10**。状态以确定性测试与真实 DSH 验证为准，不以 LLM 自述为准。
+更新于 **2026-12-14**。状态以确定性测试与真实 DSH 验证为准，不以 LLM 自述为准。
 
 文档提供 **English / 中文 / Français** 三语版本；门户、组织规范与各仓库 README 采用相同的拆分。门户由 `mkdocs.yml`（三语后缀页面 + `hooks/i18n_links.py`）经 MkDocs Material 构建，并由 `.github/workflows/pages.yml` 发布；构建后会把 `sitemap.xml` 复制到每个页面目录，使 Material 的语言切换预取能解析本地化 sitemap 而不再记录 404。各 README 内嵌 10 组详细架构图，每种语言一套 SVG。架构图由 `.github/scripts/diagrams/generate.py` 生成，`.github/scripts/check-docs.py` 校验三语拆分与相对链接。
 
 ## 当前里程碑
+
+**M28 — npm 安装态回归（已完成）**
+
+- 从内置 `web` 模板创建全新 profile，用 `dsh plugin add -w` 安装已发布的 `dsh-hermod@0.1.0`（无 `file:` 覆盖）；八个包全部从公共 registry 解析，并自动把 `dsh-hermod` 加入 bundle 列表。
+- 设置 `HERMOD_PYTHON` 指向 CadQuery venv、`PLATFORMIO_PATH` 指向 PlatformIO 后，安装包的 `doctor` 返回 `ready:true`（9 pass / 0 warn），`validate-bundle` 无错误。
+- 通过真实的认证 `/hermod/*` HTTP 桥：生成原理图、PCB、STEP、外壳与 native 固件（5 个产物），六阶段门禁全部通过（真实 ERC/DRC、BRep 几何、Brokkr 构建），达到 revision 19 `Proposed`、6 份门禁报告、0 决策、0 热点。浏览器加载画布无控制台错误；重启后画布恢复为 revision 19 与 17 张设计树卡片。
+
+**M27 — npm 0.1.0 首发（已完成）**
+
+- 八个包已发布到公共 npm registry 的 `latest` 标签：`dsh-hermod-thor`、`dsh-hermod-magni`、`dsh-hermod-mimir`、`dsh-hermod-kvasir`、`dsh-hermod-brokkr`、`dsh-hermod-canvas`、`dsh-hermod-heimdall` 与 `dsh-hermod`。
+- registry 元数据确认八个包均为 `latest=0.1.0`，且每个已发布 shasum 与本地发布日志一致。在空目录执行 `npm install dsh-hermod@0.1.0` 成功安装 28 个包，其中包括全部八个 0.1.0 的 Hermod 包。
+- 发布使用带 bypass 2FA 的 granular token；npm 先创建短时 `0.0.0-stage` 占位版本，处理完成后把 `0.1.0` 提升为 `latest`。
 
 **M26 — 精密仪器式工作区 UI（已完成）**
 
@@ -379,11 +391,11 @@
 5. **FEA/热为软约束**：结果带置信度（线性静力 medium、热 low），不能单独作为硬门禁。
 6. **知识飞轮度量只覆盖可归因决策**：`knowledge.metrics` 只统计同时记录 Mimir 推荐与实际选择的 `decision-resolved` 留痕；自由文本或无推荐决策不计入采纳率，也不参与推荐。
 7. **共享存储仍为单身份**：SQLite 后端支持多客户端同步与跨进程按行 CAS，但 DSH 当前只有 owner principal，尚无成员权限与用户归属；JSON 文件后端仍为单进程，默认后端仍是本地 JSON。
-8. **未发布 npm registry**：内测通过本地 tarball + `pnpm.overrides` 安装；正式 registry 解析仍待发布流程确认。
+8. **npm registry 已上线**：八个包 0.1.0 已发布到 npm（`latest`）；内测仍可通过本地 tarball + `pnpm.overrides` 安装。
 9. **平台验证**：macOS 与 Linux（Ubuntu 24.04 arm64 容器）均已用真实 KiCad 10.0.8 + CadQuery 2.8 完成全量回归；Windows 已接入 CI 三平台矩阵与跨平台工具链定位，但尚未在真实 Windows 机器上实机回归。
 10. **画布交互**：拖拽使用 HTML5 dataTransfer，暂不支持触屏手势与 pointer 坐标拖拽。
 11. **跨域检查边界**：只使用显式端口与选型快照，不解析自然语言；机械安装孔/连接器禁区尚未接入；一张卡只有一个主选型，无法推断同一电源卡不同输出端口的具体电压。固件引脚按原理图符号引脚编号/名称精确匹配，不支持别名表。
-12. **生成的原理图、PCB 与 STEP 是确定性脚手架**：M25-B/C/D 能物化 ERC 干净的原理图、DRC 干净的双层板与真实板 STEP，但尚未达到数据手册或量产级：具体 MPN 与引脚映射仍来自选型，布局布线不优化面积/阻抗/热行为（M25-E 已让板适配需求包络，但尚未优化密度）。M25-F 已围绕板生成确定性开放顶外壳，但仍是脚手架壳体（无上盖、连接器开孔或热设计），固件已能生成并对 native 目标离线构建，但嵌入式目标仍依赖 PlatformIO 平台包，且生成的程序是脚手架。npm 发布仍按约定等待负责人授权。
+12. **生成的原理图、PCB 与 STEP 是确定性脚手架**：M25-B/C/D 能物化 ERC 干净的原理图、DRC 干净的双层板与真实板 STEP，但尚未达到数据手册或量产级：具体 MPN 与引脚映射仍来自选型，布局布线不优化面积/阻抗/热行为（M25-E 已让板适配需求包络，但尚未优化密度）。M25-F 已围绕板生成确定性开放顶外壳，但仍是脚手架壳体（无上盖、连接器开孔或热设计），固件已能生成并对 native 目标离线构建，但嵌入式目标仍依赖 PlatformIO 平台包，且生成的程序是脚手架。0.1.0 包已发布到 npm。
 
 ## 下一阶段（建议）
 

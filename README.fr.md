@@ -4,7 +4,7 @@
 
 [English](README.md) · [中文](README.zh.md) · [Français](README.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
-> Préversion : Hermod 0.1.0 n'est pas encore publié sur npm ; la bêta s'installe à partir d'archives locales.
+> Préversion : Hermod 0.1.0 est publié sur npm (`dsh-hermod@0.1.0` et sept paquets de plugins) ; la bêta peut toujours s'installer à partir d'archives locales.
 
 Ce dépôt conserve les normes d'ingénierie inter-dépôts, les modèles d'Issue/PR, les modèles de CI, l'outillage documentaire et le portail de bêta à démarrage à froid.
 

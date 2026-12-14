@@ -2,7 +2,7 @@
 
 [English](onboarding-local.md) · [中文](onboarding-local.zh.md) · [Français](onboarding-local.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
-> 预发布：Hermod 0.1.0 尚未发布到 npm；内测通过本地 tarball 安装。
+> 预发布：Hermod 0.1.0 已发布到 npm（`dsh-hermod@0.1.0` 及七个插件包）；内测仍可通过本地 tarball 安装。
 
 本指南面向冷启动内测：**每位测试者使用自己的 DSH profile**，同一版本 tarball，数据与日志只保存在本机。Hermod 不会上传画布、调试记录或指标。
 
@@ -90,6 +90,24 @@ done
 `prepack` 会先构建 `lib/`，因此 tarball 总是包含最新代码与执行器 `scripts/`、Mimir `knowledge/`。
 
 ## 3. 安装到本机 profile
+
+### 方案 A — 从 npm registry 安装（0.1.0）
+
+八个包已发布到 npm。从内置 web 模板创建 profile 并添加 Bundle，DSH 会自动把 `dsh-hermod` 写入 `dsh.profile.bundles`：
+
+```sh
+dsh --profile hermod --from-default-profile web --dump-config
+dsh plugin --profile hermod add -w dsh-hermod@0.1.0
+export DSH_HOME="$HOME/.dsh"
+export HERMOD_PYTHON="$HOME/.hermod-py/bin/python"      # 第 1 节的 CadQuery venv
+export PLATFORMIO_PATH="$HOME/.platformio/penv/bin/pio" # 可选；固件构建
+dsh --profile hermod
+```
+
+npm 包不包含 KiCad、CadQuery 或 PlatformIO，请按第 1 节安装。使用本地 tarball 安装器请见下方方案 B。
+
+### 方案 B — 从本地 tarball 安装
+
 
 安装器会合并（而不是覆盖）已有 profile manifest，把每个插件用 `pnpm.overrides` 固定到本地 tarball，然后执行一次 `pnpm install`：
 

@@ -120,7 +120,7 @@ Chaque testeur utilise un profil local personnel ; canevas, traces de débogage 
 - Les devis fournisseurs et le vivier de candidats sont des données locales / simulées ; à vérifier manuellement avant achat.
 - FEA et thermique sont des contraintes souples avec niveaux de confiance, jamais des portes dures.
 - Windows est couvert par les tests unitaires et la matrice CI, mais n'a pas encore été régressé sur une machine réelle.
-- Les paquets ne sont pas encore publiés sur npm ; la beta s'installe depuis des tarballs locaux.
+- Les paquets 0.1.0 sont publiés sur npm (`dsh-hermod` et sept plugins) ; la beta peut toujours s'installer depuis des tarballs locaux.
 
 Voir la [page d'état](status.fr.md) pour l'historique des jalons et les limites complètes.
 

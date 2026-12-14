@@ -2,7 +2,7 @@
 
 [English](0001-shared-canvas-sqlite.md) · [中文](0001-shared-canvas-sqlite.zh.md) · [Français](0001-shared-canvas-sqlite.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
-> 预发布：Hermod 0.1.0 尚未发布到 npm；内测通过本地 tarball 安装。
+> 预发布：Hermod 0.1.0 已发布到 npm（`dsh-hermod@0.1.0` 及七个插件包）；内测仍可通过本地 tarball 安装。
 
 - 状态：已接受（2026-12-09）
 - 决策者：项目负责人（选择 SQLite）

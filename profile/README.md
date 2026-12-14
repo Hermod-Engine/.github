@@ -4,7 +4,7 @@
 
 [English](README.md) · [中文](README.zh.md) · [Français](README.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
-> Pre-release: Hermod 0.1.0 is not yet published to npm; the beta installs from local tarballs.
+> Pre-release: Hermod 0.1.0 is published on npm (`dsh-hermod@0.1.0` plus seven plugin packages); the beta can still install from local tarballs.
 
 **An end-to-end design Copilot for mechatronic products.** Built on DSH (DeepSeek Harness), it turns "proposal → component selection → electrical design → mechanical design → cross-domain validation → debug reflux" into a closed loop with deterministic gates.
 

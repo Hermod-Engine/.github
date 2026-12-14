@@ -2,7 +2,7 @@
 
 [English](0001-shared-canvas-sqlite.md) · [中文](0001-shared-canvas-sqlite.zh.md) · [Français](0001-shared-canvas-sqlite.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
-> Pre-release: Hermod 0.1.0 is not yet published to npm; the beta installs from local tarballs.
+> Pre-release: Hermod 0.1.0 is published on npm (`dsh-hermod@0.1.0` plus seven plugin packages); the beta can still install from local tarballs.
 
 - Status: Accepted (2026-12-09)
 - Decision maker: project lead (chose SQLite)

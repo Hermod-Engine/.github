@@ -2,7 +2,7 @@
 
 [English](onboarding-local.md) · [中文](onboarding-local.zh.md) · [Français](onboarding-local.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
-> Préversion : Hermod 0.1.0 n'est pas encore publié sur npm ; la bêta s'installe à partir d'archives locales.
+> Préversion : Hermod 0.1.0 est publié sur npm (`dsh-hermod@0.1.0` et sept paquets de plugins) ; la bêta peut toujours s'installer à partir d'archives locales.
 
 Ce guide s'adresse à la bêta en démarrage à froid : **chaque testeur utilise son propre profil DSH**, avec des archives de même version ; les données et les journaux restent uniquement sur la machine locale. Hermod ne téléverse jamais les canevas, les enregistrements de débogage ni les métriques.
 
@@ -90,6 +90,24 @@ done
 `prepack` construit d'abord `lib/`, donc les archives contiennent toujours le code le plus récent ainsi que les `scripts/` des exécuteurs et le `knowledge/` de Mimir.
 
 ## 3. Installer dans le profil local
+
+### Option A — depuis le registre npm (0.1.0)
+
+Les huit paquets sont publiés sur npm. Créez un profil à partir du modèle web fourni et ajoutez le bundle ; DSH inscrit `dsh-hermod` dans `dsh.profile.bundles` automatiquement :
+
+```sh
+dsh --profile hermod --from-default-profile web --dump-config
+dsh plugin --profile hermod add -w dsh-hermod@0.1.0
+export DSH_HOME="$HOME/.dsh"
+export HERMOD_PYTHON="$HOME/.hermod-py/bin/python"      # venv CadQuery de la section 1
+export PLATFORMIO_PATH="$HOME/.platformio/penv/bin/pio" # facultatif ; builds firmware
+dsh --profile hermod
+```
+
+Les paquets npm n'incluent ni KiCad, ni CadQuery, ni PlatformIO ; installez-les comme indiqué à la section 1. Pour l'installateur par tarballs locaux, voir l'option B ci-dessous.
+
+### Option B — depuis des archives locales
+
 
 L'installateur fusionne (au lieu d'écraser) le manifeste de profil existant, épingle chaque plugin sur l'archive locale via `pnpm.overrides`, puis exécute une fois `pnpm install` :
 

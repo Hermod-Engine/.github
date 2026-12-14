@@ -120,7 +120,7 @@ Each tester uses a personal local profile; canvases, debug traces and metrics st
 - Supplier quotes and the candidate pool are local/simulated data; verify manually before procurement.
 - FEA and thermal checks are soft constraints with confidence tiers, never hard gates.
 - Windows is covered by unit tests and the CI matrix but has not yet been regressed on a real machine.
-- Packages are not published to npm yet; the beta installs from local tarballs.
+- Packages 0.1.0 are published on npm (`dsh-hermod` and seven plugins); the beta can still install from local tarballs.
 
 Read the full [status page](status.md) for milestone history and boundaries.
 

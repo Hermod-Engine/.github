@@ -2,13 +2,25 @@
 
 [English](status.md) · [中文](status.zh.md) · [Français](status.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
-> Préversion : Hermod 0.1.0 n'est pas encore publié sur npm ; la bêta s'installe à partir d'archives locales.
+> Préversion : Hermod 0.1.0 est publié sur npm (`dsh-hermod@0.1.0` et sept paquets de plugins) ; la bêta peut toujours s'installer à partir d'archives locales.
 
-Mis à jour le **2026-12-10**. L'état s'appuie sur les tests déterministes et la vérification DSH réelle, non sur les déclarations du LLM.
+Mis à jour le **2026-12-14**. L'état s'appuie sur les tests déterministes et la vérification DSH réelle, non sur les déclarations du LLM.
 
 La documentation est disponible en **anglais / chinois / français** ; le portail, les normes d'organisation et le README de chaque dépôt suivent la même répartition. Le portail est construit avec MkDocs Material depuis `mkdocs.yml` (pages trilingues à suffixe, `hooks/i18n_links.py`) et déployé par `.github/workflows/pages.yml` ; une étape post-build copie `sitemap.xml` dans chaque répertoire de page afin que l'aperçu linguistique de Material résolve les sitemaps localisés au lieu de journaliser des 404. Dix schémas d'architecture détaillés sont intégrés aux README, avec un jeu SVG par langue. Ils sont générés par `.github/scripts/diagrams/generate.py`, et `.github/scripts/check-docs.py` valide la répartition trilingue et les liens relatifs.
 
 ## Jalons actuels
+
+**M28 — Régression du profil installé depuis npm (terminée)**
+
+- Un profil neuf créé depuis le modèle `web` fourni a installé `dsh-hermod@0.1.0` publié via `dsh plugin add -w` (sans surcharge `file:`). L'installation a résolu les huit paquets depuis le registre public et ajouté `dsh-hermod` à la liste des bundles.
+- Avec `HERMOD_PYTHON` pointant vers le venv CadQuery et `PLATFORMIO_PATH` vers PlatformIO, le `doctor` du paquet installé a renvoyé `ready:true` (9 pass, 0 warn) et `validate-bundle` n'a signalé aucune erreur.
+- Via le vrai pont HTTP authentifié `/hermod/*`, le profil a généré schéma, carte, STEP, boîtier et firmware natif (5 artefacts), franchi les six portes (ERC/DRC réels, géométrie BRep, build Brokkr) et atteint la révision 19 `Proposed` avec 6 rapports de porte, 0 décision et 0 hotspot. Le navigateur a chargé le canevas sans erreur console ; après redémarrage, le canevas restauré est en révision 19 avec 17 cartes d'arbre.
+
+**M27 — Publication npm 0.1.0 (terminée)**
+
+- Huit paquets ont été publiés sur le registre npm public avec le tag `latest` : `dsh-hermod-thor`, `dsh-hermod-magni`, `dsh-hermod-mimir`, `dsh-hermod-kvasir`, `dsh-hermod-brokkr`, `dsh-hermod-canvas`, `dsh-hermod-heimdall` et `dsh-hermod`.
+- Les métadonnées du registre confirment `latest=0.1.0` pour les huit paquets et chaque shasum publié correspond au journal de publication local. Un `npm install dsh-hermod@0.1.0` propre dans un répertoire vide a installé 28 paquets, dont les huit paquets Hermod en 0.1.0.
+- La publication a utilisé un jeton granulaire avec bypass 2FA ; npm a créé un placeholder temporaire `0.0.0-stage` puis a promu `0.1.0` en `latest` après traitement.
 
 **M26 — Interface de poste de précision (terminée)**
 
@@ -379,11 +391,11 @@ La documentation est disponible en **anglais / chinois / français** ; le portai
 5. **FEA/thermique sont des contraintes souples** : les résultats portent un niveau de confiance (statique linéaire medium, thermique low) et ne peuvent servir seuls de porte de validation dure.
 6. **Les métriques du volant de connaissances ne couvrent que les décisions attribuables** : `knowledge.metrics` ne compte que les traces `decision-resolved` enregistrant à la fois la recommandation Mimir et le choix réel ; les décisions en texte libre ou sans recommandation ne sont pas comptées dans le taux d'adoption et ne participent pas aux recommandations.
 7. **Le stockage partagé reste mono-identité** : le backend SQLite prend en charge la synchronisation multi-client et le CAS par ligne entre processus, mais DSH ne fournit actuellement que le principal `owner`, sans permissions de membres ni attribution utilisateur ; le backend fichier JSON reste mono-processus et le backend par défaut demeure le JSON local.
-8. **Non publié sur le registre npm** : la bêta s'installe via des tarballs locaux + `pnpm.overrides` ; la résolution officielle par registre attend encore la confirmation du processus de publication.
+8. **Les paquets sont publiés sur le registre npm** : les huit paquets 0.1.0 sont publiés sur npm (`latest`) ; la bêta peut toujours s'installer via des tarballs locaux + `pnpm.overrides`.
 9. **Vérification de plateforme** : macOS et Linux (conteneur Ubuntu 24.04 arm64) ont tous deux terminé la régression complète avec de vrais KiCad 10.0.8 + CadQuery 2.8 ; Windows est intégré à la matrice CI à trois plateformes et à la localisation multiplateforme de la chaîne d'outils, mais n'a pas encore été régressé sur une vraie machine Windows.
 10. **Interaction du canevas** : le glisser-déposer utilise HTML5 dataTransfer ; les gestes tactiles et le glisser-déposer par coordonnées de pointeur ne sont pas encore pris en charge.
 11. **Limites de la vérification inter-domaines** : seuls les ports explicites et les instantanés de sélection sont utilisés, sans analyse du langage naturel ; les zones interdites des trous de montage/connecteurs mécaniques ne sont pas encore intégrées ; une carte n'a qu'une seule sélection principale, les tensions spécifiques des différents ports de sortie d'une même carte d'alimentation ne peuvent donc pas être déduites. Les broches firmware sont mises en correspondance exacte par numéro/nom de broche du symbole de schéma, sans table d'alias.
-12. **Le schéma, le PCB et le STEP générés sont des échafaudages déterministes** : M25-B/C/D matérialisent un schéma propre à l'ERC, une carte bicouche propre au DRC et un STEP de carte réel, mais pas encore conformes aux fiches techniques ni à la production : les MPN et brochages concrets viennent toujours de la sélection, le placement et le routage n'optimisent ni la surface, ni l'impédance, ni le thermique (M25-E adapte la carte à l'enveloppe de l'exigence mais n'optimise pas la densité). M25-F génère un boîtier ouvert déterministe autour de la carte, mais il reste une coque échafaudage (sans couvercle, découpes de connecteurs ni conception thermique) ; le micrologiciel est désormais généré et se construit hors ligne pour les cibles native, mais les cibles embarquées dépendent encore des paquets de plateforme PlatformIO et le programme généré est un échafaudage. La publication npm attend toujours l'autorisation du responsable.
+12. **Le schéma, le PCB et le STEP générés sont des échafaudages déterministes** : M25-B/C/D matérialisent un schéma propre à l'ERC, une carte bicouche propre au DRC et un STEP de carte réel, mais pas encore conformes aux fiches techniques ni à la production : les MPN et brochages concrets viennent toujours de la sélection, le placement et le routage n'optimisent ni la surface, ni l'impédance, ni le thermique (M25-E adapte la carte à l'enveloppe de l'exigence mais n'optimise pas la densité). M25-F génère un boîtier ouvert déterministe autour de la carte, mais il reste une coque échafaudage (sans couvercle, découpes de connecteurs ni conception thermique) ; le micrologiciel est désormais généré et se construit hors ligne pour les cibles native, mais les cibles embarquées dépendent encore des paquets de plateforme PlatformIO et le programme généré est un échafaudage. Les paquets 0.1.0 sont publiés sur npm.
 
 ## Prochaine étape (suggestions)
 

@@ -4,7 +4,7 @@
 
 [English](README.md) · [中文](README.zh.md) · [Français](README.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
-> Préversion : Hermod 0.1.0 n'est pas encore publié sur npm ; la bêta s'installe à partir d'archives locales.
+> Préversion : Hermod 0.1.0 est publié sur npm (`dsh-hermod@0.1.0` et sept paquets de plugins) ; la bêta peut toujours s'installer à partir d'archives locales.
 
 **Un Copilot de conception de bout en bout pour les produits mécatroniques.** Basé sur DSH (DeepSeek Harness), il transforme « proposition → sélection de composants → conception électronique → conception mécanique → validation inter-domaines → reflux de débogage » en une boucle fermée dotée de portes de validation déterministes.
 

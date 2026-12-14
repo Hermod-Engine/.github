@@ -2,7 +2,7 @@
 
 [English](cold-start-checklist.md) · [中文](cold-start-checklist.zh.md) · [Français](cold-start-checklist.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
-> 预发布：Hermod 0.1.0 尚未发布到 npm；内测通过本地 tarball 安装。
+> 预发布：Hermod 0.1.0 已发布到 npm（`dsh-hermod@0.1.0` 及七个插件包）；内测仍可通过本地 tarball 安装。
 
 用于内测第一周：逐项勾选，确认「安装 → 画布 → 门禁 → 图纸 → 调试 → 诊断」完整可复现。任何一步失败都请附带诊断包反馈。
 

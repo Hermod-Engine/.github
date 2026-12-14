@@ -120,7 +120,7 @@ dsh --profile hermod
 - 供应商报价与候选池是本地/模拟数据；采购前需人工核验。
 - FEA 与热阻是带置信度分档的软约束，不能单独充当硬门禁。
 - Windows 由单元测试与 CI 矩阵覆盖，尚未在真实 Windows 实机上回归。
-- 包尚未发布到 npm；beta 通过本地 tarball 安装。
+- 0.1.0 包已发布到 npm（`dsh-hermod` 及七个插件）；beta 仍可通过本地 tarball 安装。
 
 里程碑历史与完整边界见[状态页](status.zh.md)。
 
