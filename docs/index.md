@@ -120,6 +120,6 @@ Hermod runs as a personal local profile. See the [local installation guide](onbo
 
 ## Status & feedback
 
-Hermod is in pre-release. The current codebase passes a full local release regression with 437 automated checks, real KiCad/CadQuery/PlatformIO runs, and a fresh-profile end-to-end flow that generates all artifacts and passes all six checkpoints. See [Status & limits](status.md) for what is verified and what is not yet production-grade.
+Hermod is in pre-release. The current codebase passes a full local release regression with 440 automated checks, real KiCad/CadQuery/PlatformIO runs, and a fresh-profile end-to-end flow that generates all artifacts and passes all six checkpoints. See [Status & limits](status.md) for what is verified and what is not yet production-grade.
 
 Can't get through your first run? Send the diagnostics bundle — [beta feedback](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml){ .md-button .md-button--primary }

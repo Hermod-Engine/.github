@@ -11,7 +11,7 @@
 | 项目 | 状态 |
 | --- | --- |
 | npm 发布 | `dsh-hermod@0.1.0` 与 7 个插件已在公共 registry |
-| 自动化测试 | 8 个仓库共 **437** 项通过（Heimdall 249、Thor 45、Magni 19、Brokkr 19、Mimir 22、Kvasir 12、Canvas 44、Bundle 27） |
+| 自动化测试 | 8 个仓库共 **440** 项通过（Heimdall 251、Thor 45、Magni 19、Brokkr 20、Mimir 22、Kvasir 12、Canvas 44、Bundle 27） |
 | 发布前回归 | 从 tarball 安装到全新 DSH profile；需求 → 原理图、PCB、STEP、外壳、固件；六个检查点全部以真实 ERC/DRC、B-rep 几何与 PlatformIO 构建通过 |
 | 工具链检查 | `doctor` READY：Node 24/25、DSH `0.2.2-rc.5`、KiCad `10.0.8`、CadQuery `2.8`、PlatformIO `6.2` |
 | 数据处理 | 全部保存在本机 `$DSH_HOME`，不上传，不发起网络订单 |
@@ -20,10 +20,10 @@
 
 | 能力 | 验证方式 |
 | --- | --- |
-| 需求 → 设计规格 | 面向环境传感节点（温湿度、气压、IMU）与 USB 传感器设备（USB Type-C 连接器 + MCU D-/D+ 引脚）的确定性编译；不支持的能力变成明确的必填缺口，而不是猜测 |
+| 需求 → 设计规格 | 面向环境传感节点（温湿度、气压、IMU）与 USB 传感器设备（USB Type-C 连接器 + MCU D-/D+ 引脚、CDC/HID USB 描述符骨架）的确定性编译；不支持的能力变成明确的必填缺口，而不是猜测 |
 | 生成原理图与 PCB | 生成真实 KiCad 文件并在生成时运行 ERC/DRC；包络感知网格布局、去耦电容与布局布线指标 |
 | 生成 STEP 与外壳 | 真实板 STEP；CadQuery 开放顶外壳与连接器开孔；B-rep 容纳检查按生成腔体通过 |
-| 生成固件并构建 | PlatformIO 工程含引脚头文件与目标模板；引脚契约对照原理图网表校验；真实 native 构建产出 `program` |
+| 生成固件并构建 | PlatformIO 工程含引脚头文件、USB 描述符骨架（`HERMOD_USB_CLASS`/`HERMOD_USB_PRODUCT`）与目标模板；引脚契约对照原理图网表校验；真实 native 构建产出 `program` |
 | 六个检查点 | 提案、选型、电子、机械、跨域与调试；返回带错误码与文件路径的结构化证据 |
 | 选型、BOM、替代料与报价 | 20 个内置选型类型，支持硬约束与锁定；替代料可晋升为主选型；模拟供应商报价含五种场景 |
 | 制造包 | Gerber、Excellon 钻孔与坐标文件；DFM 检查板框、拼板与 IPC-2141 微带阻抗；本地-only 交付清单与 SHA-256 |
