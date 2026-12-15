@@ -11,7 +11,7 @@ This page tells you what works today, how it was verified, which parts are simul
 | Item | Status |
 | --- | --- |
 | npm release | `dsh-hermod@0.1.0` + 7 plugins on the public registry |
-| Automated checks | **430** passing across 8 repositories (Heimdall 246, Thor 42, Magni 19, Brokkr 18, Mimir 22, Kvasir 12, Canvas 44, Bundle 27) |
+| Automated checks | **437** passing across 8 repositories (Heimdall 249, Thor 45, Magni 19, Brokkr 19, Mimir 22, Kvasir 12, Canvas 44, Bundle 27) |
 | Pre-release regression | Fresh DSH profile installed from tarballs; requirement → schematic, PCB, STEP, enclosure, firmware; all six checkpoints passed with real ERC/DRC, B-rep geometry and PlatformIO build |
 | Toolchain check | `doctor` READY with Node 24/25, DSH `0.2.2-rc.5`, KiCad `10.0.8`, CadQuery `2.8`, PlatformIO `6.2` |
 | Data handling | Fully local under `$DSH_HOME`; no uploads, no network order placement |
@@ -20,7 +20,7 @@ This page tells you what works today, how it was verified, which parts are simul
 
 | Capability | How it is verified |
 | --- | --- |
-| Requirement → design specification | Deterministic compiler; unsupported capabilities become explicit required gaps instead of guesses |
+| Requirement → design specification | Deterministic compiler for environmental sensor nodes (temperature, humidity, pressure, IMU) and USB sensor devices (USB Type-C connector + MCU D-/D+ pins); unsupported capabilities become explicit required gaps instead of guesses |
 | Generate schematic and PCB | Real KiCad files with ERC/DRC run during generation; envelope-aware grid layout with decoupling capacitors and routing metrics |
 | Generate STEP and enclosure | Real board STEP; CadQuery open-top enclosure with connector openings; B-rep containment check passes against the generated cavity |
 | Generate firmware and build | PlatformIO project with pin header and target-specific template; pin contract checked against the schematic netlist; real native build produces `program` |
@@ -50,7 +50,7 @@ This page tells you what works today, how it was verified, which parts are simul
 
 ## Known limits
 
-- **Design generation scope**: the starter generator targets a focused vocabulary — power input, optional 3.3 V regulator, one MCU, I²C sensor/display, decoupling, pull-ups and ground. Cameras, motors, LoRa/cellular/Ethernet, industrial buses and audio are reported as required gaps rather than generated.
+- **Design generation scope**: the starter generator targets a focused vocabulary — power input or USB Type-C, optional 3.3 V regulator, one MCU, I²C sensors (temperature, humidity, pressure/environment, IMU)/display, decoupling, pull-ups and ground. Cameras, motors, LoRa/cellular/Ethernet, industrial buses and audio are reported as required gaps rather than generated.
 - **Layout**: envelope-aware grid placement is a deterministic scaffold, not a full autorouter or high-speed layout engine.
 - **Firmware**: templates cover `native`, ESP32/ESP32-S3 and Arduino targets; flashing and on-device debugging are not exposed by default.
 - **Windows**: unit tests and CI cover Windows paths; real KiCad/CadQuery toolchain regression on a Windows machine is still pending.

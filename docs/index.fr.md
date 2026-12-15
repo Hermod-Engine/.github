@@ -120,6 +120,6 @@ Hermod fonctionne comme un profil local personnel. Voir le [guide d'installation
 
 ## État et retour
 
-Hermod est en préversion. Le code actuel passe une régression locale complète avant publication : 430 contrôles automatisés, exécutions réelles KiCad/CadQuery/PlatformIO et un parcours de bout en bout dans un profil neuf qui génère tous les artefacts et franchit les six points de contrôle. Voir [État et limites](status.fr.md) pour ce qui est vérifié et ce qui n'est pas encore de qualité production.
+Hermod est en préversion. Le code actuel passe une régression locale complète avant publication : 437 contrôles automatisés, exécutions réelles KiCad/CadQuery/PlatformIO et un parcours de bout en bout dans un profil neuf qui génère tous les artefacts et franchit les six points de contrôle. Voir [État et limites](status.fr.md) pour ce qui est vérifié et ce qui n'est pas encore de qualité production.
 
 Un souci au premier lancement ? Envoyez le paquet de diagnostic — [retour bêta](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml){ .md-button .md-button--primary }

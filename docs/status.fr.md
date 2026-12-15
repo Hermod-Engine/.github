@@ -11,7 +11,7 @@ Cette page indique ce qui fonctionne aujourd'hui, comment cela a été vérifié
 | Élément | État |
 | --- | --- |
 | Publication npm | `dsh-hermod@0.1.0` + 7 plugins sur le registre public |
-| Vérification automatisée | **430** contrôles réussis sur 8 dépôts (Heimdall 246, Thor 42, Magni 19, Brokkr 18, Mimir 22, Kvasir 12, Canvas 44, Bundle 27) |
+| Vérification automatisée | **437** contrôles réussis sur 8 dépôts (Heimdall 249, Thor 45, Magni 19, Brokkr 19, Mimir 22, Kvasir 12, Canvas 44, Bundle 27) |
 | Régression préversion | Profil DSH neuf installé depuis les archives ; exigence → schéma, PCB, STEP, boîtier, micrologiciel ; les six points de contrôle passent avec ERC/DRC réels, géométrie B-rep et compilation PlatformIO |
 | Outils | `doctor` READY avec Node 24/25, DSH `0.2.2-rc.5`, KiCad `10.0.8`, CadQuery `2.8`, PlatformIO `6.2` |
 | Données | Entièrement locales sous `$DSH_HOME` ; aucun téléversement, aucune commande réseau |
@@ -20,7 +20,7 @@ Cette page indique ce qui fonctionne aujourd'hui, comment cela a été vérifié
 
 | Capacité | Vérification |
 | --- | --- |
-| Exigence → spécification | Compilation déterministe ; les capacités non prises en charge deviennent des lacunes requises explicites |
+| Exigence → spécification | Compilation déterministe pour nœuds capteurs environnementaux (température, humidité, pression, IMU) et dispositifs capteurs USB (connecteur USB Type-C + broches D-/D+ du MCU) ; les capacités non prises en charge deviennent des lacunes requises explicites |
 | Générer schéma et PCB | Vrais fichiers KiCad avec ERC/DRC à la génération ; placement en grille respectueux de l'enveloppe, condensateurs de découplage et métriques de routage |
 | Générer STEP et boîtier | STEP de carte réel ; boîtier ouvert CadQuery avec ouvertures de connecteurs ; contrôle B-rep de contenance réussi |
 | Générer et compiler le micrologiciel | Projet PlatformIO avec en-tête de broches et modèle cible ; contrat de broches vérifié sur la netlist du schéma ; vraie compilation native produisant `program` |
@@ -50,7 +50,7 @@ Cette page indique ce qui fonctionne aujourd'hui, comment cela a été vérifié
 
 ## Limites connues
 
-- **Périmètre de génération** : le générateur de départ vise un vocabulaire ciblé — entrée d'alimentation, régulateur 3,3 V optionnel, un MCU, capteur/écran I²C, découplage, pull-ups et masse. Caméras, moteurs, LoRa/cellulaire/Ethernet, bus industriels et audio sont signalés comme lacunes requises.
+- **Périmètre de génération** : le générateur de départ vise un vocabulaire ciblé — entrée d'alimentation ou USB Type-C, régulateur 3,3 V optionnel, un MCU, capteurs/écran I²C (température, humidité, pression/environnement, IMU), découplage, pull-ups et masse. Caméras, moteurs, LoRa/cellulaire/Ethernet, bus industriels et audio sont signalés comme lacunes requises.
 - **Placement** : la grille respectueuse de l'enveloppe est un échafaudage déterministe, pas un routeur automatique complet.
 - **Micrologiciel** : les modèles couvrent `native`, ESP32/ESP32-S3 et Arduino ; le flashage et le débogage embarqué ne sont pas exposés par défaut.
 - **Windows** : tests unitaires et CI couvrent les chemins Windows ; la régression réelle KiCad/CadQuery sur machine Windows reste à faire.
