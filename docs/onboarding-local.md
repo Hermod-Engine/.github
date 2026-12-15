@@ -156,6 +156,15 @@ Hermod stores its data locally under `$DSH_HOME` (default `~/.dsh`):
 - **Generated designs**: `$DSH_HOME/hermod-designs/<canvas>/`.
 - **Diagnostics**: the 「诊断包」 button in the canvas exports a local JSON with snapshot, workspace projection, metrics and traces. It is never uploaded automatically.
 
+Create a verified local backup before upgrading, and restore it later:
+
+```sh
+node node_modules/dsh-hermod/scripts/backup-profile.mjs --out ~/hermod-backup
+node node_modules/dsh-hermod/scripts/restore-profile.mjs --backup ~/hermod-backup --dry-run
+```
+
+Add `--include-designs` to include generated designs, and `--force` only when you intend to overwrite existing targets. The backup contains a SHA-256 `manifest.json` and is verified before any restore write.
+
 Migrate or back up a SQLite canvas store:
 
 ```sh
@@ -187,4 +196,4 @@ export PLATFORMIO_PATH="$HOME/.hermod-pio/bin/pio"
 dsh --profile hermod
 ```
 
-Still stuck? Attach `doctor --json` and the diagnostics bundle to [beta feedback](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml). See also [Status & limits](status.md) and the [documentation portal](index.md).
+Still stuck? Attach `doctor --json` and the diagnostics bundle to [beta feedback](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml). See also [Error codes](errors.md), [Status & limits](status.md) and the [documentation portal](index.md).

@@ -56,6 +56,7 @@ plugins:
             Local installation: 本机安装
             Cold-start checklist: 冷启动清单
             Status: 状态与边界
+            Errors: 错误码与处理
             ADR — shared canvas: ADR — 共享画布
             Releasing: 发布
         - locale: fr
@@ -66,6 +67,7 @@ plugins:
             Local installation: Installation locale
             Cold-start checklist: Liste de démarrage
             Status: État et limites
+            Errors: Codes d'erreur
             ADR — shared canvas: ADR — canevas partagé
             Releasing: Publication
 
@@ -77,6 +79,7 @@ nav:
   - Local installation: onboarding-local.md
   - Cold-start checklist: cold-start-checklist.md
   - Status: status.md
+  - Errors: errors.md
   - ADR — shared canvas: adr/0001-shared-canvas-sqlite.md
   - Releasing: releasing.md
 

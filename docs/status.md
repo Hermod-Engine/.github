@@ -11,7 +11,7 @@ This page tells you what works today, how it was verified, which parts are simul
 | Item | Status |
 | --- | --- |
 | npm release | `dsh-hermod@0.1.0` + 7 plugins on the public registry |
-| Automated checks | **423** passing across 8 repositories (Heimdall 245, Thor 42, Magni 19, Brokkr 18, Mimir 22, Kvasir 12, Canvas 44, Bundle 21) |
+| Automated checks | **430** passing across 8 repositories (Heimdall 246, Thor 42, Magni 19, Brokkr 18, Mimir 22, Kvasir 12, Canvas 44, Bundle 27) |
 | Pre-release regression | Fresh DSH profile installed from tarballs; requirement → schematic, PCB, STEP, enclosure, firmware; all six checkpoints passed with real ERC/DRC, B-rep geometry and PlatformIO build |
 | Toolchain check | `doctor` READY with Node 24/25, DSH `0.2.2-rc.5`, KiCad `10.0.8`, CadQuery `2.8`, PlatformIO `6.2` |
 | Data handling | Fully local under `$DSH_HOME`; no uploads, no network order placement |
@@ -30,7 +30,8 @@ This page tells you what works today, how it was verified, which parts are simul
 | Simulated board-house flow | Deterministic quote and simulated order receipt (`SIM-…`); clearly marked as a simulation |
 | Decisions and workspace | Decision cards with recommendations, risk hotspots, single engineering-drawing workspace, live sync, search, history and canvas comparison/replay |
 | Debug and knowledge loop | Symptom localization, measured-evidence confirmation, upgrade proposals, selection reviews, B-tier traces, human-reviewed promotions and recommendation adoption metrics |
-| Persistence and diagnostics | JSON store with `.bak`, optional SQLite store with migration/backup scripts, multi-process row CAS, SSE updates, local diagnostics bundle |
+| Persistence and diagnostics | JSON store with `.bak`, optional SQLite store with migration/backup scripts, multi-process row CAS, SSE updates, local diagnostics bundle with failure summary |
+| Upgrade safety | SHA-256 verified `backup-profile` / `restore-profile` scripts, toolchain version drift warnings in `doctor`, three-language error-code catalog |
 
 ## Verified installation paths
 
@@ -63,4 +64,4 @@ Canvases, contracts, traces, metrics, generated designs and diagnostics remain u
 
 ## Feedback
 
-Found something broken or missing? Open [beta feedback](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml) with `doctor --json`, the diagnostics bundle, the stage/check, the error code and reproduction steps. See also [Install locally](onboarding-local.md), the [cold-start checklist](cold-start-checklist.md) and the [documentation portal](index.md).
+Found something broken or missing? Open [beta feedback](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml) with `doctor --json`, the diagnostics bundle, the stage/check, the error code and reproduction steps. See also [Error codes](errors.md), [Install locally](onboarding-local.md), the [cold-start checklist](cold-start-checklist.md) and the [documentation portal](index.md).

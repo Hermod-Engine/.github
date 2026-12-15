@@ -11,7 +11,7 @@ Cette page indique ce qui fonctionne aujourd'hui, comment cela a été vérifié
 | Élément | État |
 | --- | --- |
 | Publication npm | `dsh-hermod@0.1.0` + 7 plugins sur le registre public |
-| Vérification automatisée | **423** contrôles réussis sur 8 dépôts (Heimdall 245, Thor 42, Magni 19, Brokkr 18, Mimir 22, Kvasir 12, Canvas 44, Bundle 21) |
+| Vérification automatisée | **430** contrôles réussis sur 8 dépôts (Heimdall 246, Thor 42, Magni 19, Brokkr 18, Mimir 22, Kvasir 12, Canvas 44, Bundle 27) |
 | Régression préversion | Profil DSH neuf installé depuis les archives ; exigence → schéma, PCB, STEP, boîtier, micrologiciel ; les six points de contrôle passent avec ERC/DRC réels, géométrie B-rep et compilation PlatformIO |
 | Outils | `doctor` READY avec Node 24/25, DSH `0.2.2-rc.5`, KiCad `10.0.8`, CadQuery `2.8`, PlatformIO `6.2` |
 | Données | Entièrement locales sous `$DSH_HOME` ; aucun téléversement, aucune commande réseau |
@@ -30,7 +30,8 @@ Cette page indique ce qui fonctionne aujourd'hui, comment cela a été vérifié
 | Flux d'usine simulé | Devis déterministe et reçu de commande simulé (`SIM-…`), clairement marqué comme simulation |
 | Décisions et workspace | Cartes de décision avec recommandations, points de risque, espace de dessin technique unique, synchronisation en direct, recherche, historique, comparaison/rejeu de canevas |
 | Boucle de débogage et connaissances | Localisation du symptôme, confirmation par mesures, propositions d'amélioration, revues de sélection, traces B, promotions revues par humain et métriques d'adoption |
-| Persistance et diagnostics | Stockage JSON avec `.bak`, stockage SQLite optionnel avec migration/sauvegarde, CAS par ligne multi-processus, mises à jour SSE, paquet de diagnostic local |
+| Persistance et diagnostics | Stockage JSON avec `.bak`, stockage SQLite optionnel avec migration/sauvegarde, CAS par ligne multi-processus, mises à jour SSE, paquet de diagnostic local avec résumé des échecs |
+| Sécurité de mise à niveau | Scripts `backup-profile` / `restore-profile` vérifiés SHA-256, alertes de dérive de versions dans `doctor`, catalogue trilingue des codes d'erreur |
 
 ## Parcours d'installation vérifiés
 
@@ -63,4 +64,4 @@ Canevas, contrats, traces, métriques, conceptions générées et diagnostics re
 
 ## Retour
 
-Un problème ou une lacune ? Ouvrez un [retour bêta](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml) avec `doctor --json`, le paquet de diagnostic, l'étape/contrôle, le code d'erreur et les étapes de reproduction. Voir aussi [Installation locale](onboarding-local.fr.md), la [liste de démarrage](cold-start-checklist.fr.md) et le [portail documentaire](index.fr.md).
+Un problème ou une lacune ? Ouvrez un [retour bêta](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml) avec `doctor --json`, le paquet de diagnostic, l'étape/contrôle, le code d'erreur et les étapes de reproduction. Voir aussi [Codes d'erreur](errors.fr.md), [Installation locale](onboarding-local.fr.md), la [liste de démarrage](cold-start-checklist.fr.md) et le [portail documentaire](index.fr.md).

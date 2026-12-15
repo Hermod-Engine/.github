@@ -156,6 +156,15 @@ Hermod 把数据保存在本机 `$DSH_HOME`（默认 `~/.dsh`）：
 - **生成的设计**：`$DSH_HOME/hermod-designs/<canvas>/`。
 - **诊断包**：画布顶部的「诊断包」按钮导出本地 JSON，包含快照、工作区投影、指标与留痕，不会自动上传。
 
+升级前创建可校验的本地备份，需要时再恢复：
+
+```sh
+node node_modules/dsh-hermod/scripts/backup-profile.mjs --out ~/hermod-backup
+node node_modules/dsh-hermod/scripts/restore-profile.mjs --backup ~/hermod-backup --dry-run
+```
+
+加 `--include-designs` 可包含生成的设计，只有确定要覆盖现有目标时才加 `--force`。备份内含 SHA-256 `manifest.json`，恢复写入前会逐一校验。
+
 迁移或备份 SQLite 画布库：
 
 ```sh
@@ -187,4 +196,4 @@ export PLATFORMIO_PATH="$HOME/.hermod-pio/bin/pio"
 dsh --profile hermod
 ```
 
-仍无法启动？把 `doctor --json` 与诊断包附到[内测反馈](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml)。另见[状态与边界](status.zh.md)与[文档门户](index.zh.md)。
+仍无法启动？把 `doctor --json` 与诊断包附到[内测反馈](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml)。另见[错误码与处理](errors.zh.md)、[状态与边界](status.zh.md)与[文档门户](index.zh.md)。

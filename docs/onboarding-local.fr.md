@@ -156,6 +156,15 @@ Hermod stocke tout localement sous `$DSH_HOME` (par défaut `~/.dsh`) :
 - **Conceptions générées** : `$DSH_HOME/hermod-designs/<canvas>/`.
 - **Diagnostics** : le bouton 「诊断包」 du canevas exporte un JSON local (instantané, projection du workspace, métriques, traces). Rien n'est téléversé automatiquement.
 
+Créez une sauvegarde locale vérifiée avant une mise à niveau, puis restaurez-la au besoin :
+
+```sh
+node node_modules/dsh-hermod/scripts/backup-profile.mjs --out ~/hermod-backup
+node node_modules/dsh-hermod/scripts/restore-profile.mjs --backup ~/hermod-backup --dry-run
+```
+
+Ajoutez `--include-designs` pour inclure les conceptions générées, et `--force` seulement si vous voulez remplacer des cibles existantes. La sauvegarde contient un `manifest.json` avec SHA-256 et est vérifiée avant toute écriture.
+
 Migrer ou sauvegarder un stockage SQLite :
 
 ```sh
@@ -187,4 +196,4 @@ export PLATFORMIO_PATH="$HOME/.hermod-pio/bin/pio"
 dsh --profile hermod
 ```
 
-Toujours bloqué ? Joignez `doctor --json` et le paquet de diagnostic au [retour bêta](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml). Voir aussi [État et limites](status.fr.md) et le [portail documentaire](index.fr.md).
+Toujours bloqué ? Joignez `doctor --json` et le paquet de diagnostic au [retour bêta](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml). Voir aussi [Codes d'erreur](errors.fr.md), [État et limites](status.fr.md) et le [portail documentaire](index.fr.md).

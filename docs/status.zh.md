@@ -11,7 +11,7 @@
 | 项目 | 状态 |
 | --- | --- |
 | npm 发布 | `dsh-hermod@0.1.0` 与 7 个插件已在公共 registry |
-| 自动化测试 | 8 个仓库共 **423** 项通过（Heimdall 245、Thor 42、Magni 19、Brokkr 18、Mimir 22、Kvasir 12、Canvas 44、Bundle 21） |
+| 自动化测试 | 8 个仓库共 **430** 项通过（Heimdall 246、Thor 42、Magni 19、Brokkr 18、Mimir 22、Kvasir 12、Canvas 44、Bundle 27） |
 | 发布前回归 | 从 tarball 安装到全新 DSH profile；需求 → 原理图、PCB、STEP、外壳、固件；六个检查点全部以真实 ERC/DRC、B-rep 几何与 PlatformIO 构建通过 |
 | 工具链检查 | `doctor` READY：Node 24/25、DSH `0.2.2-rc.5`、KiCad `10.0.8`、CadQuery `2.8`、PlatformIO `6.2` |
 | 数据处理 | 全部保存在本机 `$DSH_HOME`，不上传，不发起网络订单 |
@@ -30,7 +30,8 @@
 | 模拟板厂流程 | 确定性报价与模拟下单回执（`SIM-…`），明确标注为模拟 |
 | 决策与工作区 | 带推荐与风险热点的决策卡；单一工程图工作区、实时同步、搜索、历史以及跨画布对比/回放 |
 | 调试与知识闭环 | 症状定位、实测证据确认、升级建议、选型复核、B 级留痕、人工审核晋升与推荐采纳指标 |
-| 持久化与诊断 | 带 `.bak` 的 JSON 存储、可选 SQLite 存储与迁移/备份脚本、多进程按行 CAS、SSE 更新、本地诊断包 |
+| 持久化与诊断 | 带 `.bak` 的 JSON 存储、可选 SQLite 存储与迁移/备份脚本、多进程按行 CAS、SSE 更新、带失败摘要的本地诊断包 |
+| 升级安全 | 带 SHA-256 校验的 `backup-profile` / `restore-profile` 脚本、`doctor` 工具链版本偏差提示、三语错误码目录 |
 
 ## 已验证的安装路径
 
@@ -63,4 +64,4 @@
 
 ## 反馈
 
-发现缺陷或缺失？请提交[内测反馈](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml)，附上 `doctor --json`、诊断包、阶段/检查名、错误码与复现步骤。另见[本机安装](onboarding-local.zh.md)、[冷启动清单](cold-start-checklist.zh.md)与[文档门户](index.zh.md)。
+发现缺陷或缺失？请提交[内测反馈](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml)，附上 `doctor --json`、诊断包、阶段/检查名、错误码与复现步骤。另见[错误码与处理](errors.zh.md)、[本机安装](onboarding-local.zh.md)、[冷启动清单](cold-start-checklist.zh.md)与[文档门户](index.zh.md)。
