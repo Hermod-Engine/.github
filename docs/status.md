@@ -11,7 +11,7 @@ This page tells you what works today, how it was verified, which parts are simul
 | Item | Status |
 | --- | --- |
 | npm release | `dsh-hermod@0.1.0` + 7 plugins on the public registry |
-| Automated checks | **440** passing across 8 repositories (Heimdall 251, Thor 45, Magni 19, Brokkr 20, Mimir 22, Kvasir 12, Canvas 44, Bundle 27) |
+| Automated checks | **442** passing across 8 repositories (Heimdall 252, Thor 45, Magni 19, Brokkr 21, Mimir 22, Kvasir 12, Canvas 44, Bundle 27) |
 | Pre-release regression | Fresh DSH profile installed from tarballs; requirement → schematic, PCB, STEP, enclosure, firmware; all six checkpoints passed with real ERC/DRC, B-rep geometry and PlatformIO build |
 | Toolchain check | `doctor` READY with Node 24/25, DSH `0.2.2-rc.5`, KiCad `10.0.8`, CadQuery `2.8`, PlatformIO `6.2` |
 | Data handling | Fully local under `$DSH_HOME`; no uploads, no network order placement |
@@ -20,10 +20,10 @@ This page tells you what works today, how it was verified, which parts are simul
 
 | Capability | How it is verified |
 | --- | --- |
-| Requirement → design specification | Deterministic compiler for environmental sensor nodes (temperature, humidity, pressure, IMU) and USB sensor devices (USB Type-C connector + MCU D-/D+ pins) with a CDC/HID USB descriptor skeleton; unsupported capabilities become explicit required gaps instead of guesses |
+| Requirement → design specification | Deterministic compiler for environmental sensor nodes (temperature, humidity, pressure, IMU) and USB sensor devices (USB Type-C connector + MCU D-/D+ pins) with a CDC/HID USB descriptor skeleton and a deterministic I²C device table; unsupported capabilities become explicit required gaps instead of guesses |
 | Generate schematic and PCB | Real KiCad files with ERC/DRC run during generation; envelope-aware grid layout with decoupling capacitors and routing metrics |
 | Generate STEP and enclosure | Real board STEP; CadQuery open-top enclosure with connector openings; B-rep containment check passes against the generated cavity |
-| Generate firmware and build | PlatformIO project with pin header, USB descriptor skeleton (`HERMOD_USB_CLASS`/`HERMOD_USB_PRODUCT`) and target-specific template; pin contract checked against the schematic netlist; real native build produces `program` |
+| Generate firmware and build | PlatformIO project with pin header, USB descriptor skeleton (`HERMOD_USB_CLASS`/`HERMOD_USB_PRODUCT`), I²C device table (`HERMOD_I2C_DEVICES`) and target-specific template; native builds emit deterministic sensor sample frames; pin contract checked against the schematic netlist |
 | Six checkpoints | Proposal, selection, electrical, mechanical, cross-domain and debug; structured evidence with error codes and file paths |
 | Selection, BOM, alternates, quotes | 20 built-in selection types with constraint checks and locking; alternates can be promoted; simulated supplier quotes with five scenarios |
 | Manufacturing package | Gerber, Excellon drill and position files; DFM checks for board outline, panelization and IPC-2141 microstrip impedance; local-only handoff manifest with SHA-256 |
