@@ -11,7 +11,7 @@ Cette page indique ce qui fonctionne aujourd'hui, comment cela a été vérifié
 | Élément | État |
 | --- | --- |
 | Publication npm | `dsh-hermod@0.1.0` + 7 plugins sur le registre public |
-| Vérification automatisée | **445** contrôles réussis sur 8 dépôts (Heimdall 253, Thor 45, Magni 20, Brokkr 21, Mimir 22, Kvasir 12, Canvas 44, Bundle 28) |
+| Vérification automatisée | **446** contrôles réussis sur 8 dépôts (Heimdall 253, Thor 45, Magni 20, Brokkr 22, Mimir 22, Kvasir 12, Canvas 44, Bundle 28) |
 | Régression préversion | Profil DSH neuf installé depuis les archives ; exigence → schéma, PCB, STEP, boîtier, micrologiciel ; les six points de contrôle passent avec ERC/DRC réels, géométrie B-rep et compilation PlatformIO |
 | Outils | `doctor` READY avec Node 24/25, DSH `0.2.2-rc.5`, KiCad `10.0.8`, CadQuery `2.8`, PlatformIO `6.2` |
 | Données | Entièrement locales sous `$DSH_HOME` ; aucun téléversement, aucune commande réseau |
@@ -23,7 +23,7 @@ Cette page indique ce qui fonctionne aujourd'hui, comment cela a été vérifié
 | Exigence → spécification | Compilation déterministe pour nœuds capteurs environnementaux (température, humidité, pression, IMU) et dispositifs capteurs USB (connecteur USB Type-C + broches D-/D+ du MCU, squelette de descripteur USB CDC/HID et table de périphériques I²C déterministe) ; les capacités non prises en charge deviennent des lacunes requises explicites |
 | Générer schéma et PCB | Vrais fichiers KiCad avec ERC/DRC à la génération ; placement en grille respectueux de l'enveloppe, condensateurs de découplage et métriques de routage |
 | Générer STEP et boîtier | STEP de carte réel ; boîtier ouvert CadQuery avec ouvertures de connecteurs et fentes de ventilation latérales déterministes pour capteurs environnementaux ; contrôle B-rep de contenance réussi |
-| Générer et compiler le micrologiciel | Projet PlatformIO avec en-tête de broches, squelette de descripteur USB (`HERMOD_USB_CLASS`/`HERMOD_USB_PRODUCT`), table de périphériques I²C (`HERMOD_I2C_DEVICES`), modèle cible et protocole de sortie stable `hermod-frame@1` ; les compilations natives émettent des trames déterministes validées par l’acceptation ; contrat de broches vérifié sur la netlist du schéma |
+| Générer et compiler le micrologiciel | Projet PlatformIO avec en-tête de broches, squelette de descripteur USB (`HERMOD_USB_CLASS`/`HERMOD_USB_PRODUCT`), table de périphériques I²C (`HERMOD_I2C_DEVICES`), modèle cible et protocole de sortie stable `hermod-frame@1` ; les en-têtes de descripteur USB générés couvrent le line coding CDC 115200 8N1 et un descripteur de rapport HID vendor-defined de 64 octets ; les compilations natives émettent des trames déterministes validées par l’acceptation ; contrat de broches vérifié sur la netlist du schéma |
 | Six points de contrôle | Proposition, sélection, électronique, mécanique, inter-domaines et débogage ; preuves structurées avec codes d'erreur et chemins |
 | Sélection, nomenclature, alternatives, devis | 20 types de sélection intégrés avec contraintes et verrou ; alternatives promouvables ; devis fournisseurs simulés à cinq scénarios |
 | Paquet de fabrication | Gerber, perçage Excellon et position ; DFM pour contour, panélisation et impédance microstrip IPC-2141 ; manifeste de remise local avec SHA-256 |
