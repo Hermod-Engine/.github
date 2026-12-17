@@ -11,7 +11,7 @@ Cette page indique ce qui fonctionne aujourd'hui, comment cela a été vérifié
 | Élément | État |
 | --- | --- |
 | Publication npm | `dsh-hermod@0.1.0` + 7 plugins sur le registre public |
-| Vérification automatisée | **444** contrôles réussis sur 8 dépôts (Heimdall 253, Thor 45, Magni 20, Brokkr 21, Mimir 22, Kvasir 12, Canvas 44, Bundle 27) |
+| Vérification automatisée | **445** contrôles réussis sur 8 dépôts (Heimdall 253, Thor 45, Magni 20, Brokkr 21, Mimir 22, Kvasir 12, Canvas 44, Bundle 28) |
 | Régression préversion | Profil DSH neuf installé depuis les archives ; exigence → schéma, PCB, STEP, boîtier, micrologiciel ; les six points de contrôle passent avec ERC/DRC réels, géométrie B-rep et compilation PlatformIO |
 | Outils | `doctor` READY avec Node 24/25, DSH `0.2.2-rc.5`, KiCad `10.0.8`, CadQuery `2.8`, PlatformIO `6.2` |
 | Données | Entièrement locales sous `$DSH_HOME` ; aucun téléversement, aucune commande réseau |
@@ -23,7 +23,7 @@ Cette page indique ce qui fonctionne aujourd'hui, comment cela a été vérifié
 | Exigence → spécification | Compilation déterministe pour nœuds capteurs environnementaux (température, humidité, pression, IMU) et dispositifs capteurs USB (connecteur USB Type-C + broches D-/D+ du MCU, squelette de descripteur USB CDC/HID et table de périphériques I²C déterministe) ; les capacités non prises en charge deviennent des lacunes requises explicites |
 | Générer schéma et PCB | Vrais fichiers KiCad avec ERC/DRC à la génération ; placement en grille respectueux de l'enveloppe, condensateurs de découplage et métriques de routage |
 | Générer STEP et boîtier | STEP de carte réel ; boîtier ouvert CadQuery avec ouvertures de connecteurs et fentes de ventilation latérales déterministes pour capteurs environnementaux ; contrôle B-rep de contenance réussi |
-| Générer et compiler le micrologiciel | Projet PlatformIO avec en-tête de broches, squelette de descripteur USB (`HERMOD_USB_CLASS`/`HERMOD_USB_PRODUCT`), table de périphériques I²C (`HERMOD_I2C_DEVICES`) et modèle cible ; les compilations natives émettent des trames d’échantillonnage déterministes ; contrat de broches vérifié sur la netlist du schéma |
+| Générer et compiler le micrologiciel | Projet PlatformIO avec en-tête de broches, squelette de descripteur USB (`HERMOD_USB_CLASS`/`HERMOD_USB_PRODUCT`), table de périphériques I²C (`HERMOD_I2C_DEVICES`), modèle cible et protocole de sortie stable `hermod-frame@1` ; les compilations natives émettent des trames déterministes validées par l’acceptation ; contrat de broches vérifié sur la netlist du schéma |
 | Six points de contrôle | Proposition, sélection, électronique, mécanique, inter-domaines et débogage ; preuves structurées avec codes d'erreur et chemins |
 | Sélection, nomenclature, alternatives, devis | 20 types de sélection intégrés avec contraintes et verrou ; alternatives promouvables ; devis fournisseurs simulés à cinq scénarios |
 | Paquet de fabrication | Gerber, perçage Excellon et position ; DFM pour contour, panélisation et impédance microstrip IPC-2141 ; manifeste de remise local avec SHA-256 |
@@ -37,7 +37,7 @@ Cette page indique ce qui fonctionne aujourd'hui, comment cela a été vérifié
 
 - **Voie npm** : profil `web` neuf → `dsh plugin add -w dsh-hermod@0.1.0` → `doctor` prêt → application web → canevas et artefacts fonctionnels.
 - **Voie archives** : huit paquets locaux → `install-beta.mjs` → profil neuf → parcours complet exigence → artefacts, six points de contrôle réussis (révision 20 `Proposed`, 6 rapports, 0 décision ouverte, 0 point), interface avec 25 nœuds et 0 erreur console, flux SSE actif.
-- **Voie exemple** : `sample.mjs` produit schéma/carte KiCad, STEP, manifeste micrologiciel et contrat qui passent ERC/DRC, contenance géométrique et contrôles micrologiciel ; `acceptance.mjs` valide le manifeste et les résultats optionnels de compilation/broches.
+- **Voie exemple** : `sample.mjs` produit schéma/carte KiCad, STEP, manifeste micrologiciel et contrat qui passent ERC/DRC, contenance géométrique et contrôles micrologiciel ; `acceptance.mjs` valide le manifeste, les résultats optionnels de compilation/broches, le protocole `hermod-frame@1` et les trames natives capturées (`--output`).
 - **CI** : matrices Ubuntu, macOS et Windows pour chaque dépôt ; les workflows de publication npm utilisent OIDC Trusted Publishing.
 
 ## Simulé ou manuel par conception

@@ -11,7 +11,7 @@
 | 项目 | 状态 |
 | --- | --- |
 | npm 发布 | `dsh-hermod@0.1.0` 与 7 个插件已在公共 registry |
-| 自动化测试 | 8 个仓库共 **444** 项通过（Heimdall 253、Thor 45、Magni 20、Brokkr 21、Mimir 22、Kvasir 12、Canvas 44、Bundle 27） |
+| 自动化测试 | 8 个仓库共 **445** 项通过（Heimdall 253、Thor 45、Magni 20、Brokkr 21、Mimir 22、Kvasir 12、Canvas 44、Bundle 28） |
 | 发布前回归 | 从 tarball 安装到全新 DSH profile；需求 → 原理图、PCB、STEP、外壳、固件；六个检查点全部以真实 ERC/DRC、B-rep 几何与 PlatformIO 构建通过 |
 | 工具链检查 | `doctor` READY：Node 24/25、DSH `0.2.2-rc.5`、KiCad `10.0.8`、CadQuery `2.8`、PlatformIO `6.2` |
 | 数据处理 | 全部保存在本机 `$DSH_HOME`，不上传，不发起网络订单 |
@@ -23,7 +23,7 @@
 | 需求 → 设计规格 | 面向环境传感节点（温湿度、气压、IMU）与 USB 传感器设备（USB Type-C 连接器 + MCU D-/D+ 引脚、CDC/HID USB 描述符骨架与确定性 I²C 设备表）的确定性编译；不支持的能力变成明确的必填缺口，而不是猜测 |
 | 生成原理图与 PCB | 生成真实 KiCad 文件并在生成时运行 ERC/DRC；包络感知网格布局、去耦电容与布局布线指标 |
 | 生成 STEP 与外壳 | 真实板 STEP；CadQuery 开放顶外壳与连接器开孔，环境传感器附加确定性侧壁通风槽；B-rep 容纳检查按生成腔体通过 |
-| 生成固件并构建 | PlatformIO 工程含引脚头文件、USB 描述符骨架（`HERMOD_USB_CLASS`/`HERMOD_USB_PRODUCT`）、I²C 设备表（`HERMOD_I2C_DEVICES`）与目标模板；native 构建输出确定性传感器采样帧；引脚契约对照原理图网表校验 |
+| 生成固件并构建 | PlatformIO 工程含引脚头文件、USB 描述符骨架（`HERMOD_USB_CLASS`/`HERMOD_USB_PRODUCT`）、I²C 设备表（`HERMOD_I2C_DEVICES`）、目标模板与稳定的 `hermod-frame@1` 输出协议；native 构建输出确定性传感器帧并由验收脚本核对；引脚契约对照原理图网表校验 |
 | 六个检查点 | 提案、选型、电子、机械、跨域与调试；返回带错误码与文件路径的结构化证据 |
 | 选型、BOM、替代料与报价 | 20 个内置选型类型，支持硬约束与锁定；替代料可晋升为主选型；模拟供应商报价含五种场景 |
 | 制造包 | Gerber、Excellon 钻孔与坐标文件；DFM 检查板框、拼板与 IPC-2141 微带阻抗；本地-only 交付清单与 SHA-256 |
@@ -37,7 +37,7 @@
 
 - **npm 路径**：全新 `web` profile → `dsh plugin add -w dsh-hermod@0.1.0` → `doctor` ready → 启动 Web 应用 → 画布与生成产物正常。
 - **Tarball 路径**：八个本地包 → `install-beta.mjs` → 全新 profile → 从需求到产物全流程，六个检查点全部通过（revision 20 `Proposed`、6 份门禁报告、0 未决决策、0 热点）；界面加载 25 个节点且 0 控制台错误，SSE 正常。
-- **示例路径**：`sample.mjs` 生成可通过 ERC/DRC、几何容纳与固件检查的 KiCad 原理图/板、STEP、固件清单与契约；`acceptance.mjs` 校验固件清单及可选构建/引脚结果。
+- **示例路径**：`sample.mjs` 生成可通过 ERC/DRC、几何容纳与固件检查的 KiCad 原理图/板、STEP、固件清单与契约；`acceptance.mjs` 校验固件清单、可选构建/引脚结果、`hermod-frame@1` 协议与捕获的 native 帧（`--output`）。
 - **CI**：每个仓库都有 Ubuntu、macOS、Windows 矩阵；npm 发布工作流使用 OIDC Trusted Publishing。
 
 ## 有意设计为模拟或手工的部分
