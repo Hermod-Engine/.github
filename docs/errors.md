@@ -86,4 +86,51 @@ Hermod always reports a structured error code instead of silently passing or fai
 | `RESTORE_TARGET_EXISTS` | Restore would overwrite existing local files. | Review the dry-run plan; pass `--force` only when you intend to replace them. |
 | `FIRMWARE_MANIFEST_MISSING` / `FIRMWARE_PATH_SAFE` findings from `acceptance` | The acceptance script found a missing manifest or unsafe path. | Fix `hermod.firmware.json` and re-run acceptance. |
 
+## Extended tooling, generation and acceptance codes
+
+### Toolchain and executors
+| Code | Meaning | What to do |
+| --- | --- | --- |
+| `EXECUTOR_UNAVAILABLE` | Required executor service is not mounted or did not start. | Check that the plugin and bundle are loaded and its toolchain is installed, then re-run the gate. |
+| `KICAD_EXPORT_FAILED` / `SCHEMATIC_EXPORT_FAILED` / `PCB_EXPORT_FAILED` / `NETLIST_EXPORT_FAILED` / `SCHEMATIC_PARSE_FAILED` / `PCB_PARSE_FAILED` / `NETLIST_PARSE_FAILED` | A KiCad export or parse step failed. | Open the board/schematic in KiCad, check `kicad-cli --version`, and retry. |
+| `ERC_FAILED` / `DRC_FAILED` / `DRC_SCHEMATIC_PARITY` | The KiCad checker failed to run or the schematic and PCB disagree. | Re-run ERC/DRC, synchronize schematic and board, then re-check. |
+| `SCHEMATIC_TOO_LARGE` / `SCHEMATIC_WRITE_FAILED` / `BOARD_TOO_LARGE` / `BOARD_WRITE_FAILED` | Generated output exceeds size bounds or cannot be written. | Check disk space and output paths, reduce design size or regenerate. |
+| `INVALID_INPUT` / `INVALID_DESIGN_SPEC` / `INVALID_DRAWING` / `INVALID_FIRMWARE_SPEC` / `INVALID_ENCLOSURE_INPUT` / `INVALID_POWER_DC` / `INVALID_TOLERANCE` / `INVALID_PROBE_INPUT` | Tool or script input is malformed or outside the allowed range. | Match the parameter schema and ranges, then retry. |
+
+### Design generation and canvas errors
+| Code | Meaning | What to do |
+| --- | --- | --- |
+| `CANVAS_BOARD_GENERATION_FAILED` / `CANVAS_ENCLOSURE_GENERATION_FAILED` | Design artifact generation failed after validation. | Read `errors` in the result, fix the reported source or tool issue and retry. |
+| `CANVAS_FIRMWARE_UNAVAILABLE` / `CANVAS_SCHEMATIC_UNAVAILABLE` / `CANVAS_MESH_UNAVAILABLE` / `CANVAS_SELECTION_UNAVAILABLE` / `CANVAS_GATE_UNAVAILABLE` | A required executor service is missing or an artifact cannot be read for preview. | Ensure all Hermod plugins are installed, generate the artifact first, and reload the canvas. |
+| `CANVAS_INTERNAL` / `CANVAS_UNKNOWN_ENDPOINT` / `CANVAS_SLOT_NOT_FOUND` / `CANVAS_DEBUG_NOT_FOUND` | Unexpected internal request error or missing module slot/debug case. | Reload the canvas and update the bundle if it persists; refresh the snapshot for missing items. |
+| `DRAWING_SOURCE_MISSING` / `DRAWING_EXECUTOR_UNAVAILABLE` / `DRAWING_GENERATION_FAILED` / `DRAWING_EXPORT_FAILED` / `DRAWING_PREVIEW_UNAVAILABLE` | Drawing source missing, executor unavailable/failed, or preview unavailable. | Generate schematic/board/STEP first, ensure Thor/Magni are mounted, then retry. |
+
+### Mechanical, FEA and selection
+| Code | Meaning | What to do |
+| --- | --- | --- |
+| `ENCLOSURE_VENT_OVERLAP` / `ENCLOSURE_VENT_OUT_OF_BOUNDS` | Ventilation slots overlap openings/each other or do not fit the wall. | Choose another edge, reduce slot count/size, or enlarge the enclosure. |
+| `ENCLOSURE_SOURCE_MISSING` / `ENCLOSURE_EXPORT_FAILED` / `ENCLOSURE_OVERLAP` | Board STEP missing, enclosure export failed, or openings overlap. | Export STEP again, adjust connector positions/openings, and retry. |
+| `STEP_IMPORT_FAILED` / `MESH_FILE_NOT_FOUND` / `TESSELLATION_FAILED` / `GEOMETRY_CHECK_FAILED` | STEP import, meshing, or geometry checking failed. | Re-export STEP, verify CadQuery/OCP and the STEP path, then retry. |
+| `FEA_INVALID_INPUT` / `THERMAL_INVALID_INPUT` / `FEA_SOLVE_FAILED` / `DEFLECTION_LIMIT_EXCEEDED` / `STRESS_LIMIT_EXCEEDED` / `THERMAL_LIMIT_EXCEEDED` / `CLEARANCE_VIOLATION` | Advisory FEA/thermal input, solver or limit failure, or clearance violation. | Adjust geometry/material/load or spacing; these checks are advisory unless the contract requires them. |
+| `SELECTION_MISSING` / `MISSING_REF` / `INPUT_NOT_FOUND` | A required selection, reference designator, or input file is missing. | Bind the card selection, fix references, and verify input paths. |
+| `BOM_BELOW_MOQ` / `BOM_INSUFFICIENT_STOCK` / `BOM_LONG_LEAD_TIME` / `BOM_NO_OFFER` / `BOM_EXPORT_FAILED` / `BOM_PARSE_FAILED` | BOM/quote risk or BOM export/parse failure. | Adjust quantity, scenario or part; re-export the BOM or fix its source. |
+
+### Manufacturing, DFM and storage
+| Code | Meaning | What to do |
+| --- | --- | --- |
+| `MANUFACTURING_EMPTY` / `MANUFACTURING_FILE_EMPTY` / `MANUFACTURING_BOARD_MISSING` / `MANUFACTURING_GERBER_MISSING` / `MANUFACTURING_DRILL_MISSING` / `MANUFACTURING_POSITION_EMPTY` / `MANUFACTURING_EDGE_CUTS_MISSING` / `MANUFACTURING_BOM_INCOMPLETE` / `MANUFACTURING_DRC_FAILED` / `MANUFACTURING_DFM_UNAVAILABLE` | Manufacturing package incomplete or DFM/DRC/BOM readiness checks failed. | Regenerate the package, fix outline/DRC/BOM issues, and re-check readiness. |
+| `GERBER_EXPORT_FAILED` / `DRILL_EXPORT_FAILED` / `POSITION_EXPORT_FAILED` / `PCB_NOT_FOUND` | Manufacturing export failed or the board file is missing. | Verify `boardPath` and `kicad-cli`, then regenerate. |
+| `CANVAS_MANUFACTURING_FAILED` / `CANVAS_MANUFACTURING_UNAVAILABLE` | Manufacturing generation failed or the Thor manufacturing service is unavailable. | Ensure Thor is mounted and the board exists, read the structured errors and retry. |
+| `PANEL_SPEC_INVALID` / `STACKUP_INVALID` / `IMPEDANCE_SPEC_INVALID` | DFM panel or impedance specification is malformed. | Fix the panel/stackup/impedance structure in the contract and re-check. |
+| `PANEL_LOW_UTILIZATION` | Panel utilization is below the recommended threshold. | Enlarge the panel or adjust board count/dimensions if material efficiency matters. |
+| `BOARD_HOUSE_INVALID` | Board-house adapter returned an invalid response. | Retry or use the built-in simulated adapter. |
+| `STORE_SOURCE_MISSING` / `STORE_SOURCE_INVALID` / `STORE_TARGET_NOT_EMPTY` / `STORE_MIGRATION_FAILED` / `STORE_DATABASE_MISSING` / `STORE_DATABASE_INVALID` / `STORE_BACKUP_FAILED` / `STORE_BACKUP_SAME_PATH` / `BACKUP_INVALID_ARGS` / `BACKUP_FAILED` / `RESTORE_FAILED` | Store migration, backup or restore input/target problem. | Check source/target paths, use an empty target or explicit `--force`, and restore only from a verified backup. |
+
+### Firmware checks and acceptance
+| Code | Meaning | What to do |
+| --- | --- | --- |
+| `FIRMWARE_ENTRY_MISSING` / `FIRMWARE_SOURCE_MISSING` / `FIRMWARE_MANIFEST_INVALID` / `FIRMWARE_UNSAFE_PATH` / `FIRMWARE_PATH_MISSING` / `FIRMWARE_OUTPUT_FAILED` | Firmware project files/manifest are missing, unsafe, malformed or not writable. | Fix `hermod.firmware.json` or sources/output directory and regenerate. |
+| `FIRMWARE_SCHEMATIC_UNAVAILABLE` | Pin checking needs the schematic but Thor/export is unavailable. | Ensure Thor is mounted and `schematicPath` exists, then re-run the check. |
+| `BUILD_RESULT_INVALID` / `FIRMWARE_MANIFEST_SHAPE` / `FIRMWARE_SOURCES_PRESENT` / `FIRMWARE_ARTIFACTS_PRESENT` / `FIRMWARE_ARTIFACT_INVALID` / `FIRMWARE_ARTIFACT_MISSING` / `FIRMWARE_ARTIFACT_PRESENT` / `FIRMWARE_BUILD_PASSED` / `FIRMWARE_CHECK_PASSED` / `FIRMWARE_PINS_MATCH` / `FIRMWARE_MCU_MISMATCH` / `FIRMWARE_FRAME_PROTOCOL` / `FIRMWARE_FRAMES_VALID` / `FIRMWARE_OUTPUT_MISSING` | Acceptance check finding for malformed results, artifacts, pins or frame output. | Fix the referenced firmware project or captured output and re-run `acceptance.mjs`. |
+
 For error codes not listed here, use the message text and the `details`/`errors` returned with the tool result, or attach the diagnostics bundle to [beta feedback](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml). See [Local installation](onboarding-local.md), [Cold-start checklist](cold-start-checklist.md) and [Status and limits](status.md).

@@ -37,8 +37,10 @@ Inkscape or draw.io. Do not commit PNG renders or Chrome profiles.
 
 `check-docs.py` validates the English-primary trilingual convention (language bars,
 logo, sibling files), the MkDocs portal configuration and trilingual home pages,
-demo media, the Pages workflow, diagram references and every relative link in
-authored Markdown/HTML. Run it from a checkout holding all nine repositories:
+demo media, the Pages workflow, diagram references, every relative link in
+authored Markdown/HTML, full error-code coverage in `docs/errors.{md,zh,fr}.md`
+against codes emitted by plugin sources, and matching test counts across the status
+pages and portal home pages. Run it from a checkout holding all nine repositories:
 
 ```bash
 # From .github; the default root is the containing workspace.

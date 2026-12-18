@@ -86,4 +86,51 @@ Hermod renvoie toujours un code d'erreur structuré au lieu de réussir ou écho
 | `RESTORE_TARGET_EXISTS` | La restauration écraserait des fichiers locaux existants. | Consulter le plan dry-run ; passer `--force` seulement si vous voulez les remplacer. |
 | `FIRMWARE_MANIFEST_MISSING` / findings `FIRMWARE_PATH_SAFE` d'`acceptance` | Manifeste absent ou chemin dangereux détecté par le script d'acceptation. | Corriger `hermod.firmware.json` et relancer l'acceptation. |
 
+## Codes étendus d'outillage, de génération et d'acceptation
+
+### Chaîne d'outils et exécuteurs
+| Code | Signification | À faire |
+| --- | --- | --- |
+| `EXECUTOR_UNAVAILABLE` | Le service exécuteur requis n'est pas monté ou n'a pas démarré. | Vérifier que le plugin et le bundle sont chargés et que la chaîne d'outils est installée, puis relancer le point de contrôle. |
+| `KICAD_EXPORT_FAILED` / `SCHEMATIC_EXPORT_FAILED` / `PCB_EXPORT_FAILED` / `NETLIST_EXPORT_FAILED` / `SCHEMATIC_PARSE_FAILED` / `PCB_PARSE_FAILED` / `NETLIST_PARSE_FAILED` | Une étape d'export ou d'analyse KiCad a échoué. | Ouvrir la carte/le schéma dans KiCad, vérifier `kicad-cli --version`, puis réessayer. |
+| `ERC_FAILED` / `DRC_FAILED` / `DRC_SCHEMATIC_PARITY` | Le vérificateur KiCad a échoué ou le schéma et le PCB diffèrent. | Relancer ERC/DRC, synchroniser schéma et carte, puis revérifier. |
+| `SCHEMATIC_TOO_LARGE` / `SCHEMATIC_WRITE_FAILED` / `BOARD_TOO_LARGE` / `BOARD_WRITE_FAILED` | La sortie générée dépasse les limites ou ne peut pas être écrite. | Vérifier l'espace disque et les chemins de sortie, réduire la conception ou régénérer. |
+| `INVALID_INPUT` / `INVALID_DESIGN_SPEC` / `INVALID_DRAWING` / `INVALID_FIRMWARE_SPEC` / `INVALID_ENCLOSURE_INPUT` / `INVALID_POWER_DC` / `INVALID_TOLERANCE` / `INVALID_PROBE_INPUT` | L'entrée de l'outil ou du script est mal formée ou hors plage. | Corriger selon le schéma de paramètres et les plages, puis réessayer. |
+
+### Génération de conception et erreurs de canevas
+| Code | Signification | À faire |
+| --- | --- | --- |
+| `CANVAS_BOARD_GENERATION_FAILED` / `CANVAS_ENCLOSURE_GENERATION_FAILED` | La génération d'artefact a échoué après validation. | Lire `errors` dans le résultat, corriger la source ou l'outil signalé et réessayer. |
+| `CANVAS_FIRMWARE_UNAVAILABLE` / `CANVAS_SCHEMATIC_UNAVAILABLE` / `CANVAS_MESH_UNAVAILABLE` / `CANVAS_SELECTION_UNAVAILABLE` / `CANVAS_GATE_UNAVAILABLE` | Un service exécuteur requis manque ou un artefact ne peut pas être lu pour l'aperçu. | Vérifier que tous les plugins Hermod sont installés, générer d'abord l'artefact et recharger le canevas. |
+| `CANVAS_INTERNAL` / `CANVAS_UNKNOWN_ENDPOINT` / `CANVAS_SLOT_NOT_FOUND` / `CANVAS_DEBUG_NOT_FOUND` | Erreur interne inattendue ou emplacement/session de débogage manquant. | Recharger le canevas et mettre à jour le bundle si cela persiste ; rafraîchir l'instantané. |
+| `DRAWING_SOURCE_MISSING` / `DRAWING_EXECUTOR_UNAVAILABLE` / `DRAWING_GENERATION_FAILED` / `DRAWING_EXPORT_FAILED` / `DRAWING_PREVIEW_UNAVAILABLE` | Source de plan manquante, exécuteur indisponible/en échec ou aperçu indisponible. | Générer d'abord schéma/carte/STEP, vérifier Thor/Magni, puis réessayer. |
+
+### Mécanique, FEA et sélection
+| Code | Signification | À faire |
+| --- | --- | --- |
+| `ENCLOSURE_VENT_OVERLAP` / `ENCLOSURE_VENT_OUT_OF_BOUNDS` | Les fentes de ventilation chevauchent des ouvertures ou ne tiennent pas sur la paroi. | Choisir une autre paroi, réduire le nombre/la taille des fentes ou agrandir le boîtier. |
+| `ENCLOSURE_SOURCE_MISSING` / `ENCLOSURE_EXPORT_FAILED` / `ENCLOSURE_OVERLAP` | STEP de carte manquant, export du boîtier en échec ou ouvertures qui se chevauchent. | Réexporter le STEP, ajuster les connecteurs/ouvertures, puis réessayer. |
+| `STEP_IMPORT_FAILED` / `MESH_FILE_NOT_FOUND` / `TESSELLATION_FAILED` / `GEOMETRY_CHECK_FAILED` | Échec d'import STEP, de maillage ou de contrôle géométrique. | Réexporter le STEP, vérifier CadQuery/OCP et le chemin STEP, puis réessayer. |
+| `FEA_INVALID_INPUT` / `THERMAL_INVALID_INPUT` / `FEA_SOLVE_FAILED` / `DEFLECTION_LIMIT_EXCEEDED` / `STRESS_LIMIT_EXCEEDED` / `THERMAL_LIMIT_EXCEEDED` / `CLEARANCE_VIOLATION` | Entrée, résolution ou limite FEA/thermique consultative dépassée, ou violation de jeu. | Ajuster géométrie/matériau/charge ou espacement ; ces contrôles sont consultatifs sauf exigence du contrat. |
+| `SELECTION_MISSING` / `MISSING_REF` / `INPUT_NOT_FOUND` | Sélection, repère ou fichier d'entrée requis manquant. | Lier la sélection de la carte, corriger les repères et vérifier les chemins. |
+| `BOM_BELOW_MOQ` / `BOM_INSUFFICIENT_STOCK` / `BOM_LONG_LEAD_TIME` / `BOM_NO_OFFER` / `BOM_EXPORT_FAILED` / `BOM_PARSE_FAILED` | Risque BOM/devis ou échec d'export/analyse BOM. | Ajuster quantité, scénario ou pièce ; réexporter la BOM ou corriger la source. |
+
+### Fabrication, DFM et stockage
+| Code | Signification | À faire |
+| --- | --- | --- |
+| `MANUFACTURING_EMPTY` / `MANUFACTURING_FILE_EMPTY` / `MANUFACTURING_BOARD_MISSING` / `MANUFACTURING_GERBER_MISSING` / `MANUFACTURING_DRILL_MISSING` / `MANUFACTURING_POSITION_EMPTY` / `MANUFACTURING_EDGE_CUTS_MISSING` / `MANUFACTURING_BOM_INCOMPLETE` / `MANUFACTURING_DRC_FAILED` / `MANUFACTURING_DFM_UNAVAILABLE` | Paquet de fabrication incomplet ou contrôles DFM/DRC/BOM en échec. | Régénérer le paquet, corriger contour/DRC/BOM, puis revérifier l'état prêt. |
+| `GERBER_EXPORT_FAILED` / `DRILL_EXPORT_FAILED` / `POSITION_EXPORT_FAILED` / `PCB_NOT_FOUND` | Export de fabrication en échec ou fichier de carte manquant. | Vérifier `boardPath` et `kicad-cli`, puis régénérer. |
+| `CANVAS_MANUFACTURING_FAILED` / `CANVAS_MANUFACTURING_UNAVAILABLE` | Génération de fabrication en échec ou service Thor de fabrication indisponible. | Vérifier que Thor est monté et que la carte existe, lire les erreurs structurées et réessayer. |
+| `PANEL_SPEC_INVALID` / `STACKUP_INVALID` / `IMPEDANCE_SPEC_INVALID` | Spécification DFM de panélisation ou d'impédance mal formée. | Corriger panélisation/stackup/impédance dans le contrat et revérifier. |
+| `PANEL_LOW_UTILIZATION` | Utilisation de la panélisation sous le seuil recommandé. | Agrandir le panneau ou ajuster nombre/dimensions si l'efficacité matière compte. |
+| `BOARD_HOUSE_INVALID` | L'adaptateur d'usine a renvoyé une réponse invalide. | Réessayer ou utiliser l'adaptateur simulé intégré. |
+| `STORE_SOURCE_MISSING` / `STORE_SOURCE_INVALID` / `STORE_TARGET_NOT_EMPTY` / `STORE_MIGRATION_FAILED` / `STORE_DATABASE_MISSING` / `STORE_DATABASE_INVALID` / `STORE_BACKUP_FAILED` / `STORE_BACKUP_SAME_PATH` / `BACKUP_INVALID_ARGS` / `BACKUP_FAILED` / `RESTORE_FAILED` | Problème d'entrée ou de cible de migration, sauvegarde ou restauration. | Vérifier chemins source/cible, utiliser une cible vide ou `--force`, restaurer uniquement une sauvegarde vérifiée. |
+
+### Vérifications micrologiciel et acceptation
+| Code | Signification | À faire |
+| --- | --- | --- |
+| `FIRMWARE_ENTRY_MISSING` / `FIRMWARE_SOURCE_MISSING` / `FIRMWARE_MANIFEST_INVALID` / `FIRMWARE_UNSAFE_PATH` / `FIRMWARE_PATH_MISSING` / `FIRMWARE_OUTPUT_FAILED` | Fichiers/manifeste micrologiciel manquants, dangereux, mal formés ou non inscriptibles. | Corriger `hermod.firmware.json`, les sources ou le répertoire de sortie et régénérer. |
+| `FIRMWARE_SCHEMATIC_UNAVAILABLE` | La vérification des broches a besoin du schéma mais Thor/export est indisponible. | Vérifier que Thor est monté et que `schematicPath` existe, puis relancer le contrôle. |
+| `BUILD_RESULT_INVALID` / `FIRMWARE_MANIFEST_SHAPE` / `FIRMWARE_SOURCES_PRESENT` / `FIRMWARE_ARTIFACTS_PRESENT` / `FIRMWARE_ARTIFACT_INVALID` / `FIRMWARE_ARTIFACT_MISSING` / `FIRMWARE_ARTIFACT_PRESENT` / `FIRMWARE_BUILD_PASSED` / `FIRMWARE_CHECK_PASSED` / `FIRMWARE_PINS_MATCH` / `FIRMWARE_MCU_MISMATCH` / `FIRMWARE_FRAME_PROTOCOL` / `FIRMWARE_FRAMES_VALID` / `FIRMWARE_OUTPUT_MISSING` | Résultat d'acceptation sur un résultat, un artefact, des broches ou une sortie de trames mal formé. | Corriger le projet micrologiciel ou la sortie capturée et relancer `acceptance.mjs`. |
+
 Pour un code non listé, utilisez le message et `details`/`errors` du résultat, ou joignez le paquet de diagnostic au [retour bêta](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml). Voir [Installation locale](onboarding-local.fr.md), la [liste de démarrage](cold-start-checklist.fr.md) et [État et limites](status.fr.md).

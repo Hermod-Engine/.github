@@ -157,6 +157,86 @@ for name, lang in (('README.md', 'en'), ('README.zh.md', 'zh'), ('README.fr.md',
             f'profile/{name}: missing {stem} diagram',
         )
 
+# Error catalog coverage: every emitted error code is documented in all three
+# languages, and each language lists the same code set.
+ERR_TS_PATTERNS = (
+    re.compile(r"code:\s*'([A-Z][A-Z0-9_]+)'"),
+    re.compile(r"CanvasError\(\s*'([A-Z][A-Z0-9_]+)'"),
+)
+ERR_PY_PATTERNS = (
+    re.compile(r'fail\(\s*"([A-Z][A-Z0-9_]+)"'),
+    re.compile(r'"code":\s*"([A-Z][A-Z0-9_]+)"'),
+)
+# Informational DFM check ids are not emitted error codes.
+ERR_INFO_CODES = {'EDGE_CUTS', 'PANEL_FIT', 'IMPEDANCE'}
+emitted_codes = set()
+for repo in REPOS:
+    for sub in ('src', 'scripts'):
+        directory = ROOT / repo / sub
+        if not directory.exists():
+            continue
+        for path in directory.rglob('*'):
+            if 'node_modules' in path.parts:
+                continue
+            if path.suffix in ('.ts', '.tsx'):
+                text = path.read_text(errors='ignore')
+                for pattern in ERR_TS_PATTERNS:
+                    emitted_codes.update(pattern.findall(text))
+            elif path.suffix in ('.py', '.mjs'):
+                text = path.read_text(errors='ignore')
+                for pattern in ERR_PY_PATTERNS:
+                    emitted_codes.update(pattern.findall(text))
+emitted_codes -= ERR_INFO_CODES
+catalog_langs = {}
+for lang, name in (('en', 'errors.md'), ('zh', 'errors.zh.md'), ('fr', 'errors.fr.md')):
+    path = docs / name
+    required = path.exists()
+    require(required, f'errors catalog missing {name}')
+    if required:
+        catalog_langs[lang] = set(re.findall(r'`([A-Z][A-Z0-9_]+)`', path.read_text()))
+if 'en' in catalog_langs:
+    missing_codes = sorted(emitted_codes - catalog_langs['en'])
+    require(
+        not missing_codes,
+        f'errors.md missing {len(missing_codes)} emitted codes: ' + ', '.join(missing_codes[:15]),
+    )
+    for lang in ('zh', 'fr'):
+        if lang in catalog_langs:
+            missing_lang = sorted(catalog_langs['en'] - catalog_langs[lang])
+            extra_lang = sorted(catalog_langs[lang] - catalog_langs['en'])
+            require(
+                not missing_lang and not extra_lang,
+                f'errors.{lang}.md code set differs from errors.md '
+                f'(missing: {", ".join(missing_lang[:8])}; extra: {", ".join(extra_lang[:8])})',
+            )
+
+# Test counts in status pages and portal home pages must agree across languages.
+status_counts = []
+for name in ('status.md', 'status.zh.md', 'status.fr.md'):
+    path = docs / name
+    if path.exists():
+        match = re.search(r'\*\*(\d+)\*\*', path.read_text())
+        require(match is not None, f'{name}: missing **N** test count')
+        if match:
+            status_counts.append((name, int(match.group(1))))
+index_counts = []
+index_pattern = re.compile(r'(\d+)\s+(?:automated checks|项自动化检查|contrôles automatisés)')
+for name in ('index.md', 'index.zh.md', 'index.fr.md'):
+    path = docs / name
+    if path.exists():
+        match = index_pattern.search(path.read_text())
+        require(match is not None, f'{name}: missing test count in home summary')
+        if match:
+            index_counts.append((name, int(match.group(1))))
+all_counts = status_counts + index_counts
+if all_counts:
+    expected_count = all_counts[0][1]
+    mismatched = [f'{name}={count}' for name, count in all_counts if count != expected_count]
+    require(
+        not mismatched,
+        f'test counts disagree (expected {expected_count}): ' + ', '.join(mismatched),
+    )
+
 # Relative links in all authored docs must resolve.
 checked = 0
 broken = []
@@ -185,4 +265,8 @@ if errors:
     for message in errors:
         print('-', message)
     sys.exit(1)
-print(f'OK: {len(REPOS)} repos, org docs and portal are trilingual; {checked} docs have only resolvable relative links')
+print(
+    f'OK: {len(REPOS)} repos, org docs and portal are trilingual; '
+    f'{len(emitted_codes)} emitted error codes documented in 3 languages; '
+    f'{checked} docs have only resolvable relative links'
+)

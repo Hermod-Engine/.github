@@ -86,4 +86,51 @@ Hermod 始终返回结构化错误码，而不是静默通过或失败。可在�
 | `RESTORE_TARGET_EXISTS` | 恢复会覆盖现有本地文件。 | 先查看 dry-run 计划，确认需要替换时再传 `--force`。 |
 | `FIRMWARE_MANIFEST_MISSING` / `acceptance` 的 `FIRMWARE_PATH_SAFE` 问题 | 验收脚本发现清单缺失或不安全路径。 | 修正 `hermod.firmware.json` 后重跑验收。 |
 
+## 扩展工具链、生成与验收错误码
+
+### 工具链与执行器
+| 错误码 | 含义 | 处理建议 |
+| --- | --- | --- |
+| `EXECUTOR_UNAVAILABLE` | 所需执行器服务未挂载或未启动。 | 确认插件与 Bundle 已加载且工具链已安装，然后重跑门禁。 |
+| `KICAD_EXPORT_FAILED` / `SCHEMATIC_EXPORT_FAILED` / `PCB_EXPORT_FAILED` / `NETLIST_EXPORT_FAILED` / `SCHEMATIC_PARSE_FAILED` / `PCB_PARSE_FAILED` / `NETLIST_PARSE_FAILED` | KiCad 导出或解析步骤失败。 | 在 KiCad 中打开板/原理图，检查 `kicad-cli --version` 后重试。 |
+| `ERC_FAILED` / `DRC_FAILED` / `DRC_SCHEMATIC_PARITY` | KiCad 检查器运行失败，或原理图与 PCB 不一致。 | 重跑 ERC/DRC，同步原理图与 PCB 后再检查。 |
+| `SCHEMATIC_TOO_LARGE` / `SCHEMATIC_WRITE_FAILED` / `BOARD_TOO_LARGE` / `BOARD_WRITE_FAILED` | 生成产物超出大小上限或无法写入。 | 检查磁盘空间与输出路径，缩小设计或重新生成。 |
+| `INVALID_INPUT` / `INVALID_DESIGN_SPEC` / `INVALID_DRAWING` / `INVALID_FIRMWARE_SPEC` / `INVALID_ENCLOSURE_INPUT` / `INVALID_POWER_DC` / `INVALID_TOLERANCE` / `INVALID_PROBE_INPUT` | 工具或脚本输入格式错误或超出允许范围。 | 按参数 Schema 与范围修正后重试。 |
+
+### 设计生成与画布局部错误
+| 错误码 | 含义 | 处理建议 |
+| --- | --- | --- |
+| `CANVAS_BOARD_GENERATION_FAILED` / `CANVAS_ENCLOSURE_GENERATION_FAILED` | 校验通过后设计产物生成失败。 | 查看结果中的 `errors`，修复报告的源或工具问题后重试。 |
+| `CANVAS_FIRMWARE_UNAVAILABLE` / `CANVAS_SCHEMATIC_UNAVAILABLE` / `CANVAS_MESH_UNAVAILABLE` / `CANVAS_SELECTION_UNAVAILABLE` / `CANVAS_GATE_UNAVAILABLE` | 所需执行器服务缺失或产物无法读取用于预览。 | 确认已安装全部 Hermod 插件；先生成对应产物，再重新加载画布。 |
+| `CANVAS_INTERNAL` / `CANVAS_UNKNOWN_ENDPOINT` / `CANVAS_SLOT_NOT_FOUND` / `CANVAS_DEBUG_NOT_FOUND` | 内部请求异常或模块槽位/调试会话不存在。 | 重新加载画布；若持续出现请更新 Bundle；缺失项请刷新快照。 |
+| `DRAWING_SOURCE_MISSING` / `DRAWING_EXECUTOR_UNAVAILABLE` / `DRAWING_GENERATION_FAILED` / `DRAWING_EXPORT_FAILED` / `DRAWING_PREVIEW_UNAVAILABLE` | 图纸源缺失、执行器不可用/失败或预览不可用。 | 先生成原理图/PCB/STEP，确认 Thor/Magni 已挂载后重试。 |
+
+### 机械、FEA 与选型
+| 错误码 | 含义 | 处理建议 |
+| --- | --- | --- |
+| `ENCLOSURE_VENT_OVERLAP` / `ENCLOSURE_VENT_OUT_OF_BOUNDS` | 通风槽与开孔或彼此重叠，或无法放入侧壁。 | 更换侧壁、减少槽数/尺寸，或增大外壳。 |
+| `ENCLOSURE_SOURCE_MISSING` / `ENCLOSURE_EXPORT_FAILED` / `ENCLOSURE_OVERLAP` | 板 STEP 缺失、外壳导出失败或开孔重叠。 | 重新导出 STEP，调整连接器位置/开孔后重试。 |
+| `STEP_IMPORT_FAILED` / `MESH_FILE_NOT_FOUND` / `TESSELLATION_FAILED` / `GEOMETRY_CHECK_FAILED` | STEP 导入、网格化或几何检查失败。 | 重新导出 STEP，确认 CadQuery/OCP 与 STEP 路径后重试。 |
+| `FEA_INVALID_INPUT` / `THERMAL_INVALID_INPUT` / `FEA_SOLVE_FAILED` / `DEFLECTION_LIMIT_EXCEEDED` / `STRESS_LIMIT_EXCEEDED` / `THERMAL_LIMIT_EXCEEDED` / `CLEARANCE_VIOLATION` | FEA/热分析输入、求解或限值失败，或间隙违规。 | 调整几何/材料/负载或间距；除非契约要求，这类检查为软约束。 |
+| `SELECTION_MISSING` / `MISSING_REF` / `INPUT_NOT_FOUND` | 缺少必要的选型、参考位号或输入文件。 | 绑定卡片选型、修正位号并检查输入路径。 |
+| `BOM_BELOW_MOQ` / `BOM_INSUFFICIENT_STOCK` / `BOM_LONG_LEAD_TIME` / `BOM_NO_OFFER` / `BOM_EXPORT_FAILED` / `BOM_PARSE_FAILED` | BOM/报价风险或 BOM 导出解析失败。 | 调整数量、场景或器件；重新导出 BOM 或修复来源。 |
+
+### 制造、DFM 与存储
+| 错误码 | 含义 | 处理建议 |
+| --- | --- | --- |
+| `MANUFACTURING_EMPTY` / `MANUFACTURING_FILE_EMPTY` / `MANUFACTURING_BOARD_MISSING` / `MANUFACTURING_GERBER_MISSING` / `MANUFACTURING_DRILL_MISSING` / `MANUFACTURING_POSITION_EMPTY` / `MANUFACTURING_EDGE_CUTS_MISSING` / `MANUFACTURING_BOM_INCOMPLETE` / `MANUFACTURING_DRC_FAILED` / `MANUFACTURING_DFM_UNAVAILABLE` | 制造包不完整或 DFM/DRC/BOM 就绪检查失败。 | 重新生成制造包，修复板框/DRC/BOM 问题后再检查就绪。 |
+| `GERBER_EXPORT_FAILED` / `DRILL_EXPORT_FAILED` / `POSITION_EXPORT_FAILED` / `PCB_NOT_FOUND` | 制造导出失败或板文件缺失。 | 确认 `boardPath` 与 `kicad-cli` 后重新生成。 |
+| `CANVAS_MANUFACTURING_FAILED` / `CANVAS_MANUFACTURING_UNAVAILABLE` | 制造包生成失败或 Thor 制造服务不可用。 | 确认 Thor 已挂载且板文件存在，查看结构化错误后重试。 |
+| `PANEL_SPEC_INVALID` / `STACKUP_INVALID` / `IMPEDANCE_SPEC_INVALID` | DFM 拼板或阻抗规格格式错误。 | 修正契约中的拼板/叠层/阻抗字段后重查。 |
+| `PANEL_LOW_UTILIZATION` | 拼板利用率低于建议阈值。 | 如需材料效率，可增大拼板或调整板数/尺寸。 |
+| `BOARD_HOUSE_INVALID` | 板厂适配器返回非法响应。 | 重试或使用内置模拟适配器。 |
+| `STORE_SOURCE_MISSING` / `STORE_SOURCE_INVALID` / `STORE_TARGET_NOT_EMPTY` / `STORE_MIGRATION_FAILED` / `STORE_DATABASE_MISSING` / `STORE_DATABASE_INVALID` / `STORE_BACKUP_FAILED` / `STORE_BACKUP_SAME_PATH` / `BACKUP_INVALID_ARGS` / `BACKUP_FAILED` / `RESTORE_FAILED` | 存储迁移、备份或恢复的输入/目标有问题。 | 检查源/目标路径，使用空目录或显式 `--force`，并只恢复已校验备份。 |
+
+### 固件校验与验收
+| 错误码 | 含义 | 处理建议 |
+| --- | --- | --- |
+| `FIRMWARE_ENTRY_MISSING` / `FIRMWARE_SOURCE_MISSING` / `FIRMWARE_MANIFEST_INVALID` / `FIRMWARE_UNSAFE_PATH` / `FIRMWARE_PATH_MISSING` / `FIRMWARE_OUTPUT_FAILED` | 固件工程文件/清单缺失、越界、格式错误或不可写。 | 修正 `hermod.firmware.json`、源文件或输出目录后重新生成。 |
+| `FIRMWARE_SCHEMATIC_UNAVAILABLE` | 引脚校验需要原理图但 Thor 或导出不可用。 | 确认 Thor 已挂载且 `schematicPath` 存在，然后重跑检查。 |
+| `BUILD_RESULT_INVALID` / `FIRMWARE_MANIFEST_SHAPE` / `FIRMWARE_SOURCES_PRESENT` / `FIRMWARE_ARTIFACTS_PRESENT` / `FIRMWARE_ARTIFACT_INVALID` / `FIRMWARE_ARTIFACT_MISSING` / `FIRMWARE_ARTIFACT_PRESENT` / `FIRMWARE_BUILD_PASSED` / `FIRMWARE_CHECK_PASSED` / `FIRMWARE_PINS_MATCH` / `FIRMWARE_MCU_MISMATCH` / `FIRMWARE_FRAME_PROTOCOL` / `FIRMWARE_FRAMES_VALID` / `FIRMWARE_OUTPUT_MISSING` | 验收脚本关于结果、产物、引脚或帧输出的检查项。 | 修复对应的固件工程或捕获输出，然后重跑 `acceptance.mjs`。 |
+
 未列出的错误码请结合工具结果中的消息与 `details`/`errors`，或将诊断包附到[内测反馈](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml)。另见[本机安装](onboarding-local.zh.md)、[冷启动清单](cold-start-checklist.zh.md)与[状态与边界](status.zh.md)。
