@@ -17,6 +17,7 @@ Notes de version des paquets Hermod (`dsh-hermod` et ses sept plugins). La base 
 - **Descripteurs USB CDC/HID** — métadonnées classe/produit, `include/hermod_usb_descriptor.h` (line coding CDC 115200 8N1 ou descripteur HID vendor-defined 64 octets de 33 octets) et résumés dans les modèles (`M35-B`, `M36-D`).
 - **Table de périphériques I²C micrologiciel** — table déterministe avec adresses, affichage et trames d’échantillonnage déterministes (`M36-A`).
 - **Fentes de ventilation du boîtier** — les exigences de détection environnementale dérivent des tableaux de fentes latérales découpées et rapportées par Magni (`M36-B`).
+- **Couvercle de boîtier optionnel** — les termes lid/cover dérivent une plaque plate STEP de 2 mm posée sur le boîtier ; l’épaisseur compte dans l’enveloppe et la génération enregistre chemin, octets et volume du couvercle (`M36-E`).
 - **Protocole de trames micrologiciel** — lignes `hermod-frame@1` par tick avec `seq`, `usb`, `product` entre guillemets et échantillons `kind=value` ; `acceptance.mjs` valide le protocole et la sortie native capturée (`--output`) (`M36-C`).
 - **Guides par tâches et dépannage** — guides trilingues démarrage rapide, nœud environnemental, capteur USB et remise fabrication, plus page de dépannage (chaîne d’outils, génération, contrôles, micrologiciel, synchronisation, récupération).
 

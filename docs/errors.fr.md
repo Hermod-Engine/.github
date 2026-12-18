@@ -109,7 +109,7 @@ Hermod renvoie toujours un code d'erreur structuré au lieu de réussir ou écho
 | Code | Signification | À faire |
 | --- | --- | --- |
 | `ENCLOSURE_VENT_OVERLAP` / `ENCLOSURE_VENT_OUT_OF_BOUNDS` | Les fentes de ventilation chevauchent des ouvertures ou ne tiennent pas sur la paroi. | Choisir une autre paroi, réduire le nombre/la taille des fentes ou agrandir le boîtier. |
-| `ENCLOSURE_SOURCE_MISSING` / `ENCLOSURE_EXPORT_FAILED` / `ENCLOSURE_OVERLAP` | STEP de carte manquant, export du boîtier en échec ou ouvertures qui se chevauchent. | Réexporter le STEP, ajuster les connecteurs/ouvertures, puis réessayer. |
+| `ENCLOSURE_SOURCE_MISSING` / `ENCLOSURE_EXPORT_FAILED` / `ENCLOSURE_LID_EXPORT_FAILED` / `ENCLOSURE_OVERLAP` | STEP de carte manquant, export du boîtier ou du couvercle en échec, ou ouvertures qui se chevauchent. | Réexporter le STEP, ajuster les connecteurs/ouvertures, vérifier l’espace disque du couvercle, puis réessayer. |
 | `STEP_IMPORT_FAILED` / `MESH_FILE_NOT_FOUND` / `TESSELLATION_FAILED` / `GEOMETRY_CHECK_FAILED` | Échec d'import STEP, de maillage ou de contrôle géométrique. | Réexporter le STEP, vérifier CadQuery/OCP et le chemin STEP, puis réessayer. |
 | `FEA_INVALID_INPUT` / `THERMAL_INVALID_INPUT` / `FEA_SOLVE_FAILED` / `DEFLECTION_LIMIT_EXCEEDED` / `STRESS_LIMIT_EXCEEDED` / `THERMAL_LIMIT_EXCEEDED` / `CLEARANCE_VIOLATION` | Entrée, résolution ou limite FEA/thermique consultative dépassée, ou violation de jeu. | Ajuster géométrie/matériau/charge ou espacement ; ces contrôles sont consultatifs sauf exigence du contrat. |
 | `SELECTION_MISSING` / `MISSING_REF` / `INPUT_NOT_FOUND` | Sélection, repère ou fichier d'entrée requis manquant. | Lier la sélection de la carte, corriger les repères et vérifier les chemins. |

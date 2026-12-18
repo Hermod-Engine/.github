@@ -11,7 +11,7 @@
 | 项目 | 状态 |
 | --- | --- |
 | npm 发布 | `dsh-hermod@0.1.0` 与 7 个插件已在公共 registry |
-| 自动化测试 | 8 个仓库共 **446** 项通过（Heimdall 253、Thor 45、Magni 20、Brokkr 22、Mimir 22、Kvasir 12、Canvas 44、Bundle 28） |
+| 自动化测试 | 8 个仓库共 **448** 项通过（Heimdall 254、Thor 45、Magni 21、Brokkr 22、Mimir 22、Kvasir 12、Canvas 44、Bundle 28） |
 | 发布前回归 | 从 tarball 安装到全新 DSH profile；需求 → 原理图、PCB、STEP、外壳、固件；六个检查点全部以真实 ERC/DRC、B-rep 几何与 PlatformIO 构建通过 |
 | 工具链检查 | `doctor` READY：Node 24/25、DSH `0.2.2-rc.5`、KiCad `10.0.8`、CadQuery `2.8`、PlatformIO `6.2` |
 | 数据处理 | 全部保存在本机 `$DSH_HOME`，不上传，不发起网络订单 |
@@ -22,7 +22,7 @@
 | --- | --- |
 | 需求 → 设计规格 | 面向环境传感节点（温湿度、气压、IMU）与 USB 传感器设备（USB Type-C 连接器 + MCU D-/D+ 引脚、CDC/HID USB 描述符骨架与确定性 I²C 设备表）的确定性编译；不支持的能力变成明确的必填缺口，而不是猜测 |
 | 生成原理图与 PCB | 生成真实 KiCad 文件并在生成时运行 ERC/DRC；包络感知网格布局、去耦电容与布局布线指标 |
-| 生成 STEP 与外壳 | 真实板 STEP；CadQuery 开放顶外壳与连接器开孔，环境传感器附加确定性侧壁通风槽；B-rep 容纳检查按生成腔体通过 |
+| 生成 STEP 与外壳 | 真实板 STEP；CadQuery 开放顶外壳与连接器开孔，环境传感器附加确定性侧壁通风槽，可选平顶盖（计入包络高度）；B-rep 容纳检查按生成腔体通过 |
 | 生成固件并构建 | PlatformIO 工程含引脚头文件、USB 描述符骨架（`HERMOD_USB_CLASS`/`HERMOD_USB_PRODUCT`）、I²C 设备表（`HERMOD_I2C_DEVICES`）、目标模板与稳定的 `hermod-frame@1` 输出协议；生成的 USB 描述符头文件包含 CDC 115200 8N1 line coding 与 64 字节 vendor-defined HID 报告描述符；native 构建输出确定性传感器帧并由验收脚本核对；引脚契约对照原理图网表校验 |
 | 六个检查点 | 提案、选型、电子、机械、跨域与调试；返回带错误码与文件路径的结构化证据 |
 | 选型、BOM、替代料与报价 | 20 个内置选型类型，支持硬约束与锁定；替代料可晋升为主选型；模拟供应商报价含五种场景 |

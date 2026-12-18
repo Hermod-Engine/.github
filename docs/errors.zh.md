@@ -109,7 +109,7 @@ Hermod 始终返回结构化错误码，而不是静默通过或失败。可在�
 | 错误码 | 含义 | 处理建议 |
 | --- | --- | --- |
 | `ENCLOSURE_VENT_OVERLAP` / `ENCLOSURE_VENT_OUT_OF_BOUNDS` | 通风槽与开孔或彼此重叠，或无法放入侧壁。 | 更换侧壁、减少槽数/尺寸，或增大外壳。 |
-| `ENCLOSURE_SOURCE_MISSING` / `ENCLOSURE_EXPORT_FAILED` / `ENCLOSURE_OVERLAP` | 板 STEP 缺失、外壳导出失败或开孔重叠。 | 重新导出 STEP，调整连接器位置/开孔后重试。 |
+| `ENCLOSURE_SOURCE_MISSING` / `ENCLOSURE_EXPORT_FAILED` / `ENCLOSURE_LID_EXPORT_FAILED` / `ENCLOSURE_OVERLAP` | 板 STEP 缺失、外壳或顶盖导出失败、或开孔重叠。 | 重新导出 STEP，调整连接器位置/开孔，检查顶盖写入磁盘空间后重试。 |
 | `STEP_IMPORT_FAILED` / `MESH_FILE_NOT_FOUND` / `TESSELLATION_FAILED` / `GEOMETRY_CHECK_FAILED` | STEP 导入、网格化或几何检查失败。 | 重新导出 STEP，确认 CadQuery/OCP 与 STEP 路径后重试。 |
 | `FEA_INVALID_INPUT` / `THERMAL_INVALID_INPUT` / `FEA_SOLVE_FAILED` / `DEFLECTION_LIMIT_EXCEEDED` / `STRESS_LIMIT_EXCEEDED` / `THERMAL_LIMIT_EXCEEDED` / `CLEARANCE_VIOLATION` | FEA/热分析输入、求解或限值失败，或间隙违规。 | 调整几何/材料/负载或间距；除非契约要求，这类检查为软约束。 |
 | `SELECTION_MISSING` / `MISSING_REF` / `INPUT_NOT_FOUND` | 缺少必要的选型、参考位号或输入文件。 | 绑定卡片选型、修正位号并检查输入路径。 |

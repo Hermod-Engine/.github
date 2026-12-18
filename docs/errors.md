@@ -109,7 +109,7 @@ Hermod always reports a structured error code instead of silently passing or fai
 | Code | Meaning | What to do |
 | --- | --- | --- |
 | `ENCLOSURE_VENT_OVERLAP` / `ENCLOSURE_VENT_OUT_OF_BOUNDS` | Ventilation slots overlap openings/each other or do not fit the wall. | Choose another edge, reduce slot count/size, or enlarge the enclosure. |
-| `ENCLOSURE_SOURCE_MISSING` / `ENCLOSURE_EXPORT_FAILED` / `ENCLOSURE_OVERLAP` | Board STEP missing, enclosure export failed, or openings overlap. | Export STEP again, adjust connector positions/openings, and retry. |
+| `ENCLOSURE_SOURCE_MISSING` / `ENCLOSURE_EXPORT_FAILED` / `ENCLOSURE_LID_EXPORT_FAILED` / `ENCLOSURE_OVERLAP` | Board STEP missing, enclosure or lid export failed, or openings overlap. | Export STEP again, adjust connector positions/openings, check disk space for the lid, and retry. |
 | `STEP_IMPORT_FAILED` / `MESH_FILE_NOT_FOUND` / `TESSELLATION_FAILED` / `GEOMETRY_CHECK_FAILED` | STEP import, meshing, or geometry checking failed. | Re-export STEP, verify CadQuery/OCP and the STEP path, then retry. |
 | `FEA_INVALID_INPUT` / `THERMAL_INVALID_INPUT` / `FEA_SOLVE_FAILED` / `DEFLECTION_LIMIT_EXCEEDED` / `STRESS_LIMIT_EXCEEDED` / `THERMAL_LIMIT_EXCEEDED` / `CLEARANCE_VIOLATION` | Advisory FEA/thermal input, solver or limit failure, or clearance violation. | Adjust geometry/material/load or spacing; these checks are advisory unless the contract requires them. |
 | `SELECTION_MISSING` / `MISSING_REF` / `INPUT_NOT_FOUND` | A required selection, reference designator, or input file is missing. | Bind the card selection, fix references, and verify input paths. |
