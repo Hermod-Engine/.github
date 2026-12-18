@@ -107,6 +107,7 @@ Hermod 作为个人本地 profile 运行。版本要求、npm 与本地 tarball 
 
 - [更新记录](changelog.zh.md)——发布说明与 0.1.0 以来的未发布变更。
 - [模型工具参考](reference/tools.zh.md)与[画布 RPC 参考](reference/rpc.zh.md)——由插件源码自动生成。
+- [术语表](glossary.zh.md)与[贡献指南](contributing.zh.md)——统一术语与贡献流程。
 ## 仓库一览
 
 | 仓库 | 作用 |

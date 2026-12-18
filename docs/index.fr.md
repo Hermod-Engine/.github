@@ -107,6 +107,7 @@ Hermod fonctionne comme un profil local personnel. Voir le [guide d'installation
 
 - [Journal des modifications](changelog.fr.md) — notes de version et changements non publiés depuis 0.1.0.
 - [Référence des outils de modèle](reference/tools.fr.md) et [Référence RPC du canevas](reference/rpc.fr.md) — générées depuis les sources des plugins.
+- [Glossaire](glossary.fr.md) et [Contribution](contributing.fr.md) — terminologie partagée et workflow de contribution.
 ## Dépôts
 
 | Dépôt | Rôle |

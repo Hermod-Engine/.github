@@ -107,6 +107,7 @@ Hermod runs as a personal local profile. See the [local installation guide](onbo
 
 - [Changelog](changelog.md) — release notes and unreleased changes since 0.1.0.
 - [Model tools reference](reference/tools.md) and [Canvas RPC reference](reference/rpc.md) — generated from plugin sources.
+- [Glossary](glossary.md) and [Contributing](contributing.md) — shared terminology and contributor workflow.
 ## Repositories
 
 | Repository | What it does |
