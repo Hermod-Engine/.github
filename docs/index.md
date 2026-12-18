@@ -106,6 +106,7 @@ Hermod runs as a personal local profile. See the [local installation guide](onbo
 - [Troubleshooting](troubleshooting.md) — toolchain, generation, gate, firmware, sync and recovery fixes.
 
 - [Changelog](changelog.md) — release notes and unreleased changes since 0.1.0.
+- [Model tools reference](reference/tools.md) and [Canvas RPC reference](reference/rpc.md) — generated from plugin sources.
 ## Repositories
 
 | Repository | What it does |

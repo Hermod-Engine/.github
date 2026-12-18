@@ -66,6 +66,9 @@ plugins:
             Manufacturing handoff: 制造交付
             Troubleshooting: 故障排查
             Changelog: 更新记录
+            Reference: 参考
+            Model tools: 模型工具
+            Canvas RPC: 画布 RPC
         - locale: fr
           name: Français
           build: true
@@ -84,6 +87,9 @@ plugins:
             Manufacturing handoff: Remise fabrication
             Troubleshooting: Dépannage
             Changelog: Journal des modifications
+            Reference: Référence
+            Model tools: Outils de modèle
+            Canvas RPC: RPC du canevas
 
 hooks:
   - hooks/i18n_links.py
@@ -101,6 +107,9 @@ nav:
       - Manufacturing handoff: guides/manufacturing-handoff.md
   - Troubleshooting: troubleshooting.md
   - Changelog: changelog.md
+  - Reference:
+      - Model tools: reference/tools.md
+      - Canvas RPC: reference/rpc.md
   - ADR — shared canvas: adr/0001-shared-canvas-sqlite.md
   - Releasing: releasing.md
 

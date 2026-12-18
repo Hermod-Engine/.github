@@ -81,7 +81,23 @@ for stem in (
     'manufacturing-handoff',
 ):
     localized_trio(docs / 'guides', stem)
+for stem in ('tools', 'rpc'):
+    localized_trio(docs / 'reference', stem)
 localized_trio(docs / 'adr', '0001-shared-canvas-sqlite')
+
+# Auto-generated reference pages must match current plugin sources.
+import subprocess
+reference_script = pathlib.Path(__file__).resolve().with_name('generate_reference.py')
+reference_run = subprocess.run(
+    [sys.executable, str(reference_script), '--root', str(ROOT), '--check'],
+    capture_output=True,
+    text=True,
+)
+require(
+    reference_run.returncode == 0,
+    'reference docs out of date: '
+    + (reference_run.stdout.strip() or reference_run.stderr.strip()),
+)
 
 org = ROOT / '.github'
 for name in ('README.md', 'README.zh.md', 'README.fr.md'):

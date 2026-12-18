@@ -52,6 +52,22 @@ python3 scripts/check-docs.py --root /path/to/Hermod
 
 Both scripts require Python 3.9+ and only use the standard library.
 
+## Regenerate the tool and RPC reference
+
+`generate_reference.py` extracts `defineTool` definitions from every plugin's
+`src/tools.ts` and `dispatchCanvas` switch cases from Heimdall, then writes
+`.github/docs/reference/tools.{md,zh,fr.md}` and `rpc.{md,zh,fr.md}`. Tool
+descriptions stay in their source language (English); page chrome is localized.
+`check-docs.py` runs `--check` so stale reference pages fail the docs gate.
+
+```bash
+# From .github; the default root is the containing workspace.
+python3 scripts/generate_reference.py
+
+# Fail when the checked-in reference pages differ from source.
+python3 scripts/generate_reference.py --check
+```
+
 ## Build the portal locally
 
 The organization portal is a MkDocs Material site (`mkdocs.yml`). `mkdocs-static-i18n`

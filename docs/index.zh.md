@@ -106,6 +106,7 @@ Hermod 作为个人本地 profile 运行。版本要求、npm 与本地 tarball 
 - [故障排查](troubleshooting.zh.md)——工具链、生成、门禁、固件、同步与恢复。
 
 - [更新记录](changelog.zh.md)——发布说明与 0.1.0 以来的未发布变更。
+- [模型工具参考](reference/tools.zh.md)与[画布 RPC 参考](reference/rpc.zh.md)——由插件源码自动生成。
 ## 仓库一览
 
 | 仓库 | 作用 |
