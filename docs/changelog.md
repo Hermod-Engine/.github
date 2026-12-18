@@ -17,7 +17,7 @@ Release notes for Hermod packages (`dsh-hermod` and its seven plugins). The publ
 - **USB CDC/HID descriptor support** — descriptor class/product metadata, `include/hermod_usb_descriptor.h` with CDC 115200 8N1 line coding or a 33-byte vendor-defined 64-byte HID report descriptor, and descriptor summaries in templates (`M35-B`, `M36-D`).
 - **Firmware I²C device table** — deterministic I²C device table with addresses, device printing and deterministic sensor sample frames (`M36-A`).
 - **Enclosure ventilation slots** — environmental sensing requirements derive deterministic side-wall ventilation slot arrays that Magni cuts and reports (`M36-B`).
-- **Optional enclosure lid** — lid/cover wording derives a 2 mm flat lid STEP plate on top of the shell; lid thickness counts toward the envelope and the enclosure generation records the lid path, bytes and volume (`M36-E`).
+- **Optional enclosure lid** — lid/cover wording derives a 2 mm flat lid STEP plate on top of the shell; lid thickness counts toward the envelope and the enclosure generation records the lid path, bytes and volume (`M36-E`). Environmental sensing lids get deterministic top ventilation slots (`M36-F`).
 - **Stable firmware frame protocol** — `hermod-frame@1` lines per tick with `seq`, `usb`, quoted `product` and `kind=value` samples; `acceptance.mjs` validates the protocol and captured native output (`--output`) (`M36-C`).
 - **Task-oriented guides and troubleshooting** — trilingual quickstart, environmental node, USB sensor device and manufacturing handoff guides, plus a troubleshooting page covering toolchain, generation, gates, firmware, sync and recovery.
 
