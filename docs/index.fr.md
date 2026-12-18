@@ -97,6 +97,14 @@ dsh --profile hermod
 
 Hermod fonctionne comme un profil local personnel. Voir le [guide d'installation locale](onboarding-local.fr.md) pour les options npm et archives, les versions de référence et les notes par plateforme, ainsi que la [liste de démarrage](cold-start-checklist.fr.md) pour un premier parcours guidé.
 
+## Guides et dépannage
+
+- [Démarrage rapide : de l’exigence à une conception vérifiée en 10 minutes](guides/quickstart-10-minutes.fr.md) — capteur de température USB jusqu’aux six points de contrôle.
+- [Nœud capteur environnemental](guides/environment-sensor-node.fr.md) — température, humidité, pression et IMU avec boîtier ventilé et trames natives.
+- [Dispositif capteur USB](guides/usb-sensor-device.fr.md) — en-têtes de descripteur CDC/HID, sortie de trames et acceptation locale.
+- [Paquet de fabrication, DFM et remise locale](guides/manufacturing-handoff.fr.md) — paquet de fabrication, manifeste SHA-256 local et usine simulée.
+- [Dépannage](troubleshooting.fr.md) — chaîne d’outils, génération, contrôles, micrologiciel, synchronisation et récupération.
+
 ## Dépôts
 
 | Dépôt | Rôle |

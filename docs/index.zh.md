@@ -97,6 +97,14 @@ dsh --profile hermod
 
 Hermod 作为个人本地 profile 运行。版本要求、npm 与本地 tarball 两种安装方式及平台说明见[本机安装指南](onboarding-local.zh.md)，首次体验可按[冷启动清单](cold-start-checklist.zh.md)逐步确认。
 
+## 指南与故障排查
+
+- [10 分钟快速上手](guides/quickstart-10-minutes.zh.md)——USB 温度传感器从需求到六个检查点。
+- [环境传感节点](guides/environment-sensor-node.zh.md)——温湿度/气压/IMU、通风外壳与 native 帧输出。
+- [USB 传感器设备](guides/usb-sensor-device.zh.md)——CDC/HID 描述符头文件、帧输出与本机验收。
+- [制造包、DFM 与本地交付](guides/manufacturing-handoff.zh.md)——制造包、本地 SHA-256 清单与模拟板厂。
+- [故障排查](troubleshooting.zh.md)——工具链、生成、门禁、固件、同步与恢复。
+
 ## 仓库一览
 
 | 仓库 | 作用 |

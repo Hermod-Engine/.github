@@ -6,7 +6,7 @@
 
 本指南带你从一台干净的机器走到可用的本地设计工作区：一个装有 Hermod 画布、真实 KiCad 与 CadQuery 检查以及可选 PlatformIO 构建的 DSH profile。所有内容都在本机运行——Hermod 从不上传画布、留痕、指标或诊断包。
 
-已经熟悉流程？直接跳到文末[快速开始](#快速开始)。
+已经熟悉流程？直接跳到文末[快速开始](#快速开始)，或继续阅读[10 分钟快速上手](guides/quickstart-10-minutes.zh.md)与[故障排查](troubleshooting.zh.md)。
 
 ## 准备工作
 

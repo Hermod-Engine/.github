@@ -6,7 +6,7 @@
 
 Ce guide vous mène d'une machine vierge à un espace de conception local fonctionnel : un profil DSH avec le canevas Hermod, les vrais contrôles KiCad et CadQuery, et la compilation PlatformIO en option. Tout reste local — Hermod ne téléverse jamais canevas, traces, métriques ni diagnostics.
 
-Vous connaissez déjà la procédure ? Allez directement au [démarrage rapide](#démarrage-rapide) en fin de page.
+Vous connaissez déjà la procédure ? Allez directement au [démarrage rapide](#démarrage-rapide) en fin de page, ou poursuivez avec le [parcours de 10 minutes](guides/quickstart-10-minutes.fr.md) et le [dépannage](troubleshooting.fr.md).
 
 ## Ce qu'il vous faut
 

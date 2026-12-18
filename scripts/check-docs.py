@@ -72,8 +72,15 @@ def localized_trio(directory: pathlib.Path, stem: str):
 
 
 docs = ROOT / '.github' / 'docs'
-for stem in ('onboarding-local', 'cold-start-checklist', 'status'):
+for stem in ('onboarding-local', 'cold-start-checklist', 'status', 'errors', 'troubleshooting'):
     localized_trio(docs, stem)
+for stem in (
+    'quickstart-10-minutes',
+    'environment-sensor-node',
+    'usb-sensor-device',
+    'manufacturing-handoff',
+):
+    localized_trio(docs / 'guides', stem)
 localized_trio(docs / 'adr', '0001-shared-canvas-sqlite')
 
 org = ROOT / '.github'

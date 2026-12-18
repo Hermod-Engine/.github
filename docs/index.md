@@ -97,6 +97,14 @@ dsh --profile hermod
 
 Hermod runs as a personal local profile. See the [local installation guide](onboarding-local.md) for the npm and tarball options, version anchors and platform notes, and the [cold-start checklist](cold-start-checklist.md) for a guided first run.
 
+## Guides and troubleshooting
+
+- [Quick start: requirement to verified design in 10 minutes](guides/quickstart-10-minutes.md) — USB temperature sensor from requirement to six checkpoints.
+- [Environmental sensor node](guides/environment-sensor-node.md) — temperature, humidity, pressure and IMU with ventilated enclosure and native frames.
+- [USB sensor device](guides/usb-sensor-device.md) — CDC/HID descriptor headers, frame output and local acceptance.
+- [Manufacturing package, DFM and local handoff](guides/manufacturing-handoff.md) — fabrication package, local SHA-256 manifest and simulated board house.
+- [Troubleshooting](troubleshooting.md) — toolchain, generation, gate, firmware, sync and recovery fixes.
+
 ## Repositories
 
 | Repository | What it does |

@@ -6,7 +6,7 @@
 
 This guide gets you from a clean machine to a working local design workspace: a DSH profile with the Hermod canvas, real KiCad and CadQuery checks, and optional PlatformIO builds. Everything runs locally — Hermod never uploads canvases, traces, metrics or diagnostics.
 
-Already know the drill? Jump to [Quick start](#quick-start) at the end.
+Already know the drill? Jump to [Quick start](#quick-start) at the end, or continue with the [10-minute walkthrough](guides/quickstart-10-minutes.md) and [Troubleshooting](troubleshooting.md).
 
 ## What you need
 
