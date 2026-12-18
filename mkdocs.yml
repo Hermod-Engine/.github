@@ -53,82 +53,77 @@ plugins:
           build: true
           nav_translations:
             Home: 首页
+            Get started: 开始使用
             Local installation: 本机安装
             Cold-start checklist: 冷启动清单
-            Status: 状态与边界
-            Errors: 错误码与处理
-            ADR — shared canvas: ADR — 共享画布
-            Releasing: 发布
-            Guides: 指南
             Quick start (10 minutes): 10 分钟快速上手
+            Guides: 指南
             Environmental sensor node: 环境传感节点
             USB sensor device: USB 传感器设备
             Manufacturing handoff: 制造交付
-            Troubleshooting: 故障排查
-            Changelog: 更新记录
             Reference: 参考
             Model tools: 模型工具
             Canvas RPC: 画布 RPC
+            Error codes: 错误码与处理
             Glossary: 术语表
+            Operations: 运维
+            Status & limits: 状态与边界
+            Troubleshooting: 故障排查
+            Releasing: 发布
+            Changelog: 更新记录
+            Project: 项目
             Contributing: 贡献指南
+            ADR — shared canvas: ADR — 共享画布
         - locale: fr
           name: Français
           build: true
           nav_translations:
             Home: Accueil
+            Get started: Pour commencer
             Local installation: Installation locale
             Cold-start checklist: Liste de démarrage
-            Status: État et limites
-            Errors: Codes d'erreur
-            ADR — shared canvas: ADR — canevas partagé
-            Releasing: Publication
-            Guides: Guides
             Quick start (10 minutes): Démarrage rapide (10 min)
+            Guides: Guides
             Environmental sensor node: Nœud capteur environnemental
             USB sensor device: Dispositif capteur USB
             Manufacturing handoff: Remise fabrication
-            Troubleshooting: Dépannage
-            Changelog: Journal des modifications
             Reference: Référence
             Model tools: Outils de modèle
             Canvas RPC: RPC du canevas
+            Error codes: Codes d'erreur
             Glossary: Glossaire
+            Operations: Exploitation
+            Status & limits: État et limites
+            Troubleshooting: Dépannage
+            Releasing: Publication
+            Changelog: Journal des modifications
+            Project: Projet
             Contributing: Contribution
+            ADR — shared canvas: ADR — canevas partagé
 
 hooks:
   - hooks/i18n_links.py
 
 nav:
   - Home: index.md
-  - Local installation: onboarding-local.md
-  - Cold-start checklist: cold-start-checklist.md
-  - Status: status.md
-  - Errors: errors.md
-  - Guides:
+  - Get started:
+      - Local installation: onboarding-local.md
+      - Cold-start checklist: cold-start-checklist.md
       - Quick start (10 minutes): guides/quickstart-10-minutes.md
+  - Guides:
       - Environmental sensor node: guides/environment-sensor-node.md
       - USB sensor device: guides/usb-sensor-device.md
       - Manufacturing handoff: guides/manufacturing-handoff.md
-  - Troubleshooting: troubleshooting.md
-  - Changelog: changelog.md
   - Reference:
       - Model tools: reference/tools.md
       - Canvas RPC: reference/rpc.md
-  - Glossary: glossary.md
-  - Contributing: contributing.md
-  - ADR — shared canvas: adr/0001-shared-canvas-sqlite.md
-  - Releasing: releasing.md
-
-markdown_extensions:
-  - attr_list
-  - md_in_html
-  - tables
-  - admonition
-  - pymdownx.details
-  - pymdownx.superfences
-
-extra:
-  generator: false
-  social:
-    - icon: fontawesome/brands/github
-      link: https://github.com/Hermod-Engine
+      - Error codes: errors.md
+      - Glossary: glossary.md
+  - Operations:
+      - Status & limits: status.md
+      - Troubleshooting: troubleshooting.md
+      - Releasing: releasing.md
+      - Changelog: changelog.md
+  - Project:
+      - Contributing: contributing.md
+      - ADR — shared canvas: adr/0001-shared-canvas-sqlite.md

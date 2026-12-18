@@ -135,6 +135,65 @@ for name in ('index.md', 'index.zh.md', 'index.fr.md'):
         require('portal/assets/hermod-flow.gif' in text, f'{name}: demo GIF missing')
         for other in ('index.md', 'index.zh.md', 'index.fr.md'):
             require(other in text, f'{name}: missing language bar link {other}')
+# MkDocs navigation must point at existing pages, cover every English page and
+# provide zh/fr translations for every title.
+nav_titles = []
+nav_targets = []
+nav_section = None
+for line in site_config.read_text().splitlines():
+    if line.startswith('nav:'):
+        nav_section = 'nav'
+        continue
+    if nav_section == 'nav' and line and not line[0].isspace():
+        nav_section = None
+    if nav_section != 'nav':
+        continue
+    leaf = re.match(r'\s+- ([^:]+):\s+(\S+\.md)\s*$', line)
+    if leaf:
+        title, target = leaf.group(1).strip(), leaf.group(2).strip()
+        nav_titles.append(title)
+        nav_targets.append(target)
+        require((docs / target).exists(), f'mkdocs nav target missing: {target}')
+        continue
+    group = re.match(r'\s*- ([^:]+):\s*$', line)
+    if group:
+        nav_titles.append(group.group(1).strip())
+authored_pages = sorted(
+    path.relative_to(docs).as_posix()
+    for path in docs.rglob('*.md')
+    if not path.name.endswith(('.zh.md', '.fr.md'))
+    and not path.name.startswith('README')
+)
+not_in_nav = [page for page in authored_pages if page not in nav_targets]
+require(not not_in_nav, f'docs pages missing from mkdocs nav: {", ".join(not_in_nav[:8])}')
+for locale, marker in (('zh', 'locale: zh'), ('fr', 'locale: fr')):
+    locale_start = site_config.read_text().find(marker)
+    require(locale_start != -1, f'mkdocs.yml: missing {locale} locale')
+    if locale_start == -1:
+        continue
+    trans_start = site_config.read_text().find('nav_translations:', locale_start)
+    require(trans_start != -1, f'mkdocs.yml: missing {locale} nav_translations')
+    if trans_start == -1:
+        continue
+    keys = set()
+    base_indent = None
+    for line in site_config.read_text()[trans_start:].splitlines()[1:]:
+        if not line.strip():
+            continue
+        indent = len(line) - len(line.lstrip())
+        if base_indent is None:
+            base_indent = indent
+        if indent < base_indent:
+            break
+        match = re.match(r'\s+([^:]+):\s*(.*)$', line)
+        if match:
+            keys.add(match.group(1).strip())
+    missing_titles = [title for title in nav_titles if title not in keys]
+    require(
+        not missing_titles,
+        f'{locale} nav_translations missing: ' + ', '.join(missing_titles[:8]),
+    )
+
 workflow = org / '.github' / 'workflows' / 'pages.yml'
 require(workflow.exists(), 'missing .github/workflows/pages.yml')
 if workflow.exists():
@@ -286,7 +345,10 @@ for repo in ['.github', *REPOS]:
         checked += 1
         text = path.read_text(errors='replace')
         pattern = r'\]\(([^)\s]+)' if path.suffix == '.md' else r'href="([^"]+)"'
-        for target in re.findall(pattern, text):
+        targets = re.findall(pattern, text)
+        if path.suffix == '.md':
+            targets += re.findall(r'(?:src|href)="([^"]+)"', text)
+        for target in targets:
             if target.startswith(('http://', 'https://', 'mailto:', '#', 'data:')):
                 continue
             target = target.split('#')[0]

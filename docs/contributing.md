@@ -73,7 +73,7 @@ If you change fields in `CanvasSnapshot`, the contract schema or design-spec out
 ## Documentation rules
 
 - English is primary (`README.md`, `page.md`); Chinese is `*.zh.md`, French is `*.fr.md`. Each file starts with the language bar and the portal link.
-- Keep headings, code fences and identifiers aligned across the trio; `check-docs.py` checks language bars, sibling files, links, JSON snippet syntax, requirement example fields, referenced script paths, error-code coverage, test-count consistency, guide/troubleshooting/glossary/contributing trios and that reference pages match source.
+- Keep headings, code fences and identifiers aligned across the trio; `check-docs.py` checks language bars, sibling files, links, JSON snippet syntax, requirement example fields, referenced script paths, MkDocs nav coverage and zh/fr translation keys, error-code coverage, test-count consistency, guide/troubleshooting/glossary/contributing trios and that reference pages match source.
 - Regenerate diagrams with `scripts/diagrams/generate.py` and reference pages with `scripts/generate_reference.py`; do not hand-edit generated output.
 - New error codes emitted by plugins must be added to `docs/errors.{md,zh,fr.md}` or the docs gate fails.
 

@@ -40,8 +40,9 @@ logo, sibling files), the MkDocs portal configuration and trilingual home pages,
 demo media, the Pages workflow, diagram references, every relative link in
 authored Markdown/HTML, full error-code coverage in `docs/errors.{md,zh,fr}.md`
 against codes emitted by plugin sources, matching test counts across the status
-pages and portal home pages, JSON code-fence syntax, requirement example fields
-and script paths referenced in docs. Run it from a checkout holding all nine repositories:
+pages and portal home pages, JSON code-fence syntax, requirement example fields,
+script paths referenced in docs, MkDocs navigation coverage and zh/fr nav
+translations, and relative HTML resource references. Run it from a checkout holding all nine repositories:
 
 ```bash
 # From .github; the default root is the containing workspace.

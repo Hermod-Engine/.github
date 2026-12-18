@@ -73,7 +73,7 @@ python3 .github/scripts/generate_reference.py --root . --check
 ## 文档规则
 
 - 英文为主（`README.md`、`page.md`）；中文为 `*.zh.md`，法文为 `*.fr.md`。每个文件顶部包含语言栏与门户链接。
-- 三语标题、代码块与标识符保持一致；`check-docs.py` 校验语言栏、兄弟文件、链接、JSON 片段语法、需求示例字段、文档引用的脚本路径、错误码覆盖、测试计数一致性、指南/故障排查/术语表/贡献指南三语同构，以及参考页与源码一致。
+- 三语标题、代码块与标识符保持一致；`check-docs.py` 校验语言栏、兄弟文件、链接、JSON 片段语法、需求示例字段、文档引用的脚本路径、MkDocs 导航覆盖与中/法翻译键、错误码覆盖、测试计数一致性、指南/故障排查/术语表/贡献指南三语同构，以及参考页与源码一致。
 - 图表用 `scripts/diagrams/generate.py`、参考页用 `scripts/generate_reference.py` 生成，不要手改生成产物。
 - 插件新增的错误码必须写入 `docs/errors.{md,zh,fr.md}`，否则文档门禁失败。
 
