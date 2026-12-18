@@ -42,7 +42,7 @@ Workflow filename 必须包含 `.yml` 且与 `.github/workflows/` 下的文件�
    git push origin v0.1.1
    ```
 
-   按依赖顺序推送 tag：`thor → magni → mimir → kvasir → brokkr → canvas → heimdall → dsh-hermod`。
+   按依赖顺序推送 tag：`thor → magni → mimir → kvasir → brokkr → canvas → heimdall → dsh-hermod`。打 tag 前请更新[更新记录](changelog.zh.md)的 `Unreleased` 部分，发布时把条目移入新版本。
 4. **Release** 工作流校验 tag 与 `package.json` 一致，运行测试与构建，然后执行 `npm publish --access public`。npm 用 GitHub OIDC token 换取短期发布凭证，并自动附加 provenance。
 5. 用 `npm view <package>@<version> version` 核对；安装后可用 `npm audit signatures` 检查 registry 签名与 attestation，包页面也会显示 provenance。
 

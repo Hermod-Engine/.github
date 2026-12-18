@@ -42,7 +42,7 @@ Le nom du workflow doit inclure `.yml` et correspondre exactement au fichier sou
    git push origin v0.1.1
    ```
 
-   Poussez les tags dans l'ordre des dépendances : `thor → magni → mimir → kvasir → brokkr → canvas → heimdall → dsh-hermod`.
+   Poussez les tags dans l'ordre des dépendances : `thor → magni → mimir → kvasir → brokkr → canvas → heimdall → dsh-hermod`. Tenez à jour la section `Unreleased` du [journal des modifications](changelog.fr.md) avant le tag et déplacez les entrées sous la nouvelle version lors de la publication.
 4. Le workflow **Release** vérifie que le tag correspond à `package.json`, lance les tests et le build, puis exécute `npm publish --access public`. npm échange le jeton OIDC GitHub contre un justificatif de publication éphémère et joint automatiquement la provenance.
 5. Vérifiez avec `npm view <package>@<version> version` ; après installation, `npm audit signatures` contrôle les signatures et attestations. La page du paquet affiche aussi l'attestation de provenance.
 

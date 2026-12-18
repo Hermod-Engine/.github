@@ -105,6 +105,7 @@ Hermod 作为个人本地 profile 运行。版本要求、npm 与本地 tarball 
 - [制造包、DFM 与本地交付](guides/manufacturing-handoff.zh.md)——制造包、本地 SHA-256 清单与模拟板厂。
 - [故障排查](troubleshooting.zh.md)——工具链、生成、门禁、固件、同步与恢复。
 
+- [更新记录](changelog.zh.md)——发布说明与 0.1.0 以来的未发布变更。
 ## 仓库一览
 
 | 仓库 | 作用 |

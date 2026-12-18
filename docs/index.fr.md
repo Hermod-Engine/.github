@@ -105,6 +105,7 @@ Hermod fonctionne comme un profil local personnel. Voir le [guide d'installation
 - [Paquet de fabrication, DFM et remise locale](guides/manufacturing-handoff.fr.md) — paquet de fabrication, manifeste SHA-256 local et usine simulée.
 - [Dépannage](troubleshooting.fr.md) — chaîne d’outils, génération, contrôles, micrologiciel, synchronisation et récupération.
 
+- [Journal des modifications](changelog.fr.md) — notes de version et changements non publiés depuis 0.1.0.
 ## Dépôts
 
 | Dépôt | Rôle |

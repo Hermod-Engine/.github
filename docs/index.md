@@ -105,6 +105,7 @@ Hermod runs as a personal local profile. See the [local installation guide](onbo
 - [Manufacturing package, DFM and local handoff](guides/manufacturing-handoff.md) — fabrication package, local SHA-256 manifest and simulated board house.
 - [Troubleshooting](troubleshooting.md) — toolchain, generation, gate, firmware, sync and recovery fixes.
 
+- [Changelog](changelog.md) — release notes and unreleased changes since 0.1.0.
 ## Repositories
 
 | Repository | What it does |
