@@ -73,7 +73,7 @@ Si vous changez `CanvasSnapshot`, le contrat ou la spécification :
 ## Règles documentaires
 
 - L’anglais est principal (`README.md`, `page.md`) ; le chinois est `*.zh.md`, le français `*.fr.md`. Chaque fichier commence par la barre de langues et le lien portail.
-- Gardez titres, blocs de code et identifiants alignés dans le trio ; `check-docs.py` vérifie barres, fichiers frères, liens, couverture des codes d’erreur, cohérence des compteurs de tests, isomorphismes guides/dépannage/glossaire/contribution et fraîcheur des références.
+- Gardez titres, blocs de code et identifiants alignés dans le trio ; `check-docs.py` vérifie barres, fichiers frères, liens, syntaxe des blocs JSON, champs des exemples d’exigence, chemins de scripts référencés, couverture des codes d’erreur, cohérence des compteurs de tests, isomorphismes guides/dépannage/glossaire/contribution et fraîcheur des références.
 - Régénérez diagrammes (`scripts/diagrams/generate.py`) et références (`scripts/generate_reference.py`) ; ne modifiez pas les sorties générées à la main.
 - Tout code d’erreur émis par un plugin doit être ajouté à `docs/errors.{md,zh,fr.md}`, sinon le contrôle échoue.
 

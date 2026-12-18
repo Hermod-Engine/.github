@@ -4,6 +4,7 @@ import argparse
 import pathlib
 import re
 import sys
+import json
 import urllib.parse
 
 parser = argparse.ArgumentParser(
@@ -260,9 +261,22 @@ if all_counts:
         f'test counts disagree (expected {expected_count}): ' + ', '.join(mismatched),
     )
 
-# Relative links in all authored docs must resolve.
+# Relative links in all authored docs must resolve; fenced JSON snippets must
+# parse and guide requirement examples must carry the expected fields; script
+# paths mentioned in docs must exist in the workspace.
 checked = 0
 broken = []
+json_blocks = 0
+bad_json = []
+requirement_errors = []
+missing_scripts = []
+script_paths = set()
+for base in [ROOT / '.github' / 'scripts', *[ROOT / repo / 'scripts' for repo in REPOS]]:
+    if base.exists():
+        for script in base.rglob('*'):
+            if script.is_file() and script.suffix in ('.mjs', '.py', '.sh'):
+                script_paths.add(script.relative_to(base).as_posix())
+script_ref = re.compile(r'(?:(?:node_modules/)?dsh-hermod/|\.github/)?scripts/([A-Za-z0-9_./-]+\.(?:mjs|py|sh))')
 for repo in ['.github', *REPOS]:
     for path in (ROOT / repo).rglob('*'):
         if path.suffix not in ('.md', '.html'):
@@ -281,7 +295,37 @@ for repo in ['.github', *REPOS]:
             dest = (path.parent / urllib.parse.unquote(target)).resolve()
             if not dest.exists():
                 broken.append(f'{path.relative_to(ROOT)} -> {target}')
+        if path.suffix == '.md':
+            for match in re.finditer(r'```json\s*\n(.*?)```', text, re.S):
+                json_blocks += 1
+                rel = path.relative_to(ROOT)
+                try:
+                    parsed = json.loads(match.group(1))
+                except json.JSONDecodeError as exc:
+                    bad_json.append(f'{rel}: {exc}')
+                    continue
+                if isinstance(parsed, dict) and 'requirement' in parsed:
+                    requirement = parsed['requirement']
+                    if not isinstance(requirement, dict):
+                        requirement_errors.append(f'{rel}: requirement must be an object')
+                    else:
+                        for key in ('name', 'useCase', 'form', 'power', 'interfaces'):
+                            value = requirement.get(key)
+                            if not isinstance(value, str) or not value.strip():
+                                requirement_errors.append(f'{rel}: requirement.{key} must be a non-empty string')
+            for ref in script_ref.findall(text):
+                if ref not in script_paths:
+                    missing_scripts.append(f'{path.relative_to(ROOT)}: scripts/{ref}')
 require(not broken, f'{len(broken)} broken relative links: ' + '; '.join(broken[:10]))
+require(not bad_json, f'{len(bad_json)} invalid JSON snippets: ' + '; '.join(bad_json[:5]))
+require(
+    not requirement_errors,
+    f'{len(requirement_errors)} requirement snippet problems: ' + '; '.join(requirement_errors[:5]),
+)
+require(
+    not missing_scripts,
+    f'{len(missing_scripts)} missing script references: ' + '; '.join(sorted(set(missing_scripts))[:8]),
+)
 
 if errors:
     print('FAIL')
@@ -291,5 +335,6 @@ if errors:
 print(
     f'OK: {len(REPOS)} repos, org docs and portal are trilingual; '
     f'{len(emitted_codes)} emitted error codes documented in 3 languages; '
-    f'{checked} docs have only resolvable relative links'
+    f'{json_blocks} JSON snippets valid; {checked} docs have only resolvable '
+    'relative links and existing script references'
 )
