@@ -4,6 +4,13 @@
 
 Notes de version des paquets Hermod (`dsh-hermod` et ses sept plugins). `0.2.0` (2026-12-20) est la préversion actuelle ; `0.1.0` (2026-12-14) était la première version publique.
 
+## [Unreleased]
+
+### Corrigé
+
+- **Sélection de profil `doctor`** — avec plusieurs profils dépendant de `dsh-hermod`, préfère la version du bundle installée la plus élevée, puis le manifeste le plus récent, et respecte `--profile <name>` / `DSH_PROFILE`.
+- **Détection PlatformIO par `doctor`** — cherche `~/.platformio/penv` sous le répertoire personnel de l’utilisateur au lieu de `DSH_HOME`, afin de détecter PlatformIO sans `PLATFORMIO_PATH` ni PATH.
+
 ## [0.2.0] - 2026-12-20
 
 ### Ajouté

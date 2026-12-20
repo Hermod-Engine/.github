@@ -11,7 +11,7 @@ This page tells you what works today, how it was verified, which parts are simul
 | Item | Status |
 | --- | --- |
 | npm release | `dsh-hermod@0.2.0` + 7 plugins published on npm (`latest` = 0.2.0, `v0.2.0` tags); 0.2.0 npm installed-state regression passed |
-| Automated checks | **448** passing across 8 repositories (Heimdall 254, Thor 45, Magni 21, Brokkr 22, Mimir 22, Kvasir 12, Canvas 44, Bundle 28) |
+| Automated checks | **450** passing across 8 repositories (Heimdall 254, Thor 45, Magni 21, Brokkr 22, Mimir 22, Kvasir 12, Canvas 44, Bundle 30) |
 | Pre-release regression | Fresh DSH profile installed from tarballs; requirement → schematic, PCB, STEP, enclosure, firmware; all six checkpoints passed with real ERC/DRC, B-rep geometry and PlatformIO build |
 | Toolchain check | `doctor` READY with Node 24/25, DSH `0.2.2-rc.5`, KiCad `10.0.8`, CadQuery `2.8`, PlatformIO `6.2` |
 | Data handling | Fully local under `$DSH_HOME`; no uploads, no network order placement |

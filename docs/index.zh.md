@@ -133,6 +133,6 @@ Hermod 作为个人本地 profile 运行。版本要求、npm 与本地 tarball 
 
 ## 状态与反馈
 
-Hermod 目前处于预发布阶段。当前代码通过了完整的本地发布前回归：448 项自动化检查、真实 KiCad/CadQuery/PlatformIO 运行，以及在全新 profile 中生成全部产物并通过六个检查点的端到端流程。已验证内容与尚未达到量产级的边界见[状态与边界](status.zh.md)。
+Hermod 目前处于预发布阶段。当前代码通过了完整的本地发布前回归：450 项自动化检查、真实 KiCad/CadQuery/PlatformIO 运行，以及在全新 profile 中生成全部产物并通过六个检查点的端到端流程。已验证内容与尚未达到量产级的边界见[状态与边界](status.zh.md)。
 
 首次体验遇到问题？请附上诊断包提交反馈——[内测反馈](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml){ .md-button .md-button--primary }

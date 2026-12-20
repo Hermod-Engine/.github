@@ -11,7 +11,7 @@ Cette page indique ce qui fonctionne aujourd'hui, comment cela a été vérifié
 | Élément | État |
 | --- | --- |
 | Publication npm | `dsh-hermod@0.2.0` + 7 plugins publiés sur npm (`latest` = 0.2.0, tags `v0.2.0`) ; régression d’installation npm sur 0.2.0 réussie |
-| Vérification automatisée | **448** contrôles réussis sur 8 dépôts (Heimdall 254, Thor 45, Magni 21, Brokkr 22, Mimir 22, Kvasir 12, Canvas 44, Bundle 28) |
+| Vérification automatisée | **450** contrôles réussis sur 8 dépôts (Heimdall 254, Thor 45, Magni 21, Brokkr 22, Mimir 22, Kvasir 12, Canvas 44, Bundle 30) |
 | Régression préversion | Profil DSH neuf installé depuis les archives ; exigence → schéma, PCB, STEP, boîtier, micrologiciel ; les six points de contrôle passent avec ERC/DRC réels, géométrie B-rep et compilation PlatformIO |
 | Outils | `doctor` READY avec Node 24/25, DSH `0.2.2-rc.5`, KiCad `10.0.8`, CadQuery `2.8`, PlatformIO `6.2` |
 | Données | Entièrement locales sous `$DSH_HOME` ; aucun téléversement, aucune commande réseau |

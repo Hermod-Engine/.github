@@ -11,7 +11,7 @@
 | 项目 | 状态 |
 | --- | --- |
 | npm 发布 | `dsh-hermod@0.2.0` 与 7 个插件已发布到 npm（`latest` = 0.2.0，`v0.2.0` tag）；0.2.0 npm 安装态回归通过 |
-| 自动化测试 | 8 个仓库共 **448** 项通过（Heimdall 254、Thor 45、Magni 21、Brokkr 22、Mimir 22、Kvasir 12、Canvas 44、Bundle 28） |
+| 自动化测试 | 8 个仓库共 **450** 项通过（Heimdall 254、Thor 45、Magni 21、Brokkr 22、Mimir 22、Kvasir 12、Canvas 44、Bundle 30） |
 | 发布前回归 | 从 tarball 安装到全新 DSH profile；需求 → 原理图、PCB、STEP、外壳、固件；六个检查点全部以真实 ERC/DRC、B-rep 几何与 PlatformIO 构建通过 |
 | 工具链检查 | `doctor` READY：Node 24/25、DSH `0.2.2-rc.5`、KiCad `10.0.8`、CadQuery `2.8`、PlatformIO `6.2` |
 | 数据处理 | 全部保存在本机 `$DSH_HOME`，不上传，不发起网络订单 |

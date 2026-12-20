@@ -4,6 +4,13 @@
 
 Hermod 各包（`dsh-hermod` 及其七个插件）的发布说明。`0.2.0`（2026-12-20）是当前预发布版本；`0.1.0`（2026-12-14）是首次公开发布。
 
+## [Unreleased]
+
+### 修复
+
+- **`doctor` profile 选择**——多个 profile 依赖 `dsh-hermod` 时优先选择已安装 Bundle 版本最高者，其次最新 manifest，并支持 `--profile <name>` / `DSH_PROFILE`。
+- **`doctor` PlatformIO 探测**——在操作系统用户主目录下查找 `~/.platformio/penv`，不再使用 `DSH_HOME`，未设置 `PLATFORMIO_PATH` 且不在 PATH 时也能正确发现。
+
 ## [0.2.0] - 2026-12-20
 
 ### 新增
