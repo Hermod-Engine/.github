@@ -10,8 +10,8 @@
 
 Hermod 是运行在 DeepSeek Harness（DSH）上的机电产品设计 Copilot。用自然语言描述产品需求，生成真实的原理图、PCB、STEP、外壳与固件工程，并在本机用真实 EDA / CAD / 构建工具检查。模型说“做完了”不算数：每个检查点都必须返回结构化、可查看的证据。
 
-[本机安装](onboarding-local.zh.md){ .md-button .md-button--primary }
-[冷启动清单](cold-start-checklist.zh.md){ .md-button }
+[10 分钟快速上手](guides/quickstart-10-minutes.zh.md){ .md-button .md-button--primary }
+[本机安装](onboarding-local.zh.md){ .md-button }
 [状态与边界](status.zh.md){ .md-button }
 
 <div class="hermod-chips">
@@ -22,6 +22,8 @@ Hermod 是运行在 DeepSeek Harness（DSH）上的机电产品设计 Copilot。
 <span>数据<strong>仅保存在本机</strong></span>
 <span>预发布 <strong>0.2.0</strong></span>
 </div>
+
+Hermod 是**设计助手，而非专业 EDA/CAD 评审的替代品**。它不连接实时分销商或板厂 API，也不会下真实订单——采购与制造均为明确标注的本机模拟。
 
 ## 你可以做什么
 
@@ -35,29 +37,29 @@ Hermod 是运行在 DeepSeek Harness（DSH）上的机电产品设计 Copilot。
 ## 界面导览
 
 <figure class="hermod-demo" markdown>
-  <a href="portal/assets/ui/workspace.png"><img src="portal/assets/ui/workspace.png" alt="Hermod 工作区：页头、六阶段镜头、工程图、导航与 Inspector"></a>
+  <a href="portal/assets/ui/workspace.webp"><img src="portal/assets/ui/workspace.webp" alt="Hermod 工作区：页头、六阶段镜头、工程图、导航与 Inspector"></a>
 </figure>
 
 *一个工作区承载整个产品：六阶段镜头、工程图、下一动作与 Inspector 共享同一选择。*
 
 <div class="hermod-shots" markdown>
 <figure markdown>
-  <a href="portal/assets/ui/selection.png"><img src="portal/assets/ui/selection.png" alt="选型硬约束与候选抽屉"></a>
+  <a href="portal/assets/ui/selection.webp"><img loading="lazy" src="portal/assets/ui/selection.webp" alt="选型硬约束与候选抽屉"></a>
   <figcaption>选型硬约束与候选</figcaption>
 </figure>
 <figure markdown>
-  <a href="portal/assets/ui/drawing.png"><img src="portal/assets/ui/drawing.png" alt="图纸生成与原理图预览"></a>
+  <a href="portal/assets/ui/drawing.webp"><img loading="lazy" src="portal/assets/ui/drawing.webp" alt="图纸生成与原理图预览"></a>
   <figcaption>图纸生成与原理图预览</figcaption>
 </figure>
 </div>
 
-[深色模式](portal/assets/ui/dark.png) · [390 px 手机布局](portal/assets/ui/mobile.png)
+[深色模式](portal/assets/ui/dark.webp) · [390 px 手机布局](portal/assets/ui/mobile.webp)
 
 <figure class="hermod-demo" markdown>
-  <img src="portal/assets/hermod-flow.gif" alt="Hermod 界面导览：工作区、选型、设计生成、图纸预览、搜索与深色模式">
+  <video autoplay loop muted playsinline controls src="portal/assets/hermod-flow.mp4" aria-label="Hermod 界面导览：工作区、选型、设计生成、图纸预览、搜索与深色模式"></video>
 </figure>
 
-*六步界面导览：下一动作、选型约束、设计规格、图纸预览、⌘K 搜索与深色模式。更早的六阶段门禁录屏见[六阶段演示](portal/assets/hermod-flow-m25.gif)。*
+*六步界面导览：下一动作、选型约束、设计规格、图纸预览、⌘K 搜索与深色模式。更早的六阶段门禁录屏见[六阶段演示](portal/assets/hermod-flow-m25.mp4)。*
 
 ## 一个工作区，六个检查点
 

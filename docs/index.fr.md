@@ -10,8 +10,8 @@
 
 Hermod est un copilote de conception mécatronique pour DeepSeek Harness (DSH). Décrivez un besoin produit, générez de vrais schémas, cartes PCB, STEP, boîtiers et projets de micrologiciel, puis vérifiez-les avec de vrais outils EDA, CAO et de compilation avant que quoi que ce soit ne quitte votre machine. Qu'un modèle dise « c'est terminé » ne suffit jamais : chaque point de contrôle renvoie des preuves structurées et inspectables.
 
-[Installer localement](onboarding-local.fr.md){ .md-button .md-button--primary }
-[Liste de démarrage](cold-start-checklist.fr.md){ .md-button }
+[Démarrage rapide — 10 min](guides/quickstart-10-minutes.fr.md){ .md-button .md-button--primary }
+[Installer localement](onboarding-local.fr.md){ .md-button }
 [État et limites](status.fr.md){ .md-button }
 
 <div class="hermod-chips">
@@ -22,6 +22,8 @@ Hermod est un copilote de conception mécatronique pour DeepSeek Harness (DSH). 
 <span>Données <strong>locales</strong></span>
 <span>Préversion <strong>0.2.0</strong></span>
 </div>
+
+Hermod est un **copilote de conception, pas un substitut** à la revue EDA/CAO professionnelle. Il ne se connecte à aucune API de distributeur ou d'atelier en direct et ne passe jamais de commande réelle — l'approvisionnement et la fabrication sont des simulations locales clairement indiquées.
 
 ## Ce que vous pouvez faire
 
@@ -35,29 +37,29 @@ Hermod est un copilote de conception mécatronique pour DeepSeek Harness (DSH). 
 ## Visite guidée
 
 <figure class="hermod-demo" markdown>
-  <a href="portal/assets/ui/workspace.png"><img src="portal/assets/ui/workspace.png" alt="Espace de travail Hermod : en-tête, lentille en six étapes, graphe d'ingénierie, navigateur et inspecteur"></a>
+  <a href="portal/assets/ui/workspace.webp"><img src="portal/assets/ui/workspace.webp" alt="Espace de travail Hermod : en-tête, lentille en six étapes, graphe d'ingénierie, navigateur et inspecteur"></a>
 </figure>
 
 *Un seul espace pour tout le produit : la lentille en six étapes, le graphe d'ingénierie, les actions suivantes et l'inspecteur partagent la même sélection.*
 
 <div class="hermod-shots" markdown>
 <figure markdown>
-  <a href="portal/assets/ui/selection.png"><img src="portal/assets/ui/selection.png" alt="Contraintes de sélection et tiroir de candidats"></a>
+  <a href="portal/assets/ui/selection.webp"><img loading="lazy" src="portal/assets/ui/selection.webp" alt="Contraintes de sélection et tiroir de candidats"></a>
   <figcaption>Contraintes de sélection et candidats</figcaption>
 </figure>
 <figure markdown>
-  <a href="portal/assets/ui/drawing.png"><img src="portal/assets/ui/drawing.png" alt="Génération de plans et aperçu du schéma"></a>
+  <a href="portal/assets/ui/drawing.webp"><img loading="lazy" src="portal/assets/ui/drawing.webp" alt="Génération de plans et aperçu du schéma"></a>
   <figcaption>Génération de plans et aperçu du schéma</figcaption>
 </figure>
 </div>
 
-[Mode sombre](portal/assets/ui/dark.png) · [Mise en page 390 px](portal/assets/ui/mobile.png)
+[Mode sombre](portal/assets/ui/dark.webp) · [Mise en page 390 px](portal/assets/ui/mobile.webp)
 
 <figure class="hermod-demo" markdown>
-  <img src="portal/assets/hermod-flow.gif" alt="Visite de l'interface Hermod : espace de travail, sélection, génération de conception, aperçu de plan, recherche et mode sombre">
+  <video autoplay loop muted playsinline controls src="portal/assets/hermod-flow.mp4" aria-label="Visite de l'interface Hermod : espace de travail, sélection, génération de conception, aperçu de plan, recherche et mode sombre"></video>
 </figure>
 
-*Visite en six étapes : actions suivantes, contraintes de sélection, spécification de conception, aperçu de plan, recherche ⌘K et mode sombre. L'enregistrement antérieur des six portes reste disponible comme [parcours en six étapes](portal/assets/hermod-flow-m25.gif).*
+*Visite en six étapes : actions suivantes, contraintes de sélection, spécification de conception, aperçu de plan, recherche ⌘K et mode sombre. L'enregistrement antérieur des six portes reste disponible comme [parcours en six étapes](portal/assets/hermod-flow-m25.mp4).*
 
 ## Un espace de travail, six points de contrôle
 

@@ -44,33 +44,39 @@ Install KiCad 10.0.8 and make sure `kicad-cli --version` works. Hermod looks for
 
 If yours is elsewhere:
 
-```sh
-# macOS / Linux
-export KICAD_CLI_PATH="/path/to/kicad-cli"
-```
-```powershell
-# Windows PowerShell
-$env:KICAD_CLI_PATH = "C:\Program Files\KiCad\10.0\bin\kicad-cli.exe"
-```
+=== "macOS / Linux"
+
+    ```sh
+    export KICAD_CLI_PATH="/path/to/kicad-cli"
+    ```
+
+=== "Windows PowerShell"
+
+    ```powershell
+    $env:KICAD_CLI_PATH = "C:\Program Files\KiCad\10.0\bin\kicad-cli.exe"
+    ```
 
 ### CadQuery
 
 A dedicated virtual environment is recommended. Hermod uses `HERMOD_PYTHON` when set, otherwise `python3` on macOS/Linux and `python` on Windows.
 
-```sh
-# macOS / Linux
-python3 -m venv ~/.hermod-py
-~/.hermod-py/bin/pip install "cadquery==2.8.0"
-export HERMOD_PYTHON="$HOME/.hermod-py/bin/python"
-"$HERMOD_PYTHON" -I -c "import cadquery; print(cadquery.__version__)"
-```
-```powershell
-# Windows PowerShell
-py -3 -m venv $HOME\.hermod-py
-$HOME\.hermod-py\Scripts\pip install "cadquery==2.8.0"
-$env:HERMOD_PYTHON = "$HOME\.hermod-py\Scripts\python.exe"
-& $env:HERMOD_PYTHON -I -c "import cadquery; print(cadquery.__version__)"
-```
+=== "macOS / Linux"
+
+    ```sh
+    python3 -m venv ~/.hermod-py
+    ~/.hermod-py/bin/pip install "cadquery==2.8.0"
+    export HERMOD_PYTHON="$HOME/.hermod-py/bin/python"
+    "$HERMOD_PYTHON" -I -c "import cadquery; print(cadquery.__version__)"
+    ```
+
+=== "Windows PowerShell"
+
+    ```powershell
+    py -3 -m venv $HOME\.hermod-py
+    $HOME\.hermod-py\Scripts\pip install "cadquery==2.8.0"
+    $env:HERMOD_PYTHON = "$HOME\.hermod-py\Scripts\python.exe"
+    & $env:HERMOD_PYTHON -I -c "import cadquery; print(cadquery.__version__)"
+    ```
 
 ### PlatformIO (optional)
 

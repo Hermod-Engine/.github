@@ -10,8 +10,8 @@
 
 Hermod is a mechatronics design copilot for DeepSeek Harness (DSH). Describe a product requirement, generate real schematic, PCB, STEP, enclosure and firmware artifacts, and check them with real EDA, CAD and build tools before anything leaves your machine. A model saying "it's done" never counts: each checkpoint returns structured, inspectable evidence.
 
-[Install locally](onboarding-local.md){ .md-button .md-button--primary }
-[Cold-start checklist](cold-start-checklist.md){ .md-button }
+[Quick start — 10 minutes](guides/quickstart-10-minutes.md){ .md-button .md-button--primary }
+[Install locally](onboarding-local.md){ .md-button }
 [Status & limits](status.md){ .md-button }
 
 <div class="hermod-chips">
@@ -22,6 +22,8 @@ Hermod is a mechatronics design copilot for DeepSeek Harness (DSH). Describe a p
 <span>Local-only <strong>data</strong></span>
 <span>Pre-release <strong>0.2.0</strong></span>
 </div>
+
+Hermod is a **design copilot, not a replacement** for professional EDA/CAD review. It does not connect to live distributor or board-house APIs and never places real orders — procurement and manufacturing are clearly-marked local simulations.
 
 ## What you can do
 
@@ -35,29 +37,29 @@ Hermod is a mechatronics design copilot for DeepSeek Harness (DSH). Describe a p
 ## Take the tour
 
 <figure class="hermod-demo" markdown>
-  <a href="portal/assets/ui/workspace.png"><img src="portal/assets/ui/workspace.png" alt="Hermod workspace with header, six-stage lens, engineering graph, navigator and inspector"></a>
+  <a href="portal/assets/ui/workspace.webp"><img src="portal/assets/ui/workspace.webp" alt="Hermod workspace with header, six-stage lens, engineering graph, navigator and inspector"></a>
 </figure>
 
 *One workspace for the whole product: the six-stage lens, engineering graph, next actions and inspector share the same selection.*
 
 <div class="hermod-shots" markdown>
 <figure markdown>
-  <a href="portal/assets/ui/selection.png"><img src="portal/assets/ui/selection.png" alt="Selection constraints and candidate drawer"></a>
+  <a href="portal/assets/ui/selection.webp"><img loading="lazy" src="portal/assets/ui/selection.webp" alt="Selection constraints and candidate drawer"></a>
   <figcaption>Selection constraints and candidates</figcaption>
 </figure>
 <figure markdown>
-  <a href="portal/assets/ui/drawing.png"><img src="portal/assets/ui/drawing.png" alt="Drawing generation and schematic preview"></a>
+  <a href="portal/assets/ui/drawing.webp"><img loading="lazy" src="portal/assets/ui/drawing.webp" alt="Drawing generation and schematic preview"></a>
   <figcaption>Drawing generation and schematic preview</figcaption>
 </figure>
 </div>
 
-[Dark mode](portal/assets/ui/dark.png) · [390 px phone layout](portal/assets/ui/mobile.png)
+[Dark mode](portal/assets/ui/dark.webp) · [390 px phone layout](portal/assets/ui/mobile.webp)
 
 <figure class="hermod-demo" markdown>
-  <img src="portal/assets/hermod-flow.gif" alt="Hermod interface tour: workspace, selection, design generation, drawing preview, search and dark mode">
+  <video autoplay loop muted playsinline controls src="portal/assets/hermod-flow.mp4" aria-label="Hermod interface tour: workspace, selection, design generation, drawing preview, search and dark mode"></video>
 </figure>
 
-*A six-step tour of the workspace: next actions, selection constraints, design specification, drawing preview, ⌘K search and dark mode. The earlier six-stage gate recording is available as the [six-stage walkthrough](portal/assets/hermod-flow-m25.gif).*
+*A six-step tour of the workspace: next actions, selection constraints, design specification, drawing preview, ⌘K search and dark mode. The earlier six-stage gate recording is available as the [six-stage walkthrough](portal/assets/hermod-flow-m25.mp4).*
 
 ## One workspace, six checkpoints
 

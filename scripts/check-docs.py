@@ -73,7 +73,7 @@ def localized_trio(directory: pathlib.Path, stem: str):
 
 
 docs = ROOT / '.github' / 'docs'
-for stem in ('onboarding-local', 'cold-start-checklist', 'status', 'errors', 'troubleshooting', 'changelog', 'glossary', 'contributing'):
+for stem in ('onboarding-local', 'cold-start-checklist', 'how-it-works', 'status', 'errors', 'troubleshooting', 'changelog', 'glossary', 'contributing'):
     localized_trio(docs, stem)
 for stem in (
     'quickstart-10-minutes',
@@ -132,7 +132,7 @@ for name in ('index.md', 'index.zh.md', 'index.fr.md'):
     if path.exists():
         text = path.read_text()
         require('portal/assets/hermod.jpeg' in text, f'{name}: logo missing')
-        require('portal/assets/hermod-flow.gif' in text, f'{name}: demo GIF missing')
+        require('portal/assets/hermod-flow.mp4' in text, f'{name}: demo video missing')
         for other in ('index.md', 'index.zh.md', 'index.fr.md'):
             require(other in text, f'{name}: missing language bar link {other}')
 # MkDocs navigation must point at existing pages, cover every English page and

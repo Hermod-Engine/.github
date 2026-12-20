@@ -15,7 +15,9 @@ theme:
     - navigation.tracking
     - navigation.sections
     - navigation.top
+    - navigation.footer
     - content.code.copy
+    - content.tabs
     - search.suggest
   palette:
     - media: "(prefers-color-scheme: light)"
@@ -32,6 +34,22 @@ theme:
       toggle:
         icon: material/brightness-4
         name: Switch to light mode
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
 
 extra_css:
   - portal/assets/portal.css
@@ -53,6 +71,7 @@ plugins:
           build: true
           nav_translations:
             Home: 首页
+            How it works: 工作机制
             Get started: 开始使用
             Local installation: 本机安装
             Cold-start checklist: 冷启动清单
@@ -79,6 +98,7 @@ plugins:
           build: true
           nav_translations:
             Home: Accueil
+            How it works: Comment ça marche
             Get started: Pour commencer
             Local installation: Installation locale
             Cold-start checklist: Liste de démarrage
@@ -106,6 +126,7 @@ hooks:
 
 nav:
   - Home: index.md
+  - How it works: how-it-works.md
   - Get started:
       - Local installation: onboarding-local.md
       - Cold-start checklist: cold-start-checklist.md
