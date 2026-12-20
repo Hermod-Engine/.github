@@ -37,18 +37,18 @@ Hermod est un **copilote de conception, pas un substitut** à la revue EDA/CAO p
 ## Visite guidée
 
 <figure class="hermod-demo" markdown>
-  <a href="portal/assets/ui/workspace.webp"><img src="portal/assets/ui/workspace.webp" alt="Espace de travail Hermod : en-tête, lentille en six étapes, graphe d'ingénierie, navigateur et inspecteur"></a>
+  <a href="portal/assets/ui/workspace.webp"><img width="1440" height="900" src="portal/assets/ui/workspace.webp" alt="Espace de travail Hermod : en-tête, lentille en six étapes, graphe d'ingénierie, navigateur et inspecteur"></a>
 </figure>
 
 *Un seul espace pour tout le produit : la lentille en six étapes, le graphe d'ingénierie, les actions suivantes et l'inspecteur partagent la même sélection.*
 
 <div class="hermod-shots" markdown>
 <figure markdown>
-  <a href="portal/assets/ui/selection.webp"><img loading="lazy" src="portal/assets/ui/selection.webp" alt="Contraintes de sélection et tiroir de candidats"></a>
+  <a href="portal/assets/ui/selection.webp"><img loading="lazy" width="1440" height="900" src="portal/assets/ui/selection.webp" alt="Contraintes de sélection et tiroir de candidats"></a>
   <figcaption>Contraintes de sélection et candidats</figcaption>
 </figure>
 <figure markdown>
-  <a href="portal/assets/ui/drawing.webp"><img loading="lazy" src="portal/assets/ui/drawing.webp" alt="Génération de plans et aperçu du schéma"></a>
+  <a href="portal/assets/ui/drawing.webp"><img loading="lazy" width="1440" height="900" src="portal/assets/ui/drawing.webp" alt="Génération de plans et aperçu du schéma"></a>
   <figcaption>Génération de plans et aperçu du schéma</figcaption>
 </figure>
 </div>
@@ -56,7 +56,7 @@ Hermod est un **copilote de conception, pas un substitut** à la revue EDA/CAO p
 [Mode sombre](portal/assets/ui/dark.webp) · [Mise en page 390 px](portal/assets/ui/mobile.webp)
 
 <figure class="hermod-demo" markdown>
-  <video autoplay loop muted playsinline controls src="portal/assets/hermod-flow.mp4" aria-label="Visite de l'interface Hermod : espace de travail, sélection, génération de conception, aperçu de plan, recherche et mode sombre"></video>
+  <video autoplay loop muted playsinline controls width="960" height="600" src="portal/assets/hermod-flow.mp4" aria-label="Visite de l'interface Hermod : espace de travail, sélection, génération de conception, aperçu de plan, recherche et mode sombre"></video>
 </figure>
 
 *Visite en six étapes : actions suivantes, contraintes de sélection, spécification de conception, aperçu de plan, recherche ⌘K et mode sombre. L'enregistrement antérieur des six portes reste disponible comme [parcours en six étapes](portal/assets/hermod-flow-m25.mp4).*

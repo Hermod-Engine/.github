@@ -37,18 +37,18 @@ Hermod 是**设计助手，而非专业 EDA/CAD 评审的替代品**。它不连
 ## 界面导览
 
 <figure class="hermod-demo" markdown>
-  <a href="portal/assets/ui/workspace.webp"><img src="portal/assets/ui/workspace.webp" alt="Hermod 工作区：页头、六阶段镜头、工程图、导航与 Inspector"></a>
+  <a href="portal/assets/ui/workspace.webp"><img width="1440" height="900" src="portal/assets/ui/workspace.webp" alt="Hermod 工作区：页头、六阶段镜头、工程图、导航与 Inspector"></a>
 </figure>
 
 *一个工作区承载整个产品：六阶段镜头、工程图、下一动作与 Inspector 共享同一选择。*
 
 <div class="hermod-shots" markdown>
 <figure markdown>
-  <a href="portal/assets/ui/selection.webp"><img loading="lazy" src="portal/assets/ui/selection.webp" alt="选型硬约束与候选抽屉"></a>
+  <a href="portal/assets/ui/selection.webp"><img loading="lazy" width="1440" height="900" src="portal/assets/ui/selection.webp" alt="选型硬约束与候选抽屉"></a>
   <figcaption>选型硬约束与候选</figcaption>
 </figure>
 <figure markdown>
-  <a href="portal/assets/ui/drawing.webp"><img loading="lazy" src="portal/assets/ui/drawing.webp" alt="图纸生成与原理图预览"></a>
+  <a href="portal/assets/ui/drawing.webp"><img loading="lazy" width="1440" height="900" src="portal/assets/ui/drawing.webp" alt="图纸生成与原理图预览"></a>
   <figcaption>图纸生成与原理图预览</figcaption>
 </figure>
 </div>
@@ -56,7 +56,7 @@ Hermod 是**设计助手，而非专业 EDA/CAD 评审的替代品**。它不连
 [深色模式](portal/assets/ui/dark.webp) · [390 px 手机布局](portal/assets/ui/mobile.webp)
 
 <figure class="hermod-demo" markdown>
-  <video autoplay loop muted playsinline controls src="portal/assets/hermod-flow.mp4" aria-label="Hermod 界面导览：工作区、选型、设计生成、图纸预览、搜索与深色模式"></video>
+  <video autoplay loop muted playsinline controls width="960" height="600" src="portal/assets/hermod-flow.mp4" aria-label="Hermod 界面导览：工作区、选型、设计生成、图纸预览、搜索与深色模式"></video>
 </figure>
 
 *六步界面导览：下一动作、选型约束、设计规格、图纸预览、⌘K 搜索与深色模式。更早的六阶段门禁录屏见[六阶段演示](portal/assets/hermod-flow-m25.mp4)。*

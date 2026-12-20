@@ -89,6 +89,7 @@ plugins:
             Operations: 运维
             Status & limits: 状态与边界
             Troubleshooting: 故障排查
+            FAQ: 常见问题
             Releasing: 发布
             Changelog: 更新记录
             Project: 项目
@@ -116,6 +117,7 @@ plugins:
             Operations: Exploitation
             Status & limits: État et limites
             Troubleshooting: Dépannage
+            FAQ: Questions fréquentes
             Releasing: Publication
             Changelog: Journal des modifications
             Project: Projet
@@ -144,6 +146,7 @@ nav:
   - Operations:
       - Status & limits: status.md
       - Troubleshooting: troubleshooting.md
+      - FAQ: faq.md
       - Releasing: releasing.md
       - Changelog: changelog.md
   - Project:

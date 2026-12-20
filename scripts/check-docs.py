@@ -73,7 +73,7 @@ def localized_trio(directory: pathlib.Path, stem: str):
 
 
 docs = ROOT / '.github' / 'docs'
-for stem in ('onboarding-local', 'cold-start-checklist', 'how-it-works', 'status', 'errors', 'troubleshooting', 'changelog', 'glossary', 'contributing'):
+for stem in ('onboarding-local', 'cold-start-checklist', 'how-it-works', 'status', 'errors', 'faq', 'troubleshooting', 'changelog', 'glossary', 'contributing'):
     localized_trio(docs, stem)
 for stem in (
     'quickstart-10-minutes',

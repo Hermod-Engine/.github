@@ -37,18 +37,18 @@ Hermod is a **design copilot, not a replacement** for professional EDA/CAD revie
 ## Take the tour
 
 <figure class="hermod-demo" markdown>
-  <a href="portal/assets/ui/workspace.webp"><img src="portal/assets/ui/workspace.webp" alt="Hermod workspace with header, six-stage lens, engineering graph, navigator and inspector"></a>
+  <a href="portal/assets/ui/workspace.webp"><img width="1440" height="900" src="portal/assets/ui/workspace.webp" alt="Hermod workspace with header, six-stage lens, engineering graph, navigator and inspector"></a>
 </figure>
 
 *One workspace for the whole product: the six-stage lens, engineering graph, next actions and inspector share the same selection.*
 
 <div class="hermod-shots" markdown>
 <figure markdown>
-  <a href="portal/assets/ui/selection.webp"><img loading="lazy" src="portal/assets/ui/selection.webp" alt="Selection constraints and candidate drawer"></a>
+  <a href="portal/assets/ui/selection.webp"><img loading="lazy" width="1440" height="900" src="portal/assets/ui/selection.webp" alt="Selection constraints and candidate drawer"></a>
   <figcaption>Selection constraints and candidates</figcaption>
 </figure>
 <figure markdown>
-  <a href="portal/assets/ui/drawing.webp"><img loading="lazy" src="portal/assets/ui/drawing.webp" alt="Drawing generation and schematic preview"></a>
+  <a href="portal/assets/ui/drawing.webp"><img loading="lazy" width="1440" height="900" src="portal/assets/ui/drawing.webp" alt="Drawing generation and schematic preview"></a>
   <figcaption>Drawing generation and schematic preview</figcaption>
 </figure>
 </div>
@@ -56,7 +56,7 @@ Hermod is a **design copilot, not a replacement** for professional EDA/CAD revie
 [Dark mode](portal/assets/ui/dark.webp) · [390 px phone layout](portal/assets/ui/mobile.webp)
 
 <figure class="hermod-demo" markdown>
-  <video autoplay loop muted playsinline controls src="portal/assets/hermod-flow.mp4" aria-label="Hermod interface tour: workspace, selection, design generation, drawing preview, search and dark mode"></video>
+  <video autoplay loop muted playsinline controls width="960" height="600" src="portal/assets/hermod-flow.mp4" aria-label="Hermod interface tour: workspace, selection, design generation, drawing preview, search and dark mode"></video>
 </figure>
 
 *A six-step tour of the workspace: next actions, selection constraints, design specification, drawing preview, ⌘K search and dark mode. The earlier six-stage gate recording is available as the [six-stage walkthrough](portal/assets/hermod-flow-m25.mp4).*
