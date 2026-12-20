@@ -2,7 +2,7 @@
 
 [English](status.md) · [中文](status.zh.md) · [Français](status.fr.md) · [文档门户](https://hermod-engine.github.io/.github/)
 
-> 预发布状态——**0.2.0** 于 **2026-12-20** 准备完成（npm 安装验证基于 0.1.0，2026-12-14）。`dsh-hermod@0.2.0` 及七个插件为当前预发布版本，也可从本地 tarball 构建安装。
+> 预发布状态——**0.2.0** 已于 **2026-12-20** 发布（`v0.2.0` tag，npm latest）；0.2.0 的 npm 安装态回归于 **2026-12-20** 通过（0.1.0 基线验证于 2026-12-14）。`dsh-hermod@0.2.0` 及七个插件为当前预发布版本，也可从本地 tarball 构建安装。
 
 本页说明今天能做什么、如何验证、哪些部分是模拟的，以及哪些范围暂不支持。
 
@@ -10,7 +10,7 @@
 
 | 项目 | 状态 |
 | --- | --- |
-| npm 发布 | `dsh-hermod@0.2.0` 与 7 个插件已准备为 0.2.0 版本；通过 `v0.2.0` tag 发布（在此之前 0.1.0 仍是 registry 最新基线） |
+| npm 发布 | `dsh-hermod@0.2.0` 与 7 个插件已发布到 npm（`latest` = 0.2.0，`v0.2.0` tag）；0.2.0 npm 安装态回归通过 |
 | 自动化测试 | 8 个仓库共 **448** 项通过（Heimdall 254、Thor 45、Magni 21、Brokkr 22、Mimir 22、Kvasir 12、Canvas 44、Bundle 28） |
 | 发布前回归 | 从 tarball 安装到全新 DSH profile；需求 → 原理图、PCB、STEP、外壳、固件；六个检查点全部以真实 ERC/DRC、B-rep 几何与 PlatformIO 构建通过 |
 | 工具链检查 | `doctor` READY：Node 24/25、DSH `0.2.2-rc.5`、KiCad `10.0.8`、CadQuery `2.8`、PlatformIO `6.2` |
@@ -35,7 +35,7 @@
 
 ## 已验证的安装路径
 
-- **npm 路径**：全新 `web` profile → `dsh plugin add -w dsh-hermod@0.2.0` → `doctor` ready → 启动 Web 应用 → 画布与生成产物正常。
+- **npm 路径**：全新 `web` profile `hermod-npm-020` → `dsh plugin add -w dsh-hermod@0.2.0` → `doctor` ready（10 pass / 0 warn）且 `validate-bundle` 无错误 → Web 应用加载 0 控制台错误 → 生成原理图、PCB、STEP、外壳与 native 固件，六个检查点全部以真实 ERC/DRC、B-rep 几何与 PlatformIO 构建通过（revision 20 `Proposed`、6 份报告、0 决策、0 热点、17 张卡）；重启后恢复 revision 20，`acceptance.mjs` 校验 3 帧 `hermod-frame@1`。
 - **Tarball 路径**：八个本地包 → `install-beta.mjs` → 全新 profile → 从需求到产物全流程，六个检查点全部通过（revision 20 `Proposed`、6 份门禁报告、0 未决决策、0 热点）；界面加载 25 个节点且 0 控制台错误，SSE 正常。
 - **示例路径**：`sample.mjs` 生成可通过 ERC/DRC、几何容纳与固件检查的 KiCad 原理图/板、STEP、固件清单与契约；`acceptance.mjs` 校验固件清单、可选构建/引脚结果、`hermod-frame@1` 协议与捕获的 native 帧（`--output`）。
 - **CI**：每个仓库都有 Ubuntu、macOS、Windows 矩阵；npm 发布工作流使用 OIDC Trusted Publishing。
