@@ -4,7 +4,7 @@
 
 Ce parcours construit un capteur de température USB à partir d’une exigence écrite, génère de vrais artefacts schéma, PCB, STEP, boîtier et micrologiciel, puis franchit les six points de contrôle jusqu’à `Proposed`. Tout reste local ; aucun fichier n’est téléversé.
 
-> Préversion : utilisez `dsh-hermod@0.1.0` ou une version locale plus récente. Si l’espace de travail n’est pas installé, suivez d’abord [Installation locale](../onboarding-local.fr.md).
+> Préversion : utilisez `dsh-hermod@0.2.0` ou une version locale plus récente. Si l’espace de travail n’est pas installé, suivez d’abord [Installation locale](../onboarding-local.fr.md).
 
 ## Prérequis
 

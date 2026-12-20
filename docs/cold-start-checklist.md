@@ -2,7 +2,7 @@
 
 [English](cold-start-checklist.md) · [中文](cold-start-checklist.zh.md) · [Français](cold-start-checklist.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
-> Pre-release: `dsh-hermod@0.1.0` and its seven plugins are on npm; the latest pre-release build can also be installed from local tarballs.
+> Pre-release: `dsh-hermod@0.2.0` and its seven plugins are on npm; the latest pre-release build can also be installed from local tarballs.
 
 Use this list for your first run. Tick each item to confirm the full journey works on your machine: install → canvas → requirement to real artifacts → checks → selection and manufacturing → debug → diagnostics. If something fails, attach the diagnostics bundle to [beta feedback](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml).
 
@@ -14,7 +14,7 @@ Use this list for your first run. Tick each item to confirm the full journey wor
 - [ ] `$HERMOD_PYTHON -I -c "import cadquery; print(cadquery.__version__)"` prints 2.8
 - [ ] `PLATFORMIO_PATH --version` works (optional; needed only for real firmware builds)
 - [ ] `doctor.mjs` reports no `FAIL`, and every `WARN` has a clear fix or is intentionally skipped
-- [ ] Hermod is installed either from npm (`dsh plugin add -w dsh-hermod@0.1.0`) or from seven local tarballs with `install-beta.mjs`
+- [ ] Hermod is installed either from npm (`dsh plugin add -w dsh-hermod@0.2.0`) or from seven local tarballs with `install-beta.mjs`
 - [ ] `dsh --profile hermod` starts and Hermod appears in the left sidebar
 
 ## B. Workspace and proposal

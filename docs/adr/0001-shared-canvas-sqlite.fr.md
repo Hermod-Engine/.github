@@ -2,7 +2,7 @@
 
 [English](0001-shared-canvas-sqlite.md) · [中文](0001-shared-canvas-sqlite.zh.md) · [Français](0001-shared-canvas-sqlite.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
-> Préversion : Hermod 0.1.0 est publié sur npm (`dsh-hermod@0.1.0` et sept paquets de plugins) ; la bêta peut toujours s'installer à partir d'archives locales.
+> Préversion : Hermod 0.2.0 est publié sur npm (`dsh-hermod@0.2.0` et sept paquets de plugins) ; la bêta peut toujours s'installer à partir d'archives locales.
 
 - Statut : accepté (2026-12-09)
 - Décideur : responsable du projet (choix de SQLite)

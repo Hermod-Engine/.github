@@ -4,7 +4,7 @@
 
 [English](README.md) · [中文](README.zh.md) · [Français](README.fr.md) · [文档门户](https://hermod-engine.github.io/.github/)
 
-> 预发布：`dsh-hermod@0.1.0` 及七个插件已发布到 npm；最新预发布构建也可从本地 tarball 安装。
+> 预发布：`dsh-hermod@0.2.0` 及七个插件已发布到 npm；最新预发布构建也可从本地 tarball 安装。
 
 Hermod 是运行在 DeepSeek Harness（DSH）中的机电产品设计 Copilot。描述一个产品，Hermod 会把想法变成设计规格、真实的 KiCad 原理图与 PCB、STEP 模型与外壳以及 PlatformIO 固件，并用确定性工具逐步检查，明确指出还需要你做哪些决定。
 

@@ -4,7 +4,7 @@
 
 [English](README.md) · [中文](README.zh.md) · [Français](README.fr.md) · [Portail documentaire](https://hermod-engine.github.io/.github/)
 
-> Préversion : `dsh-hermod@0.1.0` et ses sept plugins sont sur npm ; la dernière préversion peut aussi s'installer depuis des archives locales.
+> Préversion : `dsh-hermod@0.2.0` et ses sept plugins sont sur npm ; la dernière préversion peut aussi s'installer depuis des archives locales.
 
 Hermod est un copilote de conception de produits mécatroniques qui fonctionne dans DeepSeek Harness (DSH). Décrivez un produit : Hermod transforme l'idée en spécification de conception, en schémas et cartes KiCad réels, en modèles STEP et boîtiers, et en micrologiciel PlatformIO — en vérifiant chaque étape avec des outils déterministes et en expliquant ce qui reste à décider.
 

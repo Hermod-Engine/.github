@@ -20,7 +20,7 @@ Hermod est un copilote de conception mécatronique pour DeepSeek Harness (DSH). 
 <span>KiCad <strong>10.0.8</strong></span>
 <span>CadQuery <strong>2.8</strong></span>
 <span>Données <strong>locales</strong></span>
-<span>Préversion <strong>0.1.0</strong></span>
+<span>Préversion <strong>0.2.0</strong></span>
 </div>
 
 ## Ce que vous pouvez faire

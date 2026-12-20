@@ -4,7 +4,7 @@
 
 This walkthrough builds a USB temperature sensor from a written requirement, generates real schematic, PCB, STEP, enclosure and firmware artifacts, and walks the six checkpoints to `Proposed`. Everything runs locally; no file is uploaded.
 
-> Pre-release: run this against `dsh-hermod@0.1.0` or a newer local build. If the workspace is not installed yet, follow [Local installation](../onboarding-local.md) first.
+> Pre-release: run this against `dsh-hermod@0.2.0` or a newer local build. If the workspace is not installed yet, follow [Local installation](../onboarding-local.md) first.
 
 ## What you need
 

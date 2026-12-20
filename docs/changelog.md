@@ -2,9 +2,9 @@
 
 [English](changelog.md) · [中文](changelog.zh.md) · [Français](changelog.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
-Release notes for Hermod packages (`dsh-hermod` and its seven plugins). The published baseline is `0.1.0` (2026-12-14). Changes below `Unreleased` are already in the source tree and on the local pre-release build, and will ship in the next version.
+Release notes for Hermod packages (`dsh-hermod` and its seven plugins). `0.2.0` (2026-12-20) is the current pre-release; `0.1.0` (2026-12-14) was the initial public release.
 
-## [Unreleased]
+## [0.2.0] - 2026-12-20
 
 ### Added
 

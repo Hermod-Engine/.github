@@ -4,7 +4,7 @@
 
 [English](README.md) · [中文](README.zh.md) · [Français](README.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
-> Pre-release: `dsh-hermod@0.1.0` and its seven plugins are on npm.
+> Pre-release: `dsh-hermod@0.2.0` and its seven plugins are on npm.
 
 **Hermod turns a product requirement into a checked mechatronic design inside DeepSeek Harness (DSH).** Describe what you want to build; Hermod compiles a design specification, generates real KiCad schematics and boards, STEP models and enclosures, and PlatformIO firmware, and runs deterministic checks at every step.
 
@@ -22,7 +22,7 @@
 
 ```sh
 dsh --profile hermod --from-default-profile web --dump-config
-dsh plugin --profile hermod add -w dsh-hermod@0.1.0
+dsh plugin --profile hermod add -w dsh-hermod@0.2.0
 dsh --profile hermod
 ```
 

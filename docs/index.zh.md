@@ -20,7 +20,7 @@ Hermod 是运行在 DeepSeek Harness（DSH）上的机电产品设计 Copilot。
 <span>KiCad <strong>10.0.8</strong></span>
 <span>CadQuery <strong>2.8</strong></span>
 <span>数据<strong>仅保存在本机</strong></span>
-<span>预发布 <strong>0.1.0</strong></span>
+<span>预发布 <strong>0.2.0</strong></span>
 </div>
 
 ## 你可以做什么

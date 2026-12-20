@@ -2,7 +2,7 @@
 
 [English](status.md) · [中文](status.zh.md) · [Français](status.fr.md) · [Portail documentaire](https://hermod-engine.github.io/.github/)
 
-> Statut préversion — dernière vérification le **2026-12-14**. `dsh-hermod@0.1.0` et ses sept plugins sont publiés sur npm ; la dernière préversion peut aussi s'installer depuis des archives locales.
+> Statut préversion — **0.2.0** préparée le **2026-12-20** (installation npm vérifiée sur 0.1.0, 2026-12-14). `dsh-hermod@0.2.0` et ses sept plugins sont la préversion actuelle ; une compilation locale par archives reste possible.
 
 Cette page indique ce qui fonctionne aujourd'hui, comment cela a été vérifié, quelles parties sont simulées et ce qui reste volontairement hors périmètre.
 
@@ -10,7 +10,7 @@ Cette page indique ce qui fonctionne aujourd'hui, comment cela a été vérifié
 
 | Élément | État |
 | --- | --- |
-| Publication npm | `dsh-hermod@0.1.0` + 7 plugins sur le registre public |
+| Publication npm | `dsh-hermod@0.2.0` + 7 plugins préparés en 0.2.0 ; publier avec les tags `v0.2.0` (0.1.0 reste la base publiée jusqu’à ce moment) |
 | Vérification automatisée | **448** contrôles réussis sur 8 dépôts (Heimdall 254, Thor 45, Magni 21, Brokkr 22, Mimir 22, Kvasir 12, Canvas 44, Bundle 28) |
 | Régression préversion | Profil DSH neuf installé depuis les archives ; exigence → schéma, PCB, STEP, boîtier, micrologiciel ; les six points de contrôle passent avec ERC/DRC réels, géométrie B-rep et compilation PlatformIO |
 | Outils | `doctor` READY avec Node 24/25, DSH `0.2.2-rc.5`, KiCad `10.0.8`, CadQuery `2.8`, PlatformIO `6.2` |
@@ -35,7 +35,7 @@ Cette page indique ce qui fonctionne aujourd'hui, comment cela a été vérifié
 
 ## Parcours d'installation vérifiés
 
-- **Voie npm** : profil `web` neuf → `dsh plugin add -w dsh-hermod@0.1.0` → `doctor` prêt → application web → canevas et artefacts fonctionnels.
+- **Voie npm** : profil `web` neuf → `dsh plugin add -w dsh-hermod@0.2.0` → `doctor` prêt → application web → canevas et artefacts fonctionnels.
 - **Voie archives** : huit paquets locaux → `install-beta.mjs` → profil neuf → parcours complet exigence → artefacts, six points de contrôle réussis (révision 20 `Proposed`, 6 rapports, 0 décision ouverte, 0 point), interface avec 25 nœuds et 0 erreur console, flux SSE actif.
 - **Voie exemple** : `sample.mjs` produit schéma/carte KiCad, STEP, manifeste micrologiciel et contrat qui passent ERC/DRC, contenance géométrique et contrôles micrologiciel ; `acceptance.mjs` valide le manifeste, les résultats optionnels de compilation/broches, le protocole `hermod-frame@1` et les trames natives capturées (`--output`).
 - **CI** : matrices Ubuntu, macOS et Windows pour chaque dépôt ; les workflows de publication npm utilisent OIDC Trusted Publishing.

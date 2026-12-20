@@ -2,9 +2,9 @@
 
 [English](changelog.md) · [中文](changelog.zh.md) · [Français](changelog.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
-Hermod 各包（`dsh-hermod` 及其七个插件）的发布说明。已发布基线为 `0.1.0`（2026-12-14）。`Unreleased` 下的变更已在源码树与本地预发布构建中，将在下一个版本发布。
+Hermod 各包（`dsh-hermod` 及其七个插件）的发布说明。`0.2.0`（2026-12-20）是当前预发布版本；`0.1.0`（2026-12-14）是首次公开发布。
 
-## [Unreleased]
+## [0.2.0] - 2026-12-20
 
 ### 新增
 

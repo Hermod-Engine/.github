@@ -2,7 +2,7 @@
 
 [English](status.md) · [中文](status.zh.md) · [Français](status.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
-> Pre-release status — last verified **2026-12-14**. `dsh-hermod@0.1.0` and its seven plugins are published on npm; the latest pre-release build can also be installed from local tarballs.
+> Pre-release status — **0.2.0** prepared **2026-12-20** (npm install verified on 0.1.0, 2026-12-14). `dsh-hermod@0.2.0` and its seven plugins are the current pre-release; a local tarball build can also be installed.
 
 This page tells you what works today, how it was verified, which parts are simulated, and what is intentionally out of scope.
 
@@ -10,7 +10,7 @@ This page tells you what works today, how it was verified, which parts are simul
 
 | Item | Status |
 | --- | --- |
-| npm release | `dsh-hermod@0.1.0` + 7 plugins on the public registry |
+| npm release | `dsh-hermod@0.2.0` + 7 plugins prepared at version 0.2.0; publish with `v0.2.0` tags (0.1.0 remains the latest registry baseline until then) |
 | Automated checks | **448** passing across 8 repositories (Heimdall 254, Thor 45, Magni 21, Brokkr 22, Mimir 22, Kvasir 12, Canvas 44, Bundle 28) |
 | Pre-release regression | Fresh DSH profile installed from tarballs; requirement → schematic, PCB, STEP, enclosure, firmware; all six checkpoints passed with real ERC/DRC, B-rep geometry and PlatformIO build |
 | Toolchain check | `doctor` READY with Node 24/25, DSH `0.2.2-rc.5`, KiCad `10.0.8`, CadQuery `2.8`, PlatformIO `6.2` |
@@ -35,7 +35,7 @@ This page tells you what works today, how it was verified, which parts are simul
 
 ## Verified installation paths
 
-- **npm path**: fresh `web` profile → `dsh plugin add -w dsh-hermod@0.1.0` → `doctor` ready → start web app → canvases and generated artifacts work.
+- **npm path**: fresh `web` profile → `dsh plugin add -w dsh-hermod@0.2.0` → `doctor` ready → start web app → canvases and generated artifacts work.
 - **Tarball path**: eight local packages → `install-beta.mjs` → fresh profile → full requirement-to-artifacts run, six checkpoints passed (revision 20 `Proposed`, 6 checkpoint reports, 0 open decisions, 0 hotspots), UI loaded with 25 workspace nodes and 0 console errors, SSE stream active.
 - **Sample path**: `sample.mjs` produces a KiCad schematic/board, STEP, firmware manifest and contract that pass ERC/DRC, geometric containment and firmware checks; `acceptance.mjs` validates the firmware manifest, optional build/pin results, the `hermod-frame@1` protocol and captured native frames (`--output`).
 - **CI**: Ubuntu, macOS and Windows matrices for every repository; npm release workflows use OIDC Trusted Publishing.

@@ -2,7 +2,7 @@
 
 [English](onboarding-local.md) · [中文](onboarding-local.zh.md) · [Français](onboarding-local.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
-> 预发布：`dsh-hermod@0.1.0` 及七个插件已发布到 npm；最新预发布构建也可通过本地 tarball 安装。
+> 预发布：`dsh-hermod@0.2.0` 及七个插件已发布到 npm；最新预发布构建也可通过本地 tarball 安装。
 
 本指南带你从一台干净的机器走到可用的本地设计工作区：一个装有 Hermod 画布、真实 KiCad 与 CadQuery 检查以及可选 PlatformIO 构建的 DSH profile。所有内容都在本机运行——Hermod 从不上传画布、留痕、指标或诊断包。
 
@@ -85,11 +85,11 @@ export PLATFORMIO_PATH="$HOME/.hermod-pio/bin/pio"
 
 ## 第 2 步——安装 Hermod
 
-### 方案 A——从 npm 安装（0.1.0）
+### 方案 A——从 npm 安装（0.2.0）
 
 ```sh
 dsh --profile hermod --from-default-profile web --dump-config
-dsh plugin --profile hermod add -w dsh-hermod@0.1.0
+dsh plugin --profile hermod add -w dsh-hermod@0.2.0
 export DSH_HOME="$HOME/.dsh"
 export HERMOD_PYTHON="$HOME/.hermod-py/bin/python"      # 来自第 1 步
 export PLATFORMIO_PATH="$HOME/.hermod-pio/bin/pio"      # 可选

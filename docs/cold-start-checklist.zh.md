@@ -2,7 +2,7 @@
 
 [English](cold-start-checklist.md) · [中文](cold-start-checklist.zh.md) · [Français](cold-start-checklist.fr.md) · [文档门户](https://hermod-engine.github.io/.github/)
 
-> 预发布：`dsh-hermod@0.1.0` 及七个插件已发布到 npm；最新预发布构建也可从本地 tarball 安装。
+> 预发布：`dsh-hermod@0.2.0` 及七个插件已发布到 npm；最新预发布构建也可从本地 tarball 安装。
 
 第一次使用时按此清单逐项打勾，确认完整路径在你的机器上可用：安装 → 画布 → 需求到真实产物 → 检查 → 选型与制造 → 调试 → 诊断。如果某一步失败，请附上诊断包提交[内测反馈](https://github.com/Hermod-Engine/.github/issues/new?template=beta-feedback.yml)。
 
@@ -14,7 +14,7 @@
 - [ ] `$HERMOD_PYTHON -I -c "import cadquery; print(cadquery.__version__)"` 输出 2.8
 - [ ] `PLATFORMIO_PATH --version` 可用（可选，仅真实固件构建需要）
 - [ ] `doctor.mjs` 没有 `FAIL`，每个 `WARN` 都有明确修复办法或是有意跳过
-- [ ] 已通过 npm 安装（`dsh plugin add -w dsh-hermod@0.1.0`），或用 `install-beta.mjs` 从七个本地 tarball 安装
+- [ ] 已通过 npm 安装（`dsh plugin add -w dsh-hermod@0.2.0`），或用 `install-beta.mjs` 从七个本地 tarball 安装
 - [ ] `dsh --profile hermod` 启动后，左侧栏出现 Hermod
 
 ## B. 工作区与提案

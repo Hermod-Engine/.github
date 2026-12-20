@@ -2,9 +2,9 @@
 
 [English](changelog.md) · [中文](changelog.zh.md) · [Français](changelog.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
-Notes de version des paquets Hermod (`dsh-hermod` et ses sept plugins). La base publiée est `0.1.0` (2026-12-14). Les changements sous `Unreleased` sont déjà dans l’arbre source et la préversion locale, et sortiront dans la prochaine version.
+Notes de version des paquets Hermod (`dsh-hermod` et ses sept plugins). `0.2.0` (2026-12-20) est la préversion actuelle ; `0.1.0` (2026-12-14) était la première version publique.
 
-## [Unreleased]
+## [0.2.0] - 2026-12-20
 
 ### Ajouté
 

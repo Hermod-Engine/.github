@@ -4,7 +4,7 @@
 
 [English](README.md) · [中文](README.zh.md) · [Français](README.fr.md) · [文档门户](https://hermod-engine.github.io/.github/)
 
-> 预发布：`dsh-hermod@0.1.0` 及七个插件已发布到 npm。
+> 预发布：`dsh-hermod@0.2.0` 及七个插件已发布到 npm。
 
 **Hermod 在 DeepSeek Harness（DSH）中把产品需求变成经过验证的机电设计。** 描述你想做的东西，Hermod 会编译设计规格，生成真实 KiCad 原理图与 PCB、STEP 模型与外壳以及 PlatformIO 固件，并在每一步运行确定性检查。
 
@@ -22,7 +22,7 @@
 
 ```sh
 dsh --profile hermod --from-default-profile web --dump-config
-dsh plugin --profile hermod add -w dsh-hermod@0.1.0
+dsh plugin --profile hermod add -w dsh-hermod@0.2.0
 dsh --profile hermod
 ```
 

@@ -2,7 +2,7 @@
 
 [English](releasing.md) · [中文](releasing.zh.md) · [Français](releasing.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
-> Préversion : Hermod 0.1.0 est publié sur npm (`dsh-hermod@0.1.0` et sept paquets de plugins) ; la bêta peut toujours s'installer à partir d'archives locales.
+> Préversion : Hermod 0.2.0 est la version actuelle (huit paquets en 0.2.0, journal daté du 2026-12-20), publiée en poussant les tags `v0.2.0` dans l’ordre des dépendances.
 
 Hermod publie ses huit paquets depuis GitHub Actions avec **Trusted Publishing (OIDC)** de npm. Aucun `NPM_TOKEN`, `NODE_AUTH_TOKEN` ni jeton bypass-2FA de longue durée n'est stocké dans les dépôts ou les secrets d'organisation.
 
@@ -55,4 +55,5 @@ Ouvrez **Actions → Release → Run workflow**. Avec `publish` à `false` (vale
 - Trusted Publishing exige des runners hébergés par GitHub et un dépôt source public. Le `repository.url` de chaque `package.json` doit correspondre au dépôt GitHub qui exécute le workflow.
 - Le workflow conserve `permissions: id-token: write`, fixe npm ≥ 11.5.1 (actuellement 11.7.0) et ne définit ni `registry-url` ni jeton npm ; un `_authToken` vide écrit par `setup-node` masquerait l'échange OIDC.
 - Les versions publiées sont immuables. En cas de mauvaise publication, publiez un nouveau patch et utilisez `npm deprecate <package>@<version>` si nécessaire.
+- Préparation de version (2026-12-20) : les versions `package.json` et les plages de dépendances `dsh-hermod` passent à `0.2.0` / `^0.2.0` ; le journal est coupé à `[0.2.0] - 2026-12-20`. Après commit, lancez les tests et `scripts/validate-bundle.mjs`, puis poussez les huit tags `v0.2.0` dans l’ordre des dépendances. Une fois 0.2.0 visible sur npm, mettez à jour les références d’installation de `0.1.0` vers `0.2.0` et la date de vérification du statut.
 - État actuel (2026-12-14) : les huit dépôts contiennent `release.yml` et les modèles d'organisation sont à jour ; le Trusted Publisher est enregistré sur npmjs pour les huit paquets. Vérification : l'essai `publish=false` a réussi sur `dsh-hermod-thor`, et `publish=true` sur les huit dépôts a exécuté les tests et le build puis franchi l'échange OIDC, échouant uniquement sur le conflit de version attendu puisque 0.1.0 est déjà publié. Aucun jeton npm n'est stocké dans les dépôts ni les secrets d'organisation.

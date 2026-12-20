@@ -4,7 +4,7 @@
 
 [English](README.md) · [中文](README.zh.md) · [Français](README.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
-> Pre-release: `dsh-hermod@0.1.0` and its seven plugins are on npm; the latest pre-release build can also be installed from local tarballs.
+> Pre-release: `dsh-hermod@0.2.0` and its seven plugins are on npm; the latest pre-release build can also be installed from local tarballs.
 
 Hermod is a mechatronic product design Copilot that runs inside DeepSeek Harness (DSH). Describe a product, and Hermod turns the idea into a design specification, real KiCad schematics and boards, STEP models and enclosures, and PlatformIO firmware — checking each step with deterministic tools and explaining what still needs a decision.
 

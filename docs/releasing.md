@@ -2,7 +2,7 @@
 
 [English](releasing.md) · [中文](releasing.zh.md) · [Français](releasing.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
-> Pre-release: Hermod 0.1.0 is published on npm (`dsh-hermod@0.1.0` plus seven plugin packages); the beta can still install from local tarballs.
+> Pre-release: Hermod 0.2.0 is the current release (all eight packages at 0.2.0, changelog dated 2026-12-20), published by pushing the `v0.2.0` tags in dependency order.
 
 Hermod publishes its eight packages from GitHub Actions with npm **Trusted Publishing (OIDC)**. No `NPM_TOKEN`, `NODE_AUTH_TOKEN` or long-lived bypass-2FA token is stored in the repositories or organization secrets.
 
@@ -38,8 +38,8 @@ The workflow filename must include `.yml` and match the file under `.github/work
 3. Create and push a tag in the form `v<version>`:
 
    ```sh
-   git tag v0.1.1
-   git push origin v0.1.1
+   git tag v0.2.0
+   git push origin v0.2.0
    ```
 
    Push tags in dependency order: `thor → magni → mimir → kvasir → brokkr → canvas → heimdall → dsh-hermod`. Keep the [changelog](changelog.md) `Unreleased` section up to date before tagging; move entries under the new version when publishing.
@@ -55,4 +55,5 @@ Open **Actions → Release → Run workflow**. With `publish` left `false` (the 
 - Trusted Publishing requires GitHub-hosted runners and a public source repository. Each `package.json` `repository.url` must match the GitHub repository running the workflow.
 - The workflow keeps `permissions: id-token: write`, pins npm ≥ 11.5.1 (currently 11.7.0), and never sets `registry-url` or npm tokens; an empty `_authToken` written by `setup-node` would mask the OIDC exchange.
 - Published versions are immutable. Recover from a bad release by publishing a new patch version and running `npm deprecate <package>@<version>` if needed.
+- Release preparation (2026-12-20): package.json versions and `dsh-hermod` dependency ranges are `0.2.0` / `^0.2.0`; the changelog is cut at `[0.2.0] - 2026-12-20`. Run tests and `scripts/validate-bundle.mjs` after committing, then push the eight `v0.2.0` tags in dependency order. After the registry shows 0.2.0, update install references from `0.1.0` to `0.2.0` and refresh the status verification date.
 - Current status (2026-12-14): all eight repositories contain `release.yml` and the organization templates; the Trusted Publisher is registered on npmjs for all eight packages. Verification: a `publish=false` dry run passed on `dsh-hermod-thor`, and `publish=true` on all eight repositories completed tests and the build and passed the OIDC exchange, failing only with the expected version conflict because 0.1.0 is already published. No npm token is stored anywhere.

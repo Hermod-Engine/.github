@@ -2,7 +2,7 @@
 
 [English](onboarding-local.md) · [中文](onboarding-local.zh.md) · [Français](onboarding-local.fr.md) · [Docs portal](https://hermod-engine.github.io/.github/)
 
-> Préversion : `dsh-hermod@0.1.0` et ses sept plugins sont sur npm ; la dernière préversion peut aussi s'installer depuis des archives locales.
+> Préversion : `dsh-hermod@0.2.0` et ses sept plugins sont sur npm ; la dernière préversion peut aussi s'installer depuis des archives locales.
 
 Ce guide vous mène d'une machine vierge à un espace de conception local fonctionnel : un profil DSH avec le canevas Hermod, les vrais contrôles KiCad et CadQuery, et la compilation PlatformIO en option. Tout reste local — Hermod ne téléverse jamais canevas, traces, métriques ni diagnostics.
 
@@ -85,11 +85,11 @@ export PLATFORMIO_PATH="$HOME/.hermod-pio/bin/pio"
 
 ## Étape 2 — Installer Hermod
 
-### Option A — depuis npm (0.1.0)
+### Option A — depuis npm (0.2.0)
 
 ```sh
 dsh --profile hermod --from-default-profile web --dump-config
-dsh plugin --profile hermod add -w dsh-hermod@0.1.0
+dsh plugin --profile hermod add -w dsh-hermod@0.2.0
 export DSH_HOME="$HOME/.dsh"
 export HERMOD_PYTHON="$HOME/.hermod-py/bin/python"      # étape 1
 export PLATFORMIO_PATH="$HOME/.hermod-pio/bin/pio"      # facultatif
